@@ -1,5 +1,6 @@
 package pl.syncphone.desktop
 
+import pl.syncphone.core.tr
 import org.freedesktop.dbus.interfaces.Properties
 import org.freedesktop.dbus.types.UInt32
 import org.freedesktop.dbus.types.Variant
@@ -22,7 +23,7 @@ class Focus(private val desktop: () -> Desktop) {
 
     @Synchronized fun set(on: Boolean): Boolean {
         if (plasma) return try {
-            if (on && cookie == null) cookie = notes().Inhibit("syncphone", "Wspólne skupienie", emptyMap<String, Variant<*>>())
+            if (on && cookie == null) cookie = notes().Inhibit("syncphone", tr("Wspólne skupienie", "Shared focus"), emptyMap<String, Variant<*>>())
             else if (!on) { cookie?.let { notes().UnInhibit(it) }; cookie = null }
             true
         } catch (_: Exception) { false }

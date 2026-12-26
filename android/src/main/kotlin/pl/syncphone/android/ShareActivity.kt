@@ -54,7 +54,7 @@ class ShareActivity : ComponentActivity() {
         if (items.isNotEmpty()) text = null
         val peers = ui.node.config.peers
         val direct = intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID)?.let { id -> peers.find { it.id == id && it.mine } }
-        if (items.isEmpty() && text == null) step = Step.Failed("Tej rzeczy nie da się wysłać.", null)
+        if (items.isEmpty() && text == null) step = Step.Failed(tr("Tej rzeczy nie da się wysłać.", "This can't be sent."), null)
         else (direct ?: peers.singleOrNull()?.takeIf { it.mine })?.let { if (items.isNotEmpty() || !Node.isLink(text!!)) send(ui, it, false) }
         setContent { SyncTheme(isSystemInDarkTheme(), figtree, Color.Transparent) { Card(ui) } }
     }
@@ -70,16 +70,16 @@ class ShareActivity : ComponentActivity() {
         job = ui.scope.launch(Dispatchers.IO) {
             val again = { send(ui, to, link) }
             val found = withTimeoutOrNull(15_000) { ui.node.recheck(); ui.node.flow.first { to.id in it.online } }
-            if (found == null) { step = Step.Failed("${to.name} jest poza zasięgiem. Sprawdź, czy jest włączony i w tej samej sieci.", again); return@launch }
+            if (found == null) { step = Step.Failed(tr("${to.name} jest poza zasięgiem. Sprawdź, czy jest włączony i w tej samej sieci.", "${to.name} is offline. Check that it's turned on and on the same network."), again); return@launch }
             step = Step.Busy(to, false)
             step = try {
                 val t = text
-                if (t == null) { ui.deliver(to.id, items); Step.Done("Wysłano na ${to.name}") }
-                else if (link) { ui.node.sendLink(to.id, t); Step.Done("Otwarto na ${to.name}") }
-                else { ui.node.sendClipboard(to.id, t); Step.Done("Tekst jest w schowku na ${to.name}") }
-            } catch (e: SyncException) { Step.Failed(e.message ?: "Nie udało się wysłać.", again) }
+                if (t == null) { ui.deliver(to.id, items); Step.Done(tr("Wysłano na ${to.name}", "Sent to ${to.name}")) }
+                else if (link) { ui.node.sendLink(to.id, t); Step.Done(tr("Otwarto na ${to.name}", "Opened on ${to.name}")) }
+                else { ui.node.sendClipboard(to.id, t); Step.Done(tr("Tekst jest w schowku na ${to.name}", "The text is in the clipboard on ${to.name}")) }
+            } catch (e: SyncException) { Step.Failed(e.message ?: tr("Nie udało się wysłać.", "Couldn't send it."), again) }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { Step.Failed("Nie udało się wysłać.", again) }
+            catch (e: Exception) { Step.Failed(tr("Nie udało się wysłać.", "Couldn't send it."), again) }
             if (step is Step.Done) { delay(1400); withContext(Dispatchers.Main) { finish() } }
         }
     }
@@ -90,40 +90,40 @@ class ShareActivity : ComponentActivity() {
         val quiet = remember { MutableInteractionSource() }
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .45f)).clickable(quiet, null) { if (step !is Step.Busy) finish() }, Alignment.BottomCenter) {
             Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp, 16.dp, 0.dp, 0.dp)).background(p.bg).clickable(quiet, null) {}.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(14.dp)) {
-                val what = text ?: items.firstOrNull()?.name?.let { if (items.size > 1) "$it i ${files(items.size - 1)} więcej" else it } ?: ""
+                val what = text ?: items.firstOrNull()?.name?.let { if (items.size > 1) tr("$it i ${files(items.size - 1)} więcej", "$it and ${files(items.size - 1)} more") else it } ?: ""
                 // Strona i jeden laptop: nie ma o co więcej pytać.
                 val one = s.config.peers.filter { it.mine }.singleOrNull()?.takeIf { it.kind == Kind.COMPUTER && text?.let { t -> Node.isLink(t) } == true }
                 when (val x = step) {
                     Step.Ask -> if (one != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) { Tile(Ic.Laptop, false, one.id in s.online); Column(Modifier.weight(1f)) { H1("Dokończ na laptopie", 20.sp); Mut(intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.ifEmpty { null } ?: what, 14.sp, lines = 2) } }
-                        Pill("Otwórz na ${one.name}", { send(ui, one, true) }, Modifier.fillMaxWidth(), Ic.Globe, big = true)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill("Do schowka", { send(ui, one, false) }, Modifier.weight(1f), tone = Tone.Card, big = true); Pill("Anuluj", { finish() }, Modifier.weight(1f), tone = Tone.Card, big = true) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) { Tile(Ic.Laptop, false, one.id in s.online); Column(Modifier.weight(1f)) { H1(tr("Dokończ na laptopie", "Continue on the laptop"), 20.sp); Mut(intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.ifEmpty { null } ?: what, 14.sp, lines = 2) } }
+                        Pill(tr("Otwórz na ${one.name}", "Open on ${one.name}"), { send(ui, one, true) }, Modifier.fillMaxWidth(), Ic.Globe, big = true)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill(tr("Do schowka", "To clipboard"), { send(ui, one, false) }, Modifier.weight(1f), tone = Tone.Card, big = true); Pill(tr("Anuluj", "Cancel"), { finish() }, Modifier.weight(1f), tone = Tone.Card, big = true) }
                     } else {
-                        Head("Wyślij na komputer", what)
-                        if (s.config.peers.isEmpty()) { Mut("Najpierw połącz komputer w aplikacji SyncPhone."); Pill("Otwórz SyncPhone", { startActivity(Intent(this@ShareActivity, MainActivity::class.java)); finish() }, Modifier.fillMaxWidth()) }
+                        Head(tr("Wyślij na komputer", "Send to computer"), what)
+                        if (s.config.peers.isEmpty()) { Mut(tr("Najpierw połącz komputer w aplikacji SyncPhone.", "First connect a computer in the SyncPhone app.")); Pill(tr("Otwórz SyncPhone", "Open SyncPhone"), { startActivity(Intent(this@ShareActivity, MainActivity::class.java)); finish() }, Modifier.fillMaxWidth()) }
                         val link = text?.let { Node.isLink(it) } == true
                         for (o in s.config.peers.filter { it.mine || text == null }.sortedByDescending { it.id in s.online }) {
                             val on = o.id in s.online
                             Row(Modifier.fillMaxWidth().clip(Round.l).background(p.card).then(if (link) Modifier else Modifier.clickable { send(ui, o, false) }).padding(12.dp), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) {
                                 if (o.mine) Tile(if (o.kind == Kind.PHONE) Ic.Phone else Ic.Laptop, o.kind == Kind.PHONE, on) else Avatar(o.name, true)
-                                Column(Modifier.weight(1f)) { T(o.name, 17.sp, true, lines = 1); Mut(if (on) "W domowej sieci" else "Poza zasięgiem", 14.sp) }
+                                Column(Modifier.weight(1f)) { T(o.name, 17.sp, true, lines = 1); Mut(if (on) tr("W domowej sieci", "On your home network") else tr("Poza zasięgiem", "Offline"), 14.sp) }
                                 if (!link) Icon(Ic.Send, 22.dp, p.mut)
                             }
                             if (link) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Pill("Otwórz stronę", { send(ui, o, true) }, Modifier.weight(1f), Ic.Globe); Pill("Do schowka", { send(ui, o, false) }, Modifier.weight(1f), Ic.Clip, Tone.Tint) }
+                                Pill(tr("Otwórz stronę", "Open page"), { send(ui, o, true) }, Modifier.weight(1f), Ic.Globe); Pill(tr("Do schowka", "To clipboard"), { send(ui, o, false) }, Modifier.weight(1f), Ic.Clip, Tone.Tint) }
                         }
                     }
                     is Step.Busy -> {
-                        Head(if (x.searching) "Łączę z ${x.to.name}…" else "Wysyłam na ${x.to.name}", what)
+                        Head(if (x.searching) tr("Łączę z ${x.to.name}…", "Connecting to ${x.to.name}…") else tr("Wysyłam na ${x.to.name}", "Sending to ${x.to.name}"), what)
                         val pr = s.sending
                         Bar(if (x.searching) 0f else pr?.fraction ?: 0f)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Mut(if (pr != null && !x.searching) "${pr.filesDone} z ${files(pr.filesTotal)}" + (pr.secondsLeft?.let { ". ${left(it)}" } ?: "") else "", 14.sp, Modifier.weight(1f))
-                            Pill("Przerwij", { if (!x.searching) ui.node.cancelSending(); job?.cancel(); finish() }, tone = Tone.Card)
+                            Mut(if (pr != null && !x.searching) tr("${pr.filesDone} z ${files(pr.filesTotal)}", "${pr.filesDone} of ${files(pr.filesTotal)}") + (pr.secondsLeft?.let { ". ${left(it)}" } ?: "") else "", 14.sp, Modifier.weight(1f))
+                            Pill(tr("Przerwij", "Stop"), { if (!x.searching) ui.node.cancelSending(); job?.cancel(); finish() }, tone = Tone.Card)
                         }
                     }
-                    is Step.Done -> Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) { Tile(Ic.Check, false); Column { T(x.text, 18.sp, true); if (items.isNotEmpty()) Mut("${files(items.size)}, folder Pobrane / SyncPhone", 14.sp) } }
-                    is Step.Failed -> { Head("Nie wysłano", x.text); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill("Zamknij", { finish() }, Modifier.weight(1f), tone = Tone.Card); x.again?.let { Pill("Spróbuj ponownie", it, Modifier.weight(1f)) } } }
+                    is Step.Done -> Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) { Tile(Ic.Check, false); Column { T(x.text, 18.sp, true); if (items.isNotEmpty()) Mut(tr("${files(items.size)}, folder Pobrane / SyncPhone", "${files(items.size)}, in Downloads / SyncPhone"), 14.sp) } }
+                    is Step.Failed -> { Head(tr("Nie wysłano", "Not sent"), x.text); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill(tr("Zamknij", "Close"), { finish() }, Modifier.weight(1f), tone = Tone.Card); x.again?.let { Pill(tr("Spróbuj ponownie", "Try again"), it, Modifier.weight(1f)) } } }
                 }
             }
         }

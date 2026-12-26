@@ -27,7 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import pl.syncphone.core.*
 import pl.syncphone.ui.Ui
@@ -44,13 +46,21 @@ const val RING = "dzwonek"
 class SyncApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(
-            NotificationChannel(WORK, "Praca w tle", NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) },
-            NotificationChannel(NEWS, "Nowe pliki i prośby", NotificationManager.IMPORTANCE_DEFAULT),
-            NotificationChannel(MIRROR, "Powiadomienia z komputera", NotificationManager.IMPORTANCE_DEFAULT),
-            NotificationChannel(RING, "Szukanie telefonu", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) },
-            NotificationChannel(LivePhone.ASKS, "Pytania o ekran i dźwięk", NotificationManager.IMPORTANCE_HIGH)))
+        Lang.load(File(filesDir, "syncphone"))
         Hub.app = this; LivePhone.prepare(this)
+        channels()
+        MainScope().launch { Lang.choice.drop(1).collect { channels() } }
+    }
+    override fun onConfigurationChanged(c: android.content.res.Configuration) { super.onConfigurationChanged(c); channels() }
+
+    /** Ponowne utworzenie zmienia tylko nazwy, ustawienia użytkownika zostają. */
+    private fun channels() {
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(
+            NotificationChannel(WORK, tr("Praca w tle", "Background work"), NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) },
+            NotificationChannel(NEWS, tr("Nowe pliki i prośby", "New files and requests"), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(MIRROR, tr("Powiadomienia z komputera", "Notifications from the computer"), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(RING, tr("Szukanie telefonu", "Find my phone"), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) },
+            NotificationChannel(LivePhone.ASKS, tr("Pytania o ekran i dźwięk", "Screen and sound requests"), NotificationManager.IMPORTANCE_HIGH)))
     }
 }
 
@@ -113,7 +123,7 @@ object Hub {
             .setContentIntent(PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
     }
 
-    fun link(from: String, url: String) = app.getSystemService(NotificationManager::class.java).notify(3, Notification.Builder(app, NEWS).setSmallIcon(R.drawable.ic_stat).setContentTitle("Strona z $from").setContentText(url).setAutoCancel(true)
+    fun link(from: String, url: String) = app.getSystemService(NotificationManager::class.java).notify(3, Notification.Builder(app, NEWS).setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("Strona z $from", "Page from $from")).setContentText(url).setAutoCancel(true)
         .setContentIntent(PendingIntent.getActivity(app, 3, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
 
     fun notify(title: String, text: String) {
@@ -137,7 +147,7 @@ private class PhoneEnv(val c: Context) : Env {
     override fun downloads(): File = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
     override fun allowedRoots() = listOf(storage)
     override fun suggestions(): List<Suggestion> {
-        val all = listOf("Aparat" to "DCIM/Camera", "Zrzuty ekranu" to "Pictures/Screenshots", "Zrzuty ekranu" to "DCIM/Screenshots", "Pobrane" to "Download", "Dokumenty" to "Documents", "Zdjęcia" to "Pictures", "Filmy" to "Movies", "Muzyka" to "Music")
+        val all = listOf(tr("Aparat", "Camera") to "DCIM/Camera", tr("Zrzuty ekranu", "Screenshots") to "Pictures/Screenshots", tr("Zrzuty ekranu", "Screenshots") to "DCIM/Screenshots", tr("Pobrane", "Downloads") to "Download", tr("Dokumenty", "Documents") to "Documents", tr("Zdjęcia", "Pictures") to "Pictures", tr("Filmy", "Videos") to "Movies", tr("Muzyka", "Music") to "Music")
         return all.mapNotNull { (n, p) ->
             val d = File(storage, p); val files = d.walkTopDown().maxDepth(4).onEnter { it.name != META }.filter { it.isFile && !it.name.startsWith(".") }.take(20_000).toList()
             if (files.isEmpty()) return@mapNotNull null
@@ -192,8 +202,8 @@ object Bell {
         // Dźwięk użytkownika może być skasowany; sygnał wbudowany w system działa zawsze.
         if (player == null) beeper = try { ToneGenerator(AudioManager.STREAM_ALARM, 100).also(::beep) } catch (_: RuntimeException) { null }
         val off = PendingIntent.getBroadcast(c, ID, Intent(c, BellReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
-        c.getSystemService(NotificationManager::class.java).notify(ID, Notification.Builder(c, RING).setSmallIcon(R.drawable.ic_stat).setContentTitle("Tu jestem!").setContentText("$from szuka tego telefonu").setCategory(Notification.CATEGORY_ALARM)
-            .setContentIntent(off).setDeleteIntent(off).addAction(Notification.Action.Builder(null, "Wycisz", off).build()).build())
+        c.getSystemService(NotificationManager::class.java).notify(ID, Notification.Builder(c, RING).setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("Tu jestem!", "I'm here!")).setContentText(tr("$from szuka tego telefonu", "$from is looking for this phone")).setCategory(Notification.CATEGORY_ALARM)
+            .setContentIntent(off).setDeleteIntent(off).addAction(Notification.Action.Builder(null, tr("Wycisz", "Stop ringing"), off).build()).build())
         main.postDelayed(timeout.also { t -> t.c = c }, 30_000)
     }.let {}
 
@@ -229,7 +239,7 @@ class SyncService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        startForeground(1, card("Czekam na urządzenia w sieci", false))
+        startForeground(1, card(tr("Czekam na urządzenia w sieci", "Waiting for devices on the network"), false))
         if (!hasFiles()) { stopSelf(); return }
         val node = Hub.ensure().node
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "syncphone:kopiowanie").apply { setReferenceCounted(false) }
@@ -248,14 +258,14 @@ class SyncService : Service() {
             }
         }
         scope.launch {
-            node.flow.map { s ->
+            combine(node.flow, Lang.choice) { s, lang ->
                 val busy = s.status.entries.firstOrNull { it.value.progress != null }
                 when {
-                    s.config.paused -> "Synchronizacja wstrzymana"
-                    busy != null -> "Kopiuję: ${s.config.folders.find { it.id == busy.key }?.name ?: "pliki"}"
-                    s.online.isNotEmpty() -> "Połączono: " + s.config.peers.filter { it.id in s.online }.joinToString { it.name }
-                    else -> "Czekam na urządzenia w sieci"
-                } to s.config.paused
+                    s.config.paused -> tr("Synchronizacja wstrzymana", "Syncing is paused")
+                    busy != null -> tr("Kopiuję: ${s.config.folders.find { it.id == busy.key }?.name ?: "pliki"}", "Copying: ${s.config.folders.find { it.id == busy.key }?.name ?: "files"}")
+                    s.online.isNotEmpty() -> tr("Połączono: ", "Connected: ") + s.config.peers.filter { it.id in s.online }.joinToString { it.name }
+                    else -> tr("Czekam na urządzenia w sieci", "Waiting for devices on the network")
+                }.let { Triple(it, s.config.paused, lang) }
             }.distinctUntilChanged().collect { (t, paused) -> getSystemService(NotificationManager::class.java).notify(1, card(t, paused)) }
         }
         scope.launch { node.flow.map { it.config.background }.distinctUntilChanged().collect { if (!it) stopSelf() } }
@@ -268,7 +278,7 @@ class SyncService : Service() {
 
     private fun card(text: String, paused: Boolean): Notification = Notification.Builder(this, WORK).setSmallIcon(R.drawable.ic_stat).setContentTitle("SyncPhone").setContentText(text).setOngoing(true)
         .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
-        .addAction(Notification.Action.Builder(null, if (paused) "Wznów" else "Wstrzymaj", PendingIntent.getService(this, 1, Intent(this, SyncService::class.java).setAction("pauza"), PendingIntent.FLAG_IMMUTABLE)).build()).build()
+        .addAction(Notification.Action.Builder(null, if (paused) tr("Wznów", "Resume") else tr("Wstrzymaj", "Pause"), PendingIntent.getService(this, 1, Intent(this, SyncService::class.java).setAction("pauza"), PendingIntent.FLAG_IMMUTABLE)).build()).build()
 
     override fun onDestroy() {
         scope.cancel()

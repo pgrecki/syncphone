@@ -6,6 +6,7 @@ Actions=wyslij;
 X-KDE-Priority=TopLevel
 
 [Desktop Action wyslij]
-Name=Wyślij na telefon
+Name=Send to phone
+Name[pl]=Wyślij na telefon
 Icon=syncphone
 Exec=/opt/syncphone/bin/syncphone --wyslij %F

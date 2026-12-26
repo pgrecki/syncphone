@@ -11,7 +11,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Zgody Androida, bez których reguły nie zadziałają. */
-enum class Need(val text: String) { CALLS("Android czeka na zgodę na połączenia i SMS-y"), FOCUS("Android czeka na zgodę na „Nie przeszkadzać”"), BLUETOOTH("Android czeka na zgodę na Bluetooth"), CONTACTS("Rozmowy na laptopie: pozwól odczytać nazwy z kontaktów") }
+enum class Need { CALLS, FOCUS, BLUETOOTH, CONTACTS;
+    val text get() = when (this) { CALLS -> tr("Android czeka na zgodę na połączenia i SMS-y", "Android needs permission for calls and text messages"); FOCUS -> tr("Android czeka na zgodę na „Nie przeszkadzać”", "Android needs permission for “Do Not Disturb”"); BLUETOOTH -> tr("Android czeka na zgodę na Bluetooth", "Android needs permission for Bluetooth"); CONTACTS -> tr("Rozmowy na laptopie: pozwól odczytać nazwy z kontaktów", "Calls on the laptop: allow reading names from your contacts") }
+}
 
 /** Ile razy zmniejszyć zdjęcie [w] na [h]: krótszy bok do [short], ale dłuższy nie większy niż [long], żeby panorama zmieściła się w pamięci. */
 fun shrink(w: Int, h: Int, short: Int, long: Int = Int.MAX_VALUE) = minOf(1f, short.toFloat() / minOf(w, h), long.toFloat() / maxOf(w, h))
@@ -90,17 +92,17 @@ fun bytes(n: Long): String = when {
     n < 1000 -> "$n B"
     n < 1_000_000 -> "${(n + 500) / 1000} KB"
     n < 1_000_000_000 -> "${(n + 500_000) / 1_000_000} MB"
-    else -> "%.1f GB".format(java.util.Locale("pl"), n / 1e9)
+    else -> "%.1f GB".format(Lang.locale, n / 1e9)
 }
 
-fun plural(n: Int, one: String, few: String, many: String): String =
-    "%,d ".format(java.util.Locale("pl"), n) + if (n == 1) one else if (n % 10 in 2..4 && n % 100 !in 12..14) few else many
-fun files(n: Int) = plural(n, "plik", "pliki", "plików")
+fun plural(n: Int, one: String, few: String, many: String, enOne: String, enMany: String): String =
+    "%,d ".format(Lang.locale, n) + Node.form(n, one, few, many, enOne, enMany)
+fun files(n: Int) = plural(n, "plik", "pliki", "plików", "file", "files")
 
 fun ago(t: Long): String {
-    if (t == 0L) return "nigdy"
+    if (t == 0L) return tr("nigdy", "never")
     val z = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()); val d = LocalDate.now().toEpochDay() - z.toLocalDate().toEpochDay()
     val h = z.format(DateTimeFormatter.ofPattern("HH:mm"))
-    return when { d <= 0L -> "dziś o $h"; d == 1L -> "wczoraj o $h"; else -> z.format(DateTimeFormatter.ofPattern("d MMMM", java.util.Locale("pl"))) }
+    return when { d <= 0L -> tr("dziś o $h", "today at $h"); d == 1L -> tr("wczoraj o $h", "yesterday at $h"); else -> z.format(DateTimeFormatter.ofPattern("d MMMM", Lang.locale)) }
 }
-fun left(s: Long) = if (s < 60) "Jeszcze chwila" else if (s < 3600) "Jeszcze ${(s + 59) / 60} min" else "Jeszcze ${s / 3600} godz."
+fun left(s: Long) = if (s < 60) tr("Jeszcze chwila", "Almost done") else if (s < 3600) tr("Jeszcze ${(s + 59) / 60} min", "${(s + 59) / 60} min left") else tr("Jeszcze ${s / 3600} godz.", "${s / 3600} h left")

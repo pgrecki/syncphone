@@ -25,7 +25,9 @@
   <img src="makiety/obrazy/V3-TelTouchpad-Ciemny.png" width="260" alt="The phone as a touchpad for the laptop">
 </p>
 
-The pictures are design mockups, so details in the app may differ. **The app's interface is currently in Polish only.**
+The pictures are design mockups, so details in the app may differ.
+
+The app speaks **English and Polish**. It follows your device's language, and you can switch it in Settings.
 
 ## Private by design
 
@@ -47,14 +49,14 @@ Download the files from [Releases](https://github.com/pgrecki/syncphone/releases
 On Ubuntu or Debian, run this in the folder with the downloaded file:
 
 ```
-sudo apt install ./syncphone_2.7.0_amd64.deb
+sudo apt install ./syncphone_2.8.0_amd64.deb
 ```
 
 On other distributions, or without administrator rights:
 
 ```
-tar xzf syncphone-2.7.0-linux.tar.gz
-cd syncphone-2.7.0-linux
+tar xzf syncphone-2.8.0-linux.tar.gz
+cd syncphone-2.8.0-linux
 ./zainstaluj.sh
 ```
 
@@ -66,8 +68,8 @@ There are two editions. You can switch between them without losing your pairing 
 
 | File | How to install | What you get |
 |---|---|---|
-| `SyncPhone-2.7.0.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
-| `SyncPhone-2.7.0-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-2.7.0-pelna.apk` | Everything |
+| `SyncPhone-2.8.0.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
+| `SyncPhone-2.8.0-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-2.8.0-pelna.apk` | Everything |
 
 Why two? Google Play Protect blocks apps from outside the store that can read notifications or use accessibility features. The full edition needs both.
 
@@ -83,7 +85,7 @@ Download the new `.deb` to your downloads folder. SyncPhone offers to install it
 
 - **The devices can't see each other:** allow port 47321, both TCP and UDP, in the laptop's firewall.
 - **No icon next to the clock:** plain GNOME needs the AppIndicator extension. Ubuntu already has it.
-- **No "Wyślij na telefon" (Send to phone) in the Files app:** install `python3-nautilus` and run `nautilus -q`.
+- **No "Send to phone" in the Files app:** install `python3-nautilus` and run `nautilus -q`.
 - **A permission switch on the phone is greyed out:** open the app's info page in Android settings and choose "Allow restricted settings".
 
 ## Build it yourself

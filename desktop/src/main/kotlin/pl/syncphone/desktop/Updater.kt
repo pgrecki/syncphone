@@ -1,5 +1,6 @@
 package pl.syncphone.desktop
 
+import pl.syncphone.core.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -35,14 +36,14 @@ class Updater(private val downloads: File, private val launcher: String?, privat
 
     /** Pyta o hasło i instaluje. Zwraca opis kłopotu albo null, gdy trzeba już tylko uruchomić program od nowa. */
     fun install(): String? {
-        val f = fresh?.file ?: return "Nie ma już pliku z nową wersją."
+        val f = fresh?.file ?: return tr("Nie ma już pliku z nową wersją.", "The file with the new version is gone.")
         // Między sprawdzeniem a instalacją plik mógł się zmienić.
-        if (pick(downloads, version)?.file != f) return "Plik z nową wersją jest uszkodzony. Pobierz go jeszcze raz."
+        if (pick(downloads, version)?.file != f) return tr("Plik z nową wersją jest uszkodzony. Pobierz go jeszcze raz.", "The file with the new version is damaged. Download it again.")
         val log = File.createTempFile("syncphone-aktualizacja", ".log")
         val code = try { ProcessBuilder("pkexec", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", "-o", "DPkg::Lock::Timeout=120", f.absolutePath).redirectErrorStream(true).redirectOutput(log).start().waitFor() }
-            catch (_: java.io.IOException) { return "Brakuje programu pkexec, który pyta o hasło. Otwórz pobrany plik w menedżerze plików." }
+            catch (_: java.io.IOException) { return tr("Brakuje programu pkexec, który pyta o hasło. Otwórz pobrany plik w menedżerze plików.", "The pkexec program, which asks for your password, is missing. Open the downloaded file in your file manager.") }
         if (code == 0) { log.delete(); return null }
-        return if (code == 126 || code == 127) "Bez hasła nie mogę zainstalować nowej wersji. Nic się nie zmieniło." else "Instalacja się nie udała. Szczegóły: ${log.path}"
+        return if (code == 126 || code == 127) tr("Bez hasła nie mogę zainstalować nowej wersji. Nic się nie zmieniło.", "The new version can't be installed without your password. Nothing has changed.") else tr("Instalacja się nie udała. Szczegóły: ${log.path}", "The installation failed. Details: ${log.path}")
     }
 
     /** Uruchamia nowy program, gdy ten się zamknie. */

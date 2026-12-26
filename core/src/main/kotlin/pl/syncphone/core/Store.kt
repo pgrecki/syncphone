@@ -53,8 +53,8 @@ class FolderStore(val folderId: String, val root: File, private val dataDir: Fil
 
     /** Tworzy znacznik. Bez niego folder uznajemy za niedostępny, np. odłączony dysk, a nie za pusty. */
     fun claim() {
-        if (!root.isDirectory && !root.mkdirs()) throw SyncException("Nie mogę utworzyć folderu ${root.name}")
-        if (!meta.isDirectory && !meta.mkdirs()) throw SyncException("Brak prawa zapisu w folderze ${root.name}")
+        if (!root.isDirectory && !root.mkdirs()) throw SyncException(tr("Nie mogę utworzyć folderu ${root.name}", "Can't create the folder ${root.name}"))
+        if (!meta.isDirectory && !meta.mkdirs()) throw SyncException(tr("Brak prawa zapisu w folderze ${root.name}", "No permission to write to the folder ${root.name}"))
         File(meta, ".nomedia").let { if (!it.exists()) it.createNewFile() }
         val known = if (marker.exists()) marker.readLines().toMutableSet() else mutableSetOf()
         if (known.add(folderId)) marker.writeText(known.joinToString("\n"))
@@ -62,14 +62,14 @@ class FolderStore(val folderId: String, val root: File, private val dataDir: Fil
 
     fun available() = try { marker.exists() && marker.readLines().contains(folderId) } catch (_: IOException) { false }
 
-    fun requireAvailable() { if (!available()) throw SyncException("Folder jest niedostępny") }
+    fun requireAvailable() { if (!available()) throw SyncException(tr("Folder jest niedostępny", "The folder is unavailable")) }
 
     @Synchronized
     fun scan(onHash: (Long) -> Unit = {}): Map<String, Entry> {
         requireAvailable()
         val seen = HashMap<String, Entry>()
         fun walk(dir: File, prefix: String) {
-            val list = dir.listFiles() ?: throw SyncException("Nie mogę odczytać ${if (prefix.isEmpty()) root.name else prefix}")
+            val list = dir.listFiles() ?: throw SyncException(tr("Nie mogę odczytać ${if (prefix.isEmpty()) root.name else prefix}", "Can't read ${if (prefix.isEmpty()) root.name else prefix}"))
             for (f in list) {
                 if (leftover(f.name)) continue
                 val p = f.toPath()
@@ -82,7 +82,7 @@ class FolderStore(val folderId: String, val root: File, private val dataDir: Fil
                 val e = if (known != null && known.s == size && known.m == time) known else {
                     val h = try { hashFile(f).digest().hex() } catch (e: IOException) {
                         if (!f.exists()) continue
-                        throw SyncException("Nie mogę odczytać $rel")
+                        throw SyncException(tr("Nie mogę odczytać $rel", "Can't read $rel"))
                     }
                     // Plik zmieniał się w trakcie czytania: wróci w następnym przebiegu.
                     if (f.length() != size || f.lastModified() != time) { known?.let { seen[rel] = it }; continue }
@@ -216,8 +216,8 @@ class FolderStore(val folderId: String, val root: File, private val dataDir: Fil
         val stem = f.nameWithoutExtension.ifEmpty { f.name }
         val ext = if (f.nameWithoutExtension.isEmpty() || f.extension.isEmpty()) "" else ".${f.extension}"
         val day = DateTimeFormatter.ofPattern("yyyy-MM-dd HH.mm").withZone(ZoneId.systemDefault()).format(Instant.now())
-        val clean = who.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().take(30).ifEmpty { "kopia" }
-        val copy = unique(f.parentFile, "$stem (wersja $clean, $day)$ext")
+        val clean = who.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().take(30).ifEmpty { tr("kopia", "copy") }
+        val copy = unique(f.parentFile, tr("$stem (wersja $clean, $day)$ext", "$stem (version $clean, $day)$ext"))
         Files.move(f.toPath(), copy.toPath())
         val rel = path.substringBeforeLast('/', "").let { if (it.isEmpty()) copy.name else "$it/${copy.name}" }
         cache.remove(path)?.let { cache[rel] = Entry(rel, it.h, copy.length(), copy.lastModified()) }
@@ -234,7 +234,7 @@ class FolderStore(val folderId: String, val root: File, private val dataDir: Fil
         var stamp = System.currentTimeMillis()
         var dest: File
         do { dest = File(File(trash, stamp.toString()), path); stamp++ } while (dest.exists())
-        if (!dest.parentFile.mkdirs() && !dest.parentFile.isDirectory) throw SyncException("Nie mogę zapisać w koszu")
+        if (!dest.parentFile.mkdirs() && !dest.parentFile.isDirectory) throw SyncException(tr("Nie mogę zapisać w koszu", "Can't write to the trash"))
         Files.move(f.toPath(), dest.toPath())
         cache.remove(path)
         var d = f.parentFile

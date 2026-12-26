@@ -8,14 +8,14 @@
 
 ## Instalacja
 
-**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_2.7.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-2.7.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
+**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_2.8.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-2.8.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
 
 **Telefon:** są dwa wydania. Można przechodzić między nimi bez utraty połączenia i folderów.
 
 | Wydanie | Jak zainstalować | Różnica |
 |---|---|---|
-| `SyncPhone-2.7.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
-| `SyncPhone-2.7.0-pelna.apk` | Kablem: `adb install -r SyncPhone-2.7.0-pelna.apk` | Wszystkie funkcje |
+| `SyncPhone-2.8.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
+| `SyncPhone-2.8.0-pelna.apk` | Kablem: `adb install -r SyncPhone-2.8.0-pelna.apk` | Wszystkie funkcje |
 
 Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplikacja ma dostęp do powiadomień albo ułatwień dostępu.
 
@@ -41,6 +41,9 @@ Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplika
 - „Więcej”: otwarcie strony na telefonie, rozmowy, skupienie, reguły, wstrzymanie synchronizacji i zakończenie programu.
 
 Gdy telefon jest poza siecią, jego pozycje są szare.
+
+## Język
+Program mówi po polsku i po angielsku. Bierze język urządzenia, a gdy go nie zna, wybiera angielski. Możesz to zmienić w „Ustawienia” → „Język / Language”, osobno na telefonie i na laptopie. Nazwa w menu programów idzie za językiem systemu.
 
 ## Aktualizacja
 

@@ -7,7 +7,7 @@ val signing = Properties().apply { rootProject.file("keystore.properties").takeI
 android {
     namespace = "pl.syncphone.android"
     compileSdk = 36
-    defaultConfig { applicationId = "pl.syncphone.app"; minSdk = 30; targetSdk = 36; versionCode = 11; versionName = "2.7.0" }
+    defaultConfig { applicationId = "pl.syncphone.app"; minSdk = 30; targetSdk = 36; versionCode = 12; versionName = "2.8.0" }
     sourceSets["main"].kotlin.srcDir("../shared/src")
     buildFeatures { compose = true; buildConfig = true }
     // Play Protect nie pozwala zainstalować spoza sklepu aplikacji, która ma dostęp do powiadomień albo ułatwień dostępu.

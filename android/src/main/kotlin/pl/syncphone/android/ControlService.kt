@@ -1,5 +1,6 @@
 package pl.syncphone.android
 
+import pl.syncphone.core.tr
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
@@ -41,7 +42,7 @@ object LiveControl {
         memo.edit().putBoolean("sterowanie", v).apply(); LivePhone.tellControl()
         if (!v || ready) return
         val c = LivePhone.app; val i = Intent(c, AskActivity::class.java).setAction(HELP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (remote && !Hub.visible) c.getSystemService(NotificationManager::class.java).notify(LivePhone.ASK, Notification.Builder(c, LivePhone.ASKS).setSmallIcon(R.drawable.ic_stat).setContentTitle("Włącz sterowanie z laptopa").setContentText("Stuknij, żeby zobaczyć, jak to zrobić")
+        if (remote && !Hub.visible) c.getSystemService(NotificationManager::class.java).notify(LivePhone.ASK, Notification.Builder(c, LivePhone.ASKS).setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("Włącz sterowanie z laptopa", "Turn on control from the laptop")).setContentText(tr("Stuknij, żeby zobaczyć, jak to zrobić", "Tap to see how"))
             .setAutoCancel(true).setContentIntent(PendingIntent.getActivity(c, 10, i, PendingIntent.FLAG_IMMUTABLE)).build())
         else c.startActivity(i)
     }

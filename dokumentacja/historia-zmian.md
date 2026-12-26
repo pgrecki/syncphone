@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 2.8.0 (26 grudnia 2026)
+- Program jest też po angielsku, na telefonie i na laptopie.
+- Język idzie za językiem urządzenia. Gdy jest inny niż polski, program włącza się po angielsku. Można go zmienić w „Ustawieniach”.
+- Laptop pokazuje polskie nazwy miesięcy w datach plików.
+
 ## 2.7.0 (26 grudnia 2026)
 - Zdjęcia otwierają się powiększone w programie, ze strzałkami do poprzedniego i następnego. Działa na laptopie i na telefonie.
 - Szybki dwuklik otwiera plik tylko raz.

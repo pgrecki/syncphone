@@ -267,4 +267,6 @@ interface Env {
     fun fileChanged(file: java.io.File) {}
 }
 
-class SyncException(message: String) : Exception(message)
+open class SyncException(message: String) : Exception(message)
+/** Folder leży w innym wspólnym folderze albo go zawiera. */
+class Overlap(message: String) : SyncException(message)

@@ -58,14 +58,14 @@ class LivePicture(private val live: LiveDesk, private val ui: () -> Ui) {
                 }
             }
         }
-        Box(modifier.then(input).semantics { contentDescription = "Ekran telefonu ${x.name}" }, Alignment.Center) {
+        Box(modifier.then(input).semantics { contentDescription = tr("Ekran telefonu ${x.name}", "Screen of ${x.name}") }, Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
                 box = androidx.compose.ui.unit.IntSize(this.size.width.toInt(), this.size.height.toInt())
                 if (img != null && !img.isClosed) { val r = place(); val round = if (r.width >= this.size.width - 1 || r.height >= this.size.height - 1 && this.size.height > 900) 0f else 12f
                     drawIntoCanvas { c -> val n = c.nativeCanvas; n.save(); n.clipRRect(RRect.makeXYWH(r.left, r.top, r.width, r.height, round), true)
                         n.drawImageRect(img, Rect.makeWH(img.width.toFloat(), img.height.toFloat()), r, FilterMipmap(FilterMode.LINEAR, MipmapMode.LINEAR), null, true); n.restore() } }
             }
-            if (img == null) Mut("Czekam na obraz…")
+            if (img == null) Mut(tr("Czekam na obraz…", "Waiting for the picture…"))
         }
     }
 
@@ -75,7 +75,7 @@ class LivePicture(private val live: LiveDesk, private val ui: () -> Ui) {
     fun Camera(modifier: Modifier, x: Peer) {
         LaunchedEffect(Unit) { while (true) withFrameNanos { live.latestCamera.getAndSet(null)?.let { val old = seen; seen = it; old?.close() } } }
         val img = seen
-        Box(modifier.semantics { contentDescription = "Obraz z kamery telefonu ${x.name}" }, Alignment.Center) {
+        Box(modifier.semantics { contentDescription = tr("Obraz z kamery telefonu ${x.name}", "Camera picture from ${x.name}") }, Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) { if (img != null && !img.isClosed) drawIntoCanvas { it.nativeCanvas.drawImageRect(img, Rect.makeWH(img.width.toFloat(), img.height.toFloat()), Rect.makeWH(size.width, size.height), FilterMipmap(FilterMode.LINEAR, MipmapMode.LINEAR), null, true) } }
         }
     }
@@ -100,9 +100,9 @@ class LivePicture(private val live: LiveDesk, private val ui: () -> Ui) {
 
     fun save(dir: File): File? {
         val copy = Bitmap()
-        synchronized(this) { val img = shown ?: throw SyncException("Nie ma jeszcze obrazu z telefonu"); copy.allocPixels(ImageInfo.makeN32(img.width, img.height, ColorAlphaType.OPAQUE)); img.readPixels(copy) }
+        synchronized(this) { val img = shown ?: throw SyncException(tr("Nie ma jeszcze obrazu z telefonu", "There is no picture from the phone yet")); copy.allocPixels(ImageInfo.makeN32(img.width, img.height, ColorAlphaType.OPAQUE)); img.readPixels(copy) }
         val data = Image.makeFromBitmap(copy).use { it.encodeToData(EncodedImageFormat.PNG)?.bytes } ?: return null
-        dir.mkdirs(); val name = "Telefon ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss"))}.png"
+        dir.mkdirs(); val name = tr("Telefon ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss"))}.png", "Phone ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss"))}.png")
         return FolderStore.unique(dir, name).also { it.writeBytes(data) }
     }
 

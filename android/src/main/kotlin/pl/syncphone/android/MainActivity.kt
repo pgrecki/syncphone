@@ -1,5 +1,6 @@
 package pl.syncphone.android
 
+import pl.syncphone.core.tr
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
@@ -92,7 +93,7 @@ class PhoneHost(private val app: Application) : Host {
         val i = Intent(action).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         return if (action == Intent.ACTION_SEND) i.setType(type).putExtra(Intent.EXTRA_STREAM, uri).apply { clipData = ClipData.newRawUri("", uri) } else i.setDataAndType(uri, type)
     }
-    override fun open(path: String) { try { activity.get()?.startActivity(view(path, Intent.ACTION_VIEW)) } catch (_: ActivityNotFoundException) { Hub.ui?.message = "Żadna aplikacja nie otwiera takich plików" } catch (_: IllegalArgumentException) {} }
+    override fun open(path: String) { try { activity.get()?.startActivity(view(path, Intent.ACTION_VIEW)) } catch (_: ActivityNotFoundException) { Hub.ui?.message = tr("Żadna aplikacja nie otwiera takich plików", "No app can open this kind of file") } catch (_: IllegalArgumentException) {} }
     override val shareOut: ((String) -> Unit) = { p -> try { activity.get()?.startActivity(Intent.createChooser(view(p, Intent.ACTION_SEND), null)) } catch (_: IllegalArgumentException) {} }
     override fun clipboard() = app.getSystemService(ClipboardManager::class.java).primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(app)?.toString() ?: ""
     override val previewsClipboard = false
@@ -130,15 +131,15 @@ private fun Scanner(modifier: Modifier, onCode: (String) -> Unit) {
     val now by rememberUpdatedState(onCode)
     LaunchedEffect(Unit) { if (!ok) ask.launch(Manifest.permission.CAMERA) }
     if (!ok) Column(modifier.padding(24.dp), Arrangement.spacedBy(14.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        T("Aparat potrzebuje zgody, żeby odczytać kod.", color = Color.White)
-        Pill("Zezwól na aparat", { if ((c as MainActivity).shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) ask.launch(Manifest.permission.CAMERA) else c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))) }, tone = Tone.Tint)
+        T(tr("Aparat potrzebuje zgody, żeby odczytać kod.", "The camera needs permission to read the code."), color = Color.White)
+        Pill(tr("Zezwól na aparat", "Allow camera"), { if ((c as MainActivity).shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) ask.launch(Manifest.permission.CAMERA) else c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))) }, tone = Tone.Tint)
     } else AndroidView({ x -> BarcodeView(x).apply { decoderFactory = DefaultDecoderFactory(listOf(BarcodeFormat.QR_CODE)); decodeContinuous { r -> r?.text?.let { now(it) } }; resume() } }, modifier, onRelease = { it.pause() })
 }
 
 /** Plik z innej aplikacji. */
 class UriSource(val c: Context, val uri: Uri, override val name: String, override val size: Long) : Source {
     override val mtime = 0L
-    override fun open(): InputStream = c.contentResolver.openInputStream(uri) ?: throw java.io.IOException("Brak dostępu do pliku")
+    override fun open(): InputStream = c.contentResolver.openInputStream(uri) ?: throw java.io.IOException(tr("Brak dostępu do pliku", "No access to the file"))
 }
 
 fun uriSource(c: Context, u: Uri): Source {
@@ -151,16 +152,16 @@ class MainActivity : ComponentActivity() {
     private var filesDone: ((List<Source>) -> Unit)? = null
     private var folderDone: ((String) -> Unit)? = null
     private val files = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { l -> filesDone?.invoke(l.map(::source)); filesDone = null }
-    private val folder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { u -> if (u != null) { val p = pathOf(u); if (p != null) folderDone?.invoke(p) else Hub.ui?.message = "Tego miejsca nie da się synchronizować. Wybierz folder w pamięci telefonu." }; folderDone = null }
+    private val folder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { u -> if (u != null) { val p = pathOf(u); if (p != null) folderDone?.invoke(p) else Hub.ui?.message = tr("Tego miejsca nie da się synchronizować. Wybierz folder w pamięci telefonu.", "This location can't be synced. Choose a folder in the phone's storage.") }; folderDone = null }
     private val news = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val rules = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { got ->
         Automation.beacon()
         // Po dwóch odmowach Android nie pokazuje już okna, a w aplikacjach spoza sklepu potrafi je od razu zablokować.
-        if (got.isNotEmpty() && got.values.none { it } && got.keys.none { shouldShowRequestPermissionRationale(it) }) Hub.ui?.confirm = Ui.Confirm("Android nie dał zgody",
-            "Otwórz informacje o aplikacji i włącz ją w „Uprawnieniach”. Jeśli przełącznik jest szary, stuknij tam ⋮ i wybierz „Zezwól na ustawienia z ograniczeniami”.", "Otwórz ustawienia") { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+        if (got.isNotEmpty() && got.values.none { it } && got.keys.none { shouldShowRequestPermissionRationale(it) }) Hub.ui?.confirm = Ui.Confirm(tr("Android nie dał zgody", "Android didn't give permission"),
+            tr("Otwórz informacje o aplikacji i włącz ją w „Uprawnieniach”. Jeśli przełącznik jest szary, stuknij tam ⋮ i wybierz „Zezwól na ustawienia z ograniczeniami”.", "Open the app info and turn it on under “Permissions”. If the switch is greyed out, tap ⋮ there and choose “Allow restricted settings”."), tr("Otwórz ustawienia", "Open settings")) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
     }
     fun ask(n: Need) {
-        if (n == Need.FOCUS) { try { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)); android.widget.Toast.makeText(this, "Włącz dostęp dla SyncPhone i wróć", android.widget.Toast.LENGTH_LONG).show() } catch (_: android.content.ActivityNotFoundException) {} }
+        if (n == Need.FOCUS) { try { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)); android.widget.Toast.makeText(this, tr("Włącz dostęp dla SyncPhone i wróć", "Turn on access for SyncPhone and come back"), android.widget.Toast.LENGTH_LONG).show() } catch (_: android.content.ActivityNotFoundException) {} }
         else rules.launch(Automation.permissions(n))
     }
     private var allowed by mutableStateOf(false)
@@ -169,7 +170,7 @@ class MainActivity : ComponentActivity() {
     fun pickFiles(f: (List<Source>) -> Unit) { filesDone = f; picker { files.launch(arrayOf("*/*")) } }
     fun pickFolder(f: (String) -> Unit) { folderDone = f; picker { folder.launch(null) } }
     /** Okrojone systemy nie mają aplikacji Pliki. */
-    private fun picker(open: () -> Unit) { try { open() } catch (_: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(this, "Włącz w telefonie aplikację Pliki, żeby coś wybrać.", android.widget.Toast.LENGTH_LONG).show() } }
+    private fun picker(open: () -> Unit) { try { open() } catch (_: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(this, tr("Włącz w telefonie aplikację Pliki, żeby coś wybrać.", "Enable the Files app on the phone to choose something."), android.widget.Toast.LENGTH_LONG).show() } }
 
     private fun source(u: Uri) = uriSource(this, u)
 
@@ -215,7 +216,7 @@ class MainActivity : ComponentActivity() {
         if (!allowed && hasFiles()) { begin(); allowed = true; if (Build.VERSION.SDK_INT >= 33) news.launch(Manifest.permission.POST_NOTIFICATIONS); take(intent) }
         if (allowed && Updater.resumed(this)) update()
     }
-    private fun update() { val ui = Hub.ui ?: return; ui.run { ui.node.recheck(); kotlinx.coroutines.withTimeoutOrNull(15_000) { ui.node.flow.first { it.updates.isNotEmpty() } }?.let { ui.node.update(it.updates.keys.first()) } ?: run { ui.message = "Laptop jest teraz poza zasięgiem. Nowa wersja poczeka." } } }
+    private fun update() { val ui = Hub.ui ?: return; ui.run { ui.node.recheck(); kotlinx.coroutines.withTimeoutOrNull(15_000) { ui.node.flow.first { it.updates.isNotEmpty() } }?.let { ui.node.update(it.updates.keys.first()) } ?: run { ui.message = tr("Laptop jest teraz poza zasięgiem. Nowa wersja poczeka.", "The laptop is offline right now. The new version will wait.") } } }
     override fun onStart() { super.onStart(); if (allowed) begin(); Hub.onScreen(true) }
     override fun onStop() {
         super.onStop(); Hub.onScreen(false)
@@ -238,7 +239,7 @@ class MainActivity : ComponentActivity() {
         val text = i?.takeIf { it.action == Intent.ACTION_SEND }?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim() ?: return
         // Każda aplikacja może wysłać taki tekst, więc zawsze pytamy.
         val invite = Invite.parse(text) ?: return
-        ui.confirm = Ui.Confirm("Połączyć z ${invite.name.take(40)}?", if (invite.folder == null) "To urządzenie będzie traktowane jak Twoje własne. Połącz tylko, jeśli kod pochodzi od Ciebie." else "To zaproszenie do wspólnego folderu.", "Połącz") { ui.run { ui.node.joinByCode(text) } }
+        ui.confirm = Ui.Confirm(tr("Połączyć z ${invite.name.take(40)}?", "Connect to ${invite.name.take(40)}?"), if (invite.folder == null) tr("To urządzenie będzie traktowane jak Twoje własne. Połącz tylko, jeśli kod pochodzi od Ciebie.", "This device will be treated as your own. Connect only if the code came from you.") else tr("To zaproszenie do wspólnego folderu.", "This is an invitation to a shared folder."), tr("Połącz", "Connect")) { ui.run { ui.node.joinByCode(text) } }
         setIntent(Intent(this, MainActivity::class.java))
     }
 
@@ -246,16 +247,16 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Welcome() = Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(20.dp)) {
         Logo(); Spacer(Modifier.height(20.dp))
-        H1("Twoje pliki na telefonie i komputerze", 34.sp)
-        Mut("SyncPhone kopiuje foldery bezpośrednio między Twoimi urządzeniami w domowej sieci. Nic nie trafia do internetu.", 17.sp)
+        H1(tr("Twoje pliki na telefonie i komputerze", "Your files on your phone and computer"), 34.sp)
+        Mut(tr("SyncPhone kopiuje foldery bezpośrednio między Twoimi urządzeniami w domowej sieci. Nic nie trafia do internetu.", "SyncPhone copies folders directly between your devices on your home network. Nothing goes to the internet."), 17.sp)
         Spacer(Modifier.height(8.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { H2("Dostęp do plików"); Mut("Android otworzy ustawienia. Włącz tam „Zezwalaj na zarządzanie wszystkimi plikami” i wróć tutaj.") }
-        Pill("Zezwól na dostęp do plików", {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { H2(tr("Dostęp do plików", "File access")); Mut(tr("Android otworzy ustawienia. Włącz tam „Zezwalaj na zarządzanie wszystkimi plikami” i wróć tutaj.", "Android will open settings. Turn on “Allow access to manage all files” there and come back.")) }
+        Pill(tr("Zezwól na dostęp do plików", "Allow file access"), {
             try { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))) } catch (_: ActivityNotFoundException) { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
         }, Modifier.fillMaxWidth(), Ic.Folder, big = true)
         if (!awake) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { H2("Praca w tle"); Mut("Bez tej zgody system może opóźniać kopiowanie, gdy telefon leży nieużywany.") }
-            Pill("Pozwól działać w tle", { try { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } catch (_: ActivityNotFoundException) {} }, Modifier.fillMaxWidth(), Ic.Sync, Tone.Card, big = true)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { H2(tr("Praca w tle", "Background work")); Mut(tr("Bez tej zgody system może opóźniać kopiowanie, gdy telefon leży nieużywany.", "Without this permission, the system may delay copying while the phone is idle.")) }
+            Pill(tr("Pozwól działać w tle", "Allow background work"), { try { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } catch (_: ActivityNotFoundException) {} }, Modifier.fillMaxWidth(), Ic.Sync, Tone.Card, big = true)
         }
     }
 }

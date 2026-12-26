@@ -95,7 +95,7 @@ class Node(
     val port get() = server?.localPort ?: 0
 
     val live = LiveHub(env, { f -> try { pool.execute(f) } catch (_: java.util.concurrent.RejectedExecutionException) {} },
-        { pid -> peer(pid)?.takeIf { it.mine }?.let(::connect) ?: throw IOException("Brak urządzenia") }, { peer(it)?.name ?: "" }, { state.value.live[it] ?: LiveState() },
+        { pid -> peer(pid)?.takeIf { it.mine }?.let(::connect) ?: throw IOException(tr("Brak urządzenia", "The device is no longer paired")) }, { peer(it)?.name ?: "" }, { state.value.live[it] ?: LiveState() },
         { pid, f -> state.update { s -> val now = s.live[pid] ?: LiveState(); s.copy(live = s.live + (pid to f(now))) } })
 
     val automat = Automat(this, env)
@@ -285,7 +285,7 @@ class Node(
 
     private fun connect(p: Peer): Conn {
         val c = Conn.open(identity, p.host ?: throw IOException("Nie znam adresu"), p.port)
-        if (c.peerId != p.id) { c.close(); throw IOException("Pod tym adresem jest inne urządzenie") }
+        if (c.peerId != p.id) { c.close(); throw IOException(tr("Pod tym adresem jest inne urządzenie", "A different device is at this address")) }
         c.limit = PEER_LIMIT
         return c
     }
@@ -326,7 +326,7 @@ class Node(
                 deliverOffers(c, pid)
             }
         } catch (e: Refused) {
-            if (e.code == "unpaired" && settled(pid)) { forgetPeer(pid); env.notify(p.name, "Urządzenie zostało rozłączone") } else gone(pid)
+            if (e.code == "unpaired" && settled(pid)) { forgetPeer(pid); env.notify(p.name, tr("Urządzenie zostało rozłączone", "The device was disconnected")) } else gone(pid)
             return
         } catch (e: Exception) { gone(pid); return }
         val now = System.currentTimeMillis()
@@ -380,9 +380,9 @@ class Node(
     private fun fail(fid: String, key: Pair<String, String>, text: String?) = status(fid) { it.copy(error = text) }
 
     private fun explain(code: String) = when (code) {
-        "gone" -> "Folder na drugim urządzeniu jest niedostępny"
-        "space" -> "Na drugim urządzeniu brakuje miejsca"
-        else -> "Druga strona nie mogła zapisać zmian"
+        "gone" -> tr("Folder na drugim urządzeniu jest niedostępny", "The folder on the other device is unavailable")
+        "space" -> tr("Na drugim urządzeniu brakuje miejsca", "The other device is out of space")
+        else -> tr("Druga strona nie mogła zapisać zmian", "The other device couldn't save the changes")
     }
 
     /** Zwraca true, gdy od razu potrzebny jest następny przebieg. */
@@ -396,7 +396,7 @@ class Node(
         connect(p).use { c ->
             val r = c.ask(Msg("begin", folder = fid, hash = store.baseDigest(pid), path = f.path.takeIf { p.mine }))
             place(fid, pid, r.path)
-            val mode = meet(share.mode, r.mode ?: throw IOException("Brak kierunku")) ?: throw SyncException("Każde urządzenie ma ustawiony inny kierunek")
+            val mode = meet(share.mode, r.mode ?: throw IOException("Brak kierunku")) ?: throw SyncException(tr("Każde urządzenie ma ustawiony inny kierunek", "Each device is set to a different sync direction"))
             val keep = share.keepDeleted || r.keep
             if (!share.accepted) editShare(fid, pid) { it.copy(accepted = true) }
             r.bases?.let { store.intersectBase(pid, it) }
@@ -454,7 +454,7 @@ class Node(
     private class LocalFileException(e: Exception) : Exception(e)
     private inline fun <T> onDisk(f: () -> T): T = try { f() } catch (e: Refused) { throw e } catch (e: SyncException) { throw e } catch (e: Exception) { throw LocalFileException(e) }
 
-    private fun needSpace(where: File, bytes: Long) { if (where.usableSpace in 1 until bytes + 20_000_000) throw SyncException("Brakuje miejsca na tym urządzeniu") }
+    private fun needSpace(where: File, bytes: Long) { if (where.usableSpace in 1 until bytes + 20_000_000) throw SyncException(tr("Brakuje miejsca na tym urządzeniu", "This device is out of space")) }
 
     private fun seed(store: FolderStore, hash: String, size: Long, byHash: Map<String, String>): File {
         val part = store.part(hash)
@@ -614,15 +614,15 @@ class Node(
                     when (m.t) {
                         "ping" -> { lastHeard[pid] = System.currentTimeMillis(); val waiting = config.folders.find { it.shares[pid]?.let { s -> !s.delivered && !s.ended } == true }
                             c.send(Msg("pong", name = config.name, count = dirty.count { it.second == pid }, offer = waiting?.let { offerOf(it, pid) }, path = waiting?.shares?.get(pid)?.remotePath, battery = env.battery(), quiet = env.quietNow().takeIf { p.mine }, rev = if (p.mine) config.rules.rev else -1, app = env.app.takeIf { p.mine }, apk = apkFor(p, m.app))); seen(pid, m.name, c.address.hostAddress, m.port); charge(pid, m.battery); hushed(p, m.quiet); versions(p, m) }
-                        "bye" -> { c.send(Msg("ok")); forgetPeer(pid); env.notify(p.name, "Urządzenie zostało rozłączone"); return }
+                        "bye" -> { c.send(Msg("ok")); forgetPeer(pid); env.notify(p.name, tr("Urządzenie zostało rozłączone", "The device was disconnected")); return }
                         "offer" -> { val o = m.offer ?: throw Refused("bad"); takeOffer(p, o, m.path); c.send(Msg("ok")) }
                         "took" -> { val f = m.folder ?: throw Refused("bad"); editShare(f, pid) { if (m.mine) it.copy(delivered = true) else it.copy(ended = true) }; c.send(Msg("ok")) }
                         "end" -> { endFromPeer(pid, m.folder ?: throw Refused("bad")); c.send(Msg("ok")) }
                         "mode" -> { modeFromPeer(p, m.folder ?: throw Refused("bad"), m.mode ?: throw Refused("bad"), m.keep, m.manual); c.send(Msg("ok")) }
                         "suggest" -> { if (!p.mine) throw Refused("denied"); val s = waiting(c) { env.suggestions() }; c.send(Msg("ok", suggestions = s, path = newFolderRoot().path)) }
-                        "clip" -> { if (!p.mine) throw Refused("denied"); env.setClipboard((m.text ?: "").take(1_000_000)); c.send(Msg("ok")); if (config.notifications) env.notify(p.name, "Tekst jest w schowku") }
+                        "clip" -> { if (!p.mine) throw Refused("denied"); env.setClipboard((m.text ?: "").take(1_000_000)); c.send(Msg("ok")); if (config.notifications) env.notify(p.name, tr("Tekst jest w schowku", "The text is in the clipboard")) }
                         "link" -> { val url = m.text ?: ""; if (!p.mine || !isLink(url)) throw Refused("denied"); env.openLink(p.name, url); c.send(Msg("ok")) }
-                        "update" -> { if (!p.mine || env.app == null) throw Refused("denied"); c.send(Msg("ok")); go { try { update(pid) } catch (e: SyncException) { env.notify("Nie zaktualizowano SyncPhone", e.message ?: "") } } }
+                        "update" -> { if (!p.mine || env.app == null) throw Refused("denied"); c.send(Msg("ok")); go { try { update(pid) } catch (e: SyncException) { env.notify(tr("Nie zaktualizowano SyncPhone", "SyncPhone wasn't updated"), e.message ?: "") } } }
                         "apk" -> { if (!p.mine) throw Refused("denied"); val (v, f) = env.phoneApp(m.mine) ?: throw Refused("gone")
                             c.send(Msg("apk", apk = v, hash = sha(f), size = f.length(), body = f.length()), f.inputStream().buffered()) }
                         "ringstop" -> { if (!p.mine) throw Refused("denied"); env.stopRing(); c.send(Msg("ok")) }
@@ -767,7 +767,7 @@ class Node(
             if (f.id == except) continue
             val b = File(f.path).canonicalFile
             if (a == b) return f
-            if (a.startsWith(b) || b.startsWith(a)) throw SyncException("Ten folder nakłada się na „${f.name}”")
+            if (a.startsWith(b) || b.startsWith(a)) throw Overlap(tr("Ten folder nakłada się na „${f.name}”", "This folder overlaps with “${f.name}”"))
         }
         return null
     }
@@ -853,7 +853,7 @@ class Node(
             } catch (e: Refused) {
                 if (e.code == "unpaired") throw e
                 editShare(f.id, pid) { it.copy(ended = true) }
-                status(f.id) { it.copy(error = if (e.code == "overlap") "Folder na drugim urządzeniu jest już synchronizowany" else "Drugie urządzenie nie może użyć tego folderu") }
+                status(f.id) { it.copy(error = if (e.code == "overlap") tr("Folder na drugim urządzeniu jest już synchronizowany", "The folder on the other device is already being synced") else tr("Drugie urządzenie nie może użyć tego folderu", "The other device can't use this folder")) }
             }
         }
     }
@@ -879,12 +879,12 @@ class Node(
             if (o.mode == Mode.SEND) throw Refused("denied")
             if (config.offers.count { it.from == p.id } >= 20) throw Refused("denied")
             edit { c -> c.copy(offers = c.offers.filter { it.folderId != o.folderId } + clean) }
-            if (config.notifications) env.notify("${p.name} udostępnia Ci folder", name)
+            if (config.notifications) env.notify(tr("${p.name} udostępnia Ci folder", "${p.name} is sharing a folder with you"), name)
             return
         }
         val target = if (wanted != null) allowed(wanted) ?: throw Refused("denied") else FolderStore.unique(newFolderRoot(), name)
-        try { create(clean, p, target) } catch (e: SyncException) { throw Refused(if (e.message?.contains("nakłada") == true) "overlap" else "denied") }
-        if (config.notifications) env.notify("Nowy wspólny folder", name)
+        try { create(clean, p, target) } catch (e: SyncException) { throw Refused(if (e is Overlap) "overlap" else "denied") }
+        if (config.notifications) env.notify(tr("Nowy wspólny folder", "New shared folder"), name)
     }
 
     /** Moje drugie urządzenie może wskazać folder tylko w zwykłych miejscach, nie w ukrytych ani systemowych. */
@@ -895,7 +895,7 @@ class Node(
     }
 
     private fun create(o: Offer, p: Peer, target: File) {
-        if (checkPath(target) != null) throw SyncException("Ten folder nakłada się na inny wspólny folder")
+        if (checkPath(target) != null) throw Overlap(tr("Ten folder nakłada się na inny wspólny folder", "This folder overlaps with another shared folder"))
         val f = Folder(o.folderId, o.name, target.absolutePath, mapOf(p.id to Share(o.mode, o.keepDeleted, delivered = true, accepted = true, fromPeer = true)))
         stores.remove(f.id); val st = store(f); st.forgetPeer(p.id); st.claim()
         edit { c -> c.copy(folders = c.folders + f, offers = c.offers.filter { it.folderId != o.folderId }) }
@@ -1005,29 +1005,29 @@ class Node(
 
     /** Po zeskanowaniu kodu. Wywoływać poza wątkiem interfejsu. */
     fun joinByCode(text: String): Peer {
-        val i = Invite.parse(text) ?: throw SyncException("To nie jest kod SyncPhone")
-        if (i.id == id) throw SyncException("To kod tego samego urządzenia")
+        val i = Invite.parse(text) ?: throw SyncException(tr("To nie jest kod SyncPhone", "This isn't a SyncPhone code"))
+        if (i.id == id) throw SyncException(tr("To kod tego samego urządzenia", "This code belongs to this same device"))
         var last: Exception? = null
         for (h in i.hosts) {
             try {
                 Conn.open(identity, h, i.port, 2500).use { c ->
-                    if (c.peerId != i.id) throw IOException("inne urządzenie")
+                    if (c.peerId != i.id) throw IOException(tr("inne urządzenie", "another device"))
                     val r = c.ask(Msg("pair", token = i.token, name = config.name, kind = env.kind, port = port))
                     return remember(Peer(i.id, (r.name ?: i.name).take(40), r.kind ?: i.kind, i.folder == null, h, i.port, System.currentTimeMillis()))
                 }
-            } catch (e: Refused) { throw SyncException("Kod wygasł. Pokaż nowy i spróbuj jeszcze raz.") }
+            } catch (e: Refused) { throw SyncException(tr("Kod wygasł. Pokaż nowy i spróbuj jeszcze raz.", "The code has expired. Show a new one and try again.")) }
             catch (e: Exception) { last = e }
         }
-        throw SyncException("Nie widzę urządzenia ${i.name}. Sprawdź, czy oba są w tej samej sieci i czy zapora komputera nie blokuje portu ${i.port}.")
+        throw SyncException(tr("Nie widzę urządzenia ${i.name}. Sprawdź, czy oba są w tej samej sieci i czy zapora komputera nie blokuje portu ${i.port}.", "Can't find ${i.name}. Check that both devices are on the same network and that the computer's firewall isn't blocking port ${i.port}."))
     }
 
     private fun servePairByCode(c: Conn, m: Msg) {
         val t = tokens.remove(m.token ?: "")
         if (t == null || t.first < System.currentTimeMillis()) { c.send(Msg("err", err = "token")); return }
-        val p = remember(Peer(c.peerId, (m.name ?: "Urządzenie").take(40), m.kind ?: Kind.PHONE, t.second == null, c.address.hostAddress, m.port, System.currentTimeMillis()))
+        val p = remember(Peer(c.peerId, (m.name ?: tr("Urządzenie", "Device")).take(40), m.kind ?: Kind.PHONE, t.second == null, c.address.hostAddress, m.port, System.currentTimeMillis()))
         t.second?.let { fid -> if (folder(fid)?.shares?.get(p.id)?.ended != false) share(fid, p.id, Mode.BOTH) }
         c.send(Msg("ok", name = config.name, kind = env.kind))
-        env.notify("Połączono", p.name)
+        env.notify(tr("Połączono", "Connected"), p.name)
     }
 
     private val pairedAt = ConcurrentHashMap<String, Long>()
@@ -1048,10 +1048,10 @@ class Node(
     /** Łączenie z listy „w tej sieci”: obie osoby porównują ten sam kod. */
     fun joinNearby(n: Nearby): Peer? {
         Conn.open(identity, n.host, n.port).use { c ->
-            if (c.peerId != n.id) throw SyncException("Pod tym adresem jest inne urządzenie")
+            if (c.peerId != n.id) throw SyncException(tr("Pod tym adresem jest inne urządzenie", "A different device is at this address"))
             val mine = randomHex(16)
             val r = try { c.ask(Msg("meet", hash = sha256().digest(mine.toByteArray()).hex(), name = config.name, kind = env.kind, port = port)) }
-                catch (e: Refused) { throw SyncException("Otwórz ekran łączenia na drugim urządzeniu") }
+                catch (e: Refused) { throw SyncException(tr("Otwórz ekran łączenia na drugim urządzeniu", "Open the pairing screen on the other device")) }
             val theirs = r.token ?: throw IOException()
             c.send(Msg("reveal", token = mine))
             return agree(c, Peer(n.id, (r.name ?: n.name).take(40), r.kind ?: n.kind, true, n.host, n.port, System.currentTimeMillis()), sas(id, n.id, mine, theirs))
@@ -1064,7 +1064,7 @@ class Node(
         c.send(Msg("nonce", token = mine, name = config.name, kind = env.kind))
         val theirs = c.receive().token ?: return
         if (sha256().digest(theirs.toByteArray()).hex() != m.hash) return
-        agree(c, Peer(c.peerId, (m.name ?: "Urządzenie").take(40), m.kind ?: Kind.PHONE, true, c.address.hostAddress, m.port, System.currentTimeMillis()), sas(c.peerId, id, theirs, mine))
+        agree(c, Peer(c.peerId, (m.name ?: tr("Urządzenie", "Device")).take(40), m.kind ?: Kind.PHONE, true, c.address.hostAddress, m.port, System.currentTimeMillis()), sas(c.peerId, id, theirs, mine))
     }
 
     private fun sas(a: String, b: String, na: String, nb: String): String {
@@ -1106,10 +1106,10 @@ class Node(
     fun localSuggestions() = env.suggestions()
 
     fun suggestionsFrom(pid: String): Pair<List<Suggestion>, String?> =
-        connect(peer(pid) ?: throw SyncException("Brak urządzenia")).use { c -> c.ask(Msg("suggest")).let { (it.suggestions ?: emptyList()) to it.path } }
+        connect(peer(pid) ?: throw SyncException(tr("Brak urządzenia", "The device is no longer paired"))).use { c -> c.ask(Msg("suggest")).let { (it.suggestions ?: emptyList()) to it.path } }
 
     fun sendClipboard(pid: String, text: String) {
-        if (text.isEmpty()) throw SyncException("Schowek jest pusty")
+        if (text.isEmpty()) throw SyncException(tr("Schowek jest pusty", "The clipboard is empty"))
         reach(pid) { it.ask(Msg("clip", text = text)) }
     }
 
@@ -1120,11 +1120,11 @@ class Node(
     fun ring(pid: String) { simple(pid, Msg("ring")) }
     fun stopRing(pid: String) { simple(pid, Msg("ringstop")) }
     /** Wycisza dzwonek mojego telefonu albo go włącza. */
-    fun mute(pid: String, on: Boolean) { val r = simple(pid, Msg("mute", mine = on), "Telefon nie pozwolił zmienić dzwonka. Sprawdź, czy nie ma włączonego trybu „Nie przeszkadzać”."); peer(pid)?.let { hushed(it, r.quiet) } }
+    fun mute(pid: String, on: Boolean) { val r = simple(pid, Msg("mute", mine = on), tr("Telefon nie pozwolił zmienić dzwonka. Sprawdź, czy nie ma włączonego trybu „Nie przeszkadzać”.", "The phone didn't allow changing the ringer. Check whether “Do Not Disturb” is on.")); peer(pid)?.let { hushed(it, r.quiet) } }
 
-    private fun simple(pid: String, m: Msg, no: String = "Drugie urządzenie odmówiło"): Msg { try { return reach(pid) { it.ask(m) } }
-        catch (e: Refused) { throw SyncException(if (e.code == "bad") "Zaktualizuj SyncPhone na drugim urządzeniu" else no) }
-        catch (e: SyncException) { throw e } catch (e: IOException) { throw SyncException("Połączenie zostało przerwane. Spróbuj jeszcze raz.") } }
+    private fun simple(pid: String, m: Msg, no: String = tr("Drugie urządzenie odmówiło", "The other device refused")): Msg { try { return reach(pid) { it.ask(m) } }
+        catch (e: Refused) { throw SyncException(if (e.code == "bad") tr("Zaktualizuj SyncPhone na drugim urządzeniu", "Update SyncPhone on the other device") else no) }
+        catch (e: SyncException) { throw e } catch (e: IOException) { throw SyncException(tr("Połączenie zostało przerwane. Spróbuj jeszcze raz.", "The connection was lost. Try again.")) } }
 
     private fun hushed(p: Peer, v: Boolean?) { if (p.mine && state.value.quiet[p.id] != v) state.update { it.copy(quiet = if (v == null) it.quiet - p.id else it.quiet + (p.id to v)) } }
     private fun charge(pid: String, level: Int?) { val v = level?.takeIf { it in 0..100 }; if (state.value.battery[pid] != v) state.update { it.copy(battery = if (v == null) it.battery - pid else it.battery + (pid to v)) } }
@@ -1142,7 +1142,7 @@ class Node(
         val new = (if (env.app != null) m.apk else has?.let { apkFor(p, it) })?.takeIf { has != null && it.code > has.code }
         if (state.value.updates[p.id] != new) state.update { it.copy(updates = if (new == null) it.updates - p.id else it.updates + (p.id to new)) }
         if (env.app != null) { if (new != null && told.put(p.id, new.code) != new.code) env.updateReady(p, new) }
-        else if (has != null && has.code >= (awaited[p.id] ?: Int.MAX_VALUE)) { awaited.remove(p.id); env.notify(p.name, "SyncPhone jest już w wersji ${has.name}") }
+        else if (has != null && has.code >= (awaited[p.id] ?: Int.MAX_VALUE)) { awaited.remove(p.id); env.notify(p.name, tr("SyncPhone jest już w wersji ${has.name}", "SyncPhone is now on version ${has.name}")) }
     }
 
     /** Komputer: prosi telefon, żeby wziął ode mnie nową wersję. */
@@ -1173,9 +1173,9 @@ class Node(
                 version = v
             }
             env.install(part, version!!); handed = true
-        } catch (e: Refused) { part.delete(); throw SyncException(if (e.code == "gone") "Na komputerze nie ma już nowszej wersji." else "Plik z nową wersją przyszedł uszkodzony. Spróbuj jeszcze raz.") }
+        } catch (e: Refused) { part.delete(); throw SyncException(if (e.code == "gone") tr("Na komputerze nie ma już nowszej wersji.", "The computer no longer has a newer version.") else tr("Plik z nową wersją przyszedł uszkodzony. Spróbuj jeszcze raz.", "The new version arrived damaged. Try again.")) }
         catch (e: SyncException) { part.delete(); throw e }
-        catch (e: IOException) { part.delete(); throw SyncException("Pobieranie nowej wersji zostało przerwane. Spróbuj jeszcze raz.") }
+        catch (e: IOException) { part.delete(); throw SyncException(tr("Pobieranie nowej wersji zostało przerwane. Spróbuj jeszcze raz.", "Downloading the new version was interrupted. Try again.")) }
         finally { if (!handed) updateOver(); fetching.set(false) }
     }
 
@@ -1194,7 +1194,7 @@ class Node(
     fun mirror(app: String, title: String, text: String) {
         val c = config
         if (!c.mirror || title.isBlank() && text.isBlank()) return
-        val from = app.trim().take(80).ifEmpty { "Komputer" }
+        val from = app.trim().take(80).ifEmpty { tr("Komputer", "Computer") }
         val now = System.currentTimeMillis()
         // Pulpit potrafi przekazać to samo powiadomienie kilkoma drogami.
         synchronized(mirrorSeen) { mirrorSeen.values.removeAll { it < now - 3000 }; if (mirrorSeen.put("$title\n$text", now) != null) return }
@@ -1236,8 +1236,8 @@ class Node(
     /** Odpowiada z komputera na wiadomość z telefonu. */
     fun answerNote(pid: String, key: String, text: String) {
         try { reach(pid) { c -> c.timeout = 15_000; c.ask(Msg("panswer", token = key, text = text)) } }
-        catch (e: Refused) { throw SyncException(if (e.code == "gone") "Tej wiadomości nie ma już w powiadomieniach telefonu" else "Telefon nie przyjął odpowiedzi") }
-        catch (e: IOException) { throw SyncException("Połączenie zostało przerwane. Spróbuj jeszcze raz.") }
+        catch (e: Refused) { throw SyncException(if (e.code == "gone") tr("Tej wiadomości nie ma już w powiadomieniach telefonu", "This message is no longer in the phone's notifications") else tr("Telefon nie przyjął odpowiedzi", "The phone didn't accept the reply")) }
+        catch (e: IOException) { throw SyncException(tr("Połączenie zostało przerwane. Spróbuj jeszcze raz.", "The connection was lost. Try again.")) }
     }
 
     private fun flushMirror(pid: String) {
@@ -1263,14 +1263,14 @@ class Node(
     }
 
     private fun <T> reach(pid: String, f: (Conn) -> T): T {
-        val p = peer(pid) ?: throw SyncException("Brak urządzenia")
-        val c = try { connect(p) } catch (e: Exception) { gone(pid); throw SyncException("${p.name} jest poza zasięgiem") }
+        val p = peer(pid) ?: throw SyncException(tr("Brak urządzenia", "The device is no longer paired"))
+        val c = try { connect(p) } catch (e: Exception) { gone(pid); throw SyncException(tr("${p.name} jest poza zasięgiem", "${p.name} is offline")) }
         return c.use(f)
     }
 
     /** Wysyła pliki do folderu Pobrane drugiego urządzenia. Przerwane wysyłanie można powtórzyć, dokończy od miejsca przerwania. */
     fun sendFiles(pid: String, sources: List<Source>) {
-        val p = peer(pid) ?: throw SyncException("Brak urządzenia")
+        val p = peer(pid) ?: throw SyncException(tr("Brak urządzenia", "The device is no longer paired"))
         active.incrementAndGet()
         try {
             reach(pid) { c ->
@@ -1280,7 +1280,7 @@ class Node(
                 val meter = Meter(total, sources.size, true, p.name) { m -> state.update { it.copy(sending = m) } }
                 meter.bytes(0)
                 try { c.ask(Msg("send", names = sources.map { it.name }.take(50), count = sources.size, size = total)) }
-                catch (e: Refused) { throw SyncException(if (e.code == "space") "${p.name}: brakuje miejsca" else "${p.name}: pliki nie zostały przyjęte") }
+                catch (e: Refused) { throw SyncException(if (e.code == "space") tr("${p.name}: brakuje miejsca", "${p.name}: not enough space") else tr("${p.name}: pliki nie zostały przyjęte", "${p.name}: the files weren't accepted")) }
                 for (s in sources) {
                     val md = sha256(); var size = 0L
                     s.open().use { i -> val b = ByteArray(1 shl 17); while (true) { val n = i.read(b); if (n < 0) break; md.update(b, 0, n); size += n } }
@@ -1296,8 +1296,8 @@ class Node(
                 c.ask(Msg("done"))
             }
         } catch (e: SyncException) { throw e }
-        catch (e: Refused) { throw SyncException("${p.name}: ${if (e.code == "space") "brakuje miejsca" else "nie udało się zapisać pliku"}") }
-        catch (e: IOException) { throw SyncException("Wysyłanie przerwane. Wyślij jeszcze raz, a dokończy od tego miejsca.") }
+        catch (e: Refused) { throw SyncException(tr("${p.name}: ${if (e.code == "space") "brakuje miejsca" else "nie udało się zapisać pliku"}", "${p.name}: ${if (e.code == "space") "not enough space" else "couldn't save the file"}")) }
+        catch (e: IOException) { throw SyncException(tr("Wysyłanie przerwane. Wyślij jeszcze raz, a dokończy od tego miejsca.", "Sending was interrupted. Send again and it will pick up where it left off.")) }
         finally { cancelSending = null; active.decrementAndGet(); state.update { it.copy(sending = null) } }
     }
     fun cancelSending() { cancelSending?.close() }
@@ -1311,7 +1311,7 @@ class Node(
             if (state.value.incoming.any { it.from == p.name }) throw Refused("denied")
             val key = randomHex(8); val d = CompletableFuture<Boolean>(); decisions[key] = d
             state.update { it.copy(incoming = it.incoming + IncomingFiles(key, p.name, m.names ?: emptyList(), total)) }
-            env.notify("${p.name} wysyła pliki", (m.names ?: emptyList()).take(3).joinToString())
+            env.notify(tr("${p.name} wysyła pliki", "${p.name} is sending files"), (m.names ?: emptyList()).take(3).joinToString())
             try { if (!waiting(c) { try { d.get(5, TimeUnit.MINUTES) } catch (_: java.util.concurrent.TimeoutException) { false } }) throw Refused("denied") }
             finally { decisions.remove(key); state.update { s -> s.copy(incoming = s.incoming.filter { it.key != key }) } }
         }
@@ -1348,7 +1348,7 @@ class Node(
         } finally {
             active.decrementAndGet()
             if (tmp.list()?.isEmpty() == true) tmp.delete()
-            if (count > 0 && config.notifications) env.notify("${p.name}: ${plural(count, "nowy plik", "nowe pliki", "nowych plików")}", "Pobrane / SyncPhone")
+            if (count > 0 && config.notifications) env.notify("${p.name}: ${plural(count, "nowy plik", "nowe pliki", "nowych plików", "new file", "new files")}", tr("Pobrane / SyncPhone", "Downloads / SyncPhone"))
         }
     }
 
@@ -1362,7 +1362,9 @@ class Node(
         fun isImage(name: String) = name.substringAfterLast('.', "").lowercase() in IMAGES
 
         fun safeName(s: String): String = s.replace(Regex("[/\\\\\\u0000-\\u001f:*?\"<>|]"), "_").trim().trimStart('.').take(120).ifEmpty { "plik" }
-        fun plural(n: Int, one: String, few: String, many: String) =
-            "$n " + if (n == 1) one else if (n % 10 in 2..4 && n % 100 !in 12..14) few else many
+        /** Liczba z rzeczownikiem: trzy formy polskie i dwie angielskie. */
+        fun plural(n: Int, one: String, few: String, many: String, enOne: String, enMany: String) = "$n " + form(n, one, few, many, enOne, enMany)
+        fun form(n: Int, one: String, few: String, many: String, enOne: String, enMany: String) =
+            if (!Lang.polish) { if (n == 1) enOne else enMany } else if (n == 1) one else if (n % 10 in 2..4 && n % 100 !in 12..14) few else many
     }
 }

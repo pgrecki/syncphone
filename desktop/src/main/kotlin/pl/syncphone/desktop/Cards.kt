@@ -96,7 +96,7 @@ private val CLEAR = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().d
 private fun Head(i: Ic, phone: Boolean, name: String, about: String) = Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) {
     Tile(i, phone); Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) { T(name, 17.sp, true, lines = 2); Mut(about, 14.sp, lines = 2) } }
 
-private val ANSWERS = listOf("Oddzwonię za chwilę.", "Jestem na spotkaniu. Napisz, proszę.", "Już do Ciebie idę.")
+private val ANSWERS get() = listOf(tr("Oddzwonię za chwilę.", "I'll call you back soon."), tr("Jestem na spotkaniu. Napisz, proszę.", "I'm in a meeting. Please text me."), tr("Już do Ciebie idę.", "I'm on my way."))
 
 @Composable
 fun CallCards(node: Node, desk: CallDesk, talk: Telephone, scale: Float, dark: Boolean, font: FontFamily) {
@@ -118,31 +118,31 @@ fun CallCards(node: Node, desk: CallDesk, talk: Telephone, scale: Float, dark: B
         val focus = remember { FocusRequester() }
         fun send(t: String) { if (t.isNotBlank()) act(w, "sms", t.trim()) { desk.writing = null; desk.hide() } }
         LaunchedEffect(Unit) { focus.requestFocus() }
-        Head(Ic.Msg, true, "SMS, odbiorca: ${desk.who}", if (s != null) "Wysłanie odrzuci połączenie" else "Połączenie już się skończyło")
+        Head(Ic.Msg, true, tr("SMS, odbiorca: ${desk.who}", "Text to ${desk.who}"), if (s != null) tr("Wysłanie odrzuci połączenie", "Sending will decline the call") else tr("Połączenie już się skończyło", "The call has already ended"))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { for (a in ANSWERS) Box(Modifier.fillMaxWidth().clip(R.m).background(p.card).clickable(enabled = !busy, role = Role.Button) { send(a) }.heightIn(min = 48.dp).padding(14.dp, 6.dp), Alignment.CenterStart) { T(a) } }
-        Mut("Albo własna treść", 14.sp)
+        Mut(tr("Albo własna treść", "Or write your own"), 14.sp)
         Box(Modifier.fillMaxWidth().clip(R.m).border(2.dp, p.computer, R.m).heightIn(min = 48.dp).padding(14.dp, 12.dp)) {
-            BasicTextField(text, { text = it }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Własna treść" }.onPreviewKeyEvent { e -> (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)).also { if (it) send(text) } },
+            BasicTextField(text, { text = it }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = tr("Własna treść", "Your own message") }.onPreviewKeyEvent { e -> (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)).also { if (it) send(text) } },
                 singleLine = true, cursorBrush = SolidColor(p.computer), textStyle = LocalTextStyle.current.copy(color = p.ink)) }
         trouble?.let { T(it, 14.sp, color = p.phoneInk) }
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) { Pill("Anuluj", { desk.writing = null }, tone = Tone.Card); Pill(if (busy) "Wysyłam…" else "Wyślij", { send(text) }, icon = Ic.Send, enabled = text.isNotBlank() && !busy) }
-    } else if (s != null || ring != null) Card("Połączenie", 400.dp, scale, dark, font, false, { desk.hide(); ring?.let { desk.closed += it.id } }) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) { Pill(tr("Anuluj", "Cancel"), { desk.writing = null }, tone = Tone.Card); Pill(if (busy) tr("Wysyłam…", "Sending…") else tr("Wyślij", "Send"), { send(text) }, icon = Ic.Send, enabled = text.isNotBlank() && !busy) }
+    } else if (s != null || ring != null) Card(tr("Połączenie", "Call"), 400.dp, scale, dark, font, false, { desk.hide(); ring?.let { desk.closed += it.id } }) {
         // Nazwę zwykle zna już SyncPhone; Bluetooth podaje sam numer.
         val who = ring?.name ?: s?.call?.who ?: ring?.number?.ifEmpty { null }?.let(::phoneNumber)
-        Head(Ic.Call, true, who?.let { "$it dzwoni" } ?: "Ktoś dzwoni", "Na telefon ${s?.peer?.name ?: t.phone?.name ?: ""}")
-        if (s?.quieter == true) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ic.Volume, 20.dp, p.mut); T("Muzyka ściszona do końca rozmowy", 15.sp) }
+        Head(Ic.Call, true, who?.let { tr("$it dzwoni", "$it is calling") } ?: tr("Ktoś dzwoni", "Someone is calling"), tr("Na telefon ${s?.peer?.name ?: t.phone?.name ?: ""}", "On ${s?.peer?.name ?: t.phone?.name ?: "your phone"}"))
+        if (s?.quieter == true) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ic.Volume, 20.dp, p.mut); T(tr("Muzyka ściszona do końca rozmowy", "Music is turned down until the call ends"), 15.sp) }
         trouble?.let { T(it, 14.sp, color = p.phoneInk) }
-        if (ring != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill("Odbierz", { act { talk.answer(ring) } }, Modifier.weight(1f), Ic.Call); Pill("Odrzuć", { act { talk.end(ring) } }, Modifier.weight(1f), Ic.CallEnd, Tone.Card) }
+        if (ring != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill(tr("Odbierz", "Answer"), { act { talk.answer(ring) } }, Modifier.weight(1f), Ic.Call); Pill(tr("Odrzuć", "Decline"), { act { talk.end(ring) } }, Modifier.weight(1f), Ic.CallEnd, Tone.Card) }
         if (s != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Pisanie trwa dłużej niż dzwonek, więc telefon od razu milknie.
-            if (s.call.canText) Pill("Odpisz", { desk.who = s.call.who ?: "nieznany numer"; desk.writing = s.peer; act(s.peer, "wycisz") {} }, Modifier.weight(1f), tone = if (ring != null) Tone.Card else Tone.Main)
-            Pill("Wycisz", { act(s.peer, "wycisz") { desk.hide() } }, Modifier.weight(1f), tone = Tone.Card)
-            if (s.call.canEnd && ring == null) Pill("Odrzuć", { act(s.peer, "odrzuć") { desk.hide() } }, Modifier.weight(1f), tone = Tone.Card)
+            if (s.call.canText) Pill(tr("Odpisz", "Text back"), { desk.who = s.call.who ?: tr("nieznany numer", "unknown number"); desk.writing = s.peer; act(s.peer, "wycisz") {} }, Modifier.weight(1f), tone = if (ring != null) Tone.Card else Tone.Main)
+            Pill(tr("Wycisz", "Mute"), { act(s.peer, "wycisz") { desk.hide() } }, Modifier.weight(1f), tone = Tone.Card)
+            if (s.call.canEnd && ring == null) Pill(tr("Odrzuć", "Decline"), { act(s.peer, "odrzuć") { desk.hide() } }, Modifier.weight(1f), tone = Tone.Card)
         }
     }
-    else if (now != null) Card("Rozmowa", 400.dp, scale, dark, font, false, { desk.closed += now.id }) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { Head(Ic.Call, true, callName(now), when (now.step) { TalkStep.DIALING -> "Dzwonię…"; TalkStep.HELD -> "Czeka"; else -> callTime(now) }) }
-            IconBtn(Ic.Close, "Schowaj kartę", { desk.closed += now.id }, size = 40.dp) }
+    else if (now != null) Card(tr("Rozmowa", "Call"), 400.dp, scale, dark, font, false, { desk.closed += now.id }) {
+        Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { Head(Ic.Call, true, callName(now), when (now.step) { TalkStep.DIALING -> tr("Dzwonię…", "Calling…"); TalkStep.HELD -> tr("Czeka", "On hold"); else -> callTime(now) }) }
+            IconBtn(Ic.Close, tr("Schowaj kartę", "Hide this card"), { desk.closed += now.id }, size = 40.dp) }
         trouble?.let { T(it, 14.sp, color = p.phoneInk) }
         CallKeys(t, now) { f -> act { f(talk) } }
     }
@@ -150,9 +150,9 @@ fun CallCards(node: Node, desk: CallDesk, talk: Telephone, scale: Float, dark: B
 }
 
 @Composable
-fun LockCard(w: Guard.Warning, guard: Guard, scale: Float, dark: Boolean, font: FontFamily) = Card("Blokada laptopa", 430.dp, scale, dark, font, false, guard::leave) {
-    Head(Ic.Lock, false, "Laptop zablokuje się za ${Node.plural(w.left, "sekundę", "sekundy", "sekund")}", "Telefon jest już daleko")
+fun LockCard(w: Guard.Warning, guard: Guard, scale: Float, dark: Boolean, font: FontFamily) = Card(tr("Blokada laptopa", "Laptop lock"), 430.dp, scale, dark, font, false, guard::leave) {
+    Head(Ic.Lock, false, tr("Laptop zablokuje się za ", "The laptop will lock in ") + Node.plural(w.left, "sekundę", "sekundy", "sekund", "second", "seconds"), tr("Telefon jest już daleko", "Your phone is too far away"))
     val front = p.computer; val back = p.card
     Canvas(Modifier.fillMaxWidth().height(8.dp)) { val r = androidx.compose.ui.geometry.CornerRadius(size.height); drawRoundRect(back, cornerRadius = r); drawRoundRect(front, size = androidx.compose.ui.geometry.Size(size.width * w.left / w.all, size.height), cornerRadius = r) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill("Zostaw odblokowany", guard::leave, Modifier.weight(1f)); Pill("Zablokuj", { Thread(guard::lockNow).start() }, tone = Tone.Card) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill(tr("Zostaw odblokowany", "Keep it unlocked"), guard::leave, Modifier.weight(1f)); Pill(tr("Zablokuj", "Lock now"), { Thread(guard::lockNow).start() }, tone = Tone.Card) }
 }

@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=SyncPhone
-Comment=Synchronizacja folderów między telefonem a komputerem
+Comment=Sync folders between your phone and computer
+Comment[pl]=Synchronizacja folderów między telefonem a komputerem
 Exec=/opt/syncphone/bin/syncphone
 Icon=syncphone
 Terminal=false

@@ -1,5 +1,6 @@
 package pl.syncphone.ui
 
+import pl.syncphone.core.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -274,7 +275,7 @@ fun Logo() = Row(Modifier.semantics { contentDescription = "SyncPhone" }, Arrang
 @Composable
 fun Qr(text: String, size: Dp) {
     val m = remember(text) { QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 0, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L)) }
-    Canvas(Modifier.size(size).clip(R.m).background(Color.White).padding(size * .07f).semantics { contentDescription = "Kod QR do połączenia" }) {
+    Canvas(Modifier.size(size).clip(R.m).background(Color.White).padding(size * .07f).semantics { contentDescription = tr("Kod QR do połączenia", "QR code for connecting") }) {
         val s = this.size.width / m.width
         val path = Path()
         for (y in 0 until m.height) for (x in 0 until m.width) if (m[x, y]) path.addRect(androidx.compose.ui.geometry.Rect(x * s, y * s, (x + 1) * s + .3f, (y + 1) * s + .3f))

@@ -36,10 +36,14 @@ Maintainer: SyncPhone <syncphone@localhost>
 Installed-Size: $(du -sk $D/opt | cut -f1)
 Depends: libc6 (>= 2.31), libgl1, libx11-6, libxext6, libxi6, libxrender1, libxtst6, libfontconfig1, libfreetype6, zlib1g
 Recommends: pulseaudio-utils, libspa-0.2-bluetooth | pulseaudio-module-bluetooth, pkexec | policykit-1, xdg-utils, xdg-desktop-portal, python3-nautilus | dolphin | nemo | thunar | caja
-Description: Synchronizacja folderów między telefonem a komputerem
- Kopiuje foldery bezpośrednio między urządzeniami w domowej sieci,
- pokazuje ekran telefonu w oknie, przenosi dźwięk w obie strony
- i podaje telefon innym programom jako kamerę i mikrofon.
+Description: Sync folders between your phone and computer
+ Copies folders directly between devices on your home network, shows
+ the phone's screen in a window, carries sound both ways and offers
+ the phone to other programs as a camera and microphone.
+ .
+ Synchronizacja folderów między telefonem a komputerem: kopiuje je
+ bezpośrednio w domowej sieci, pokazuje ekran telefonu w oknie, przenosi
+ dźwięk i podaje telefon innym programom jako kamerę i mikrofon.
 K
 # Ustawienia wirtualnej kamery znikają razem z programem; sam moduł należy do Ubuntu.
 cat > $D/DEBIAN/postrm <<'K'

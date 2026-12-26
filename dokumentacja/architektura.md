@@ -15,6 +15,7 @@ Całość jest w Kotlinie, a ekrany w Compose Multiplatform. Rdzeń nie wie nic 
 | `Rules.kt` | Reguły i ich wykonywanie |
 | `Live.kt` | Obraz, dźwięk i sterowanie na żywo |
 | `Model.kt` | Ustawienia i stan |
+| `Lang.kt` | Język: `tr("po polsku", "in English")` przy każdym tekście, a wybór w pliku `jezyk` obok ustawień |
 
 ## Łączenie i zaufanie
 

@@ -1,4 +1,8 @@
+<!-- Te napisy pokazuje sam Android, więc idą za językiem telefonu, a nie za wyborem w aplikacji. -->
 <resources>
-    <string name="sterowanie">Pozwala używać tego telefonu myszą i klawiaturą z Twojego komputera. Działa tylko wtedy, gdy pokazujesz ekran na komputerze, i tylko z komputerem połączonym z SyncPhone. Niczego nie zapisuje i nie wysyła do internetu.</string>
-    <string name="sterowanie_krotko">Mysz i klawiatura z Twojego komputera</string>
+    <string name="wyslij_na_komputer">Send to computer</string>
+    <string name="sterowanie_nazwa">SyncPhone: control</string>
+    <string name="powiadomienia_nazwa">SyncPhone: notifications on laptop</string>
+    <string name="sterowanie">Lets you use this phone with the mouse and keyboard of your computer. It only works while you show the screen on the computer, and only with a computer connected to SyncPhone. It doesn\'t record anything or send anything to the internet.</string>
+    <string name="sterowanie_krotko">Mouse and keyboard from your computer</string>
 </resources>

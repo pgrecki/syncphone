@@ -34,8 +34,8 @@ class PhoneNotes(private val desktop: () -> Desktop, private val open: (Shown) -
         val k = name(p, n.key); val old = all[k]
         // Skąd przyszło, stoi w tytule, bo GNOME skleja całą treść w jeden wiersz.
         val head = if (n.title.isBlank() || n.title == n.app) n.app else "${n.title}, ${n.app}"
-        val buttons = if (n.reply) listOf("default" to "Odpowiedz", "odpowiedz" to "Odpowiedz", "zamknij" to "Zamknij") else listOf("default" to "Zamknij", "zamknij" to "Zamknij")
-        val id = desktop().noteShow(old?.id ?: 0, head, n.text.ifBlank { "Z telefonu ${p.name}" }, buttons) ?: return
+        val buttons = if (n.reply) listOf("default" to tr("Odpowiedz", "Reply"), "odpowiedz" to tr("Odpowiedz", "Reply"), "zamknij" to tr("Zamknij", "Close")) else listOf("default" to tr("Zamknij", "Close"), "zamknij" to tr("Zamknij", "Close"))
+        val id = desktop().noteShow(old?.id ?: 0, head, n.text.ifBlank { tr("Z telefonu ${p.name}", "From ${p.name}") }, buttons) ?: return
         all.remove(k); all[k] = Shown(p, n, id)
         while (all.size > 100) all.remove(all.keys.first())
     }
@@ -70,13 +70,13 @@ fun ReplyBox(node: Node, s: PhoneNotes.Shown, close: () -> Unit) {
     }, Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) {
             Tile(noteIcon(s.note.kind), true)
-            Column(Modifier.weight(1f)) { T(s.note.title.ifBlank { s.note.app }, bold = true, lines = 1); Mut("${s.note.app}, z telefonu ${s.peer.name}", 14.sp, lines = 1) }
+            Column(Modifier.weight(1f)) { T(s.note.title.ifBlank { s.note.app }, bold = true, lines = 1); Mut(tr("${s.note.app}, z telefonu ${s.peer.name}", "${s.note.app}, from ${s.peer.name}"), 14.sp, lines = 1) }
         }
         T(s.note.text, lines = 4)
-        Mut("Twoja odpowiedź", 14.sp)
-        BasicTextField(text, { text = it }, Modifier.fillMaxWidth().weight(1f).clip(R.m).border(2.dp, p.computer, R.m).padding(14.dp, 12.dp).focusRequester(focus).semantics { contentDescription = "Twoja odpowiedź" },
+        Mut(tr("Twoja odpowiedź", "Your reply"), 14.sp)
+        BasicTextField(text, { text = it }, Modifier.fillMaxWidth().weight(1f).clip(R.m).border(2.dp, p.computer, R.m).padding(14.dp, 12.dp).focusRequester(focus).semantics { contentDescription = tr("Twoja odpowiedź", "Your reply") },
             enabled = !busy, cursorBrush = SolidColor(p.computer), textStyle = LocalTextStyle.current.copy(color = p.ink))
         trouble?.let { T(it, 14.sp, color = p.phoneInk) }
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) { Pill("Anuluj", close, tone = Tone.Card); Pill(if (busy) "Wysyłam…" else "Wyślij", ::send, icon = Ic.Send, enabled = text.isNotBlank() && !busy) }
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) { Pill(tr("Anuluj", "Cancel"), close, tone = Tone.Card); Pill(if (busy) tr("Wysyłam…", "Sending…") else tr("Wyślij", "Send"), ::send, icon = Ic.Send, enabled = text.isNotBlank() && !busy) }
     }
 }

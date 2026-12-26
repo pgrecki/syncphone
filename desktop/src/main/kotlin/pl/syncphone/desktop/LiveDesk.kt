@@ -92,7 +92,7 @@ class LiveDesk(private val log: (String) -> Unit) : LiveSide {
 
     private fun speaker(p: Player): OutputStream? {
         try {
-            val x = ProcessBuilder("pacat", "--playback", "--raw", "--format=s16le", "--rate=48000", "--channels=2", "--latency-msec=60", "--client-name=SyncPhone", "--stream-name=Telefon")
+            val x = ProcessBuilder("pacat", "--playback", "--raw", "--format=s16le", "--rate=48000", "--channels=2", "--latency-msec=60", "--client-name=SyncPhone", "--stream-name=" + tr("Telefon", "Phone"))
                 .redirectError(ProcessBuilder.Redirect.DISCARD).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
             p.proc = x
             if (!x.waitFor(150, TimeUnit.MILLISECONDS)) return x.outputStream

@@ -56,6 +56,7 @@ sealed interface Screen {
 /** Stan aplikacji niezależny od okna: przeżywa obrót ekranu i zamknięcie okna do zasobnika. */
 class Ui(val node: Node, val host: Host) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    init { followLanguage() }
     var stack by mutableStateOf(listOf<Screen>(Screen.Start))
     var message by mutableStateOf<String?>(null)
     var confirm by mutableStateOf<Confirm?>(null)
@@ -109,7 +110,7 @@ class Ui(val node: Node, val host: Host) {
 
     fun run(f: suspend () -> Unit) = scope.launch(Dispatchers.IO) {
         try { f() } catch (e: SyncException) { message = e.message } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { message = "Coś poszło nie tak. Spróbuj jeszcze raz." }
+        catch (e: Exception) { message = tr("Coś poszło nie tak. Spróbuj jeszcze raz.", "Something went wrong. Try again.") }
     }
 
     private val sendLock = Mutex()
@@ -121,22 +122,33 @@ class Ui(val node: Node, val host: Host) {
     /** Wysyłka z menedżera plików: bez okna, jeśli wiadomo dokąd i telefon jest w sieci. */
     fun quickSend(files: List<File>, device: String?, notify: (String, String) -> Unit, open: () -> Unit) = scope.launch(Dispatchers.IO) {
         val what = sourcesOf(files)
-        if (what.isEmpty()) { notify("Nie ma czego wysłać", "Wybrane foldery są puste."); return@launch }
+        if (what.isEmpty()) { notify(tr("Nie ma czego wysłać", "Nothing to send"), tr("Wybrane foldery są puste.", "The chosen folders are empty.")); return@launch }
         val phones = node.config.peers.filter { it.mine && it.kind == Kind.PHONE }
         val to = if (device != null) phones.find { it.id == device } else phones.singleOrNull()
         val there = to != null && withTimeoutOrNull(12_000) { if (to.id !in node.flow.value.online) node.recheck(); node.flow.first { to.id in it.online } } != null
-        if (!there) { if (to != null) message = "${to.name} jest poza zasięgiem. Wyślij, gdy wróci do sieci."; outgoing.value = what; tab(Screen.Send); open(); return@launch }
+        if (!there) { if (to != null) message = tr("${to.name} jest poza zasięgiem. Wyślij, gdy wróci do sieci.", "${to.name} is offline. Send when it's back on the network."); outgoing.value = what; tab(Screen.Send); open(); return@launch }
         try {
-            if (what.sumOf { it.size } > 30_000_000) notify("Wysyłam na ${to!!.name}", "${files(what.size)}, ${bytes(what.sumOf { it.size })}")
-            deliver(to!!.id, what); notify("Wysłano na ${to.name}", files(what.size))
-        } catch (e: SyncException) { notify("Nie wysłano na ${to!!.name}", e.message ?: "") }
+            if (what.sumOf { it.size } > 30_000_000) notify(tr("Wysyłam na ${to!!.name}", "Sending to ${to!!.name}"), "${files(what.size)}, ${bytes(what.sumOf { it.size })}")
+            deliver(to!!.id, what); notify(tr("Wysłano na ${to.name}", "Sent to ${to.name}"), files(what.size))
+        } catch (e: SyncException) { notify(tr("Nie wysłano na ${to!!.name}", "Not sent to ${to!!.name}"), e.message ?: "") }
     }
 
-    fun send(to: Peer, what: List<Source>) = run { deliver(to.id, what); outgoing.value = emptyList(); message = "Wysłano: ${files(what.size)} na ${to.name}" }
+    fun send(to: Peer, what: List<Source>) = run { deliver(to.id, what); outgoing.value = emptyList(); message = tr("Wysłano: ${files(what.size)} na ${to.name}", "Sent ${files(what.size)} to ${to.name}") }
     fun sendPath(path: String) { val f = File(path); outgoing.value = sourcesOf(listOf(f)); tab(Screen.Send) }
 }
 
-val SIZES = listOf("Mała" to .87f, "Zwykła" to 1f, "Duża" to 1.18f, "Największa" to 1.38f)
+val SIZES get() = listOf(tr("Mała", "Small") to .87f, tr("Zwykła", "Normal") to 1f, tr("Duża", "Large") to 1.18f, tr("Największa", "Largest") to 1.38f)
+
+private var language by mutableStateOf(Lang.choice.value)
+private var following = false
+/** Napisy czytają język ze stanu Compose, więc po zmianie odświeżają się same, bez utraty miejsca na ekranie. */
+@OptIn(DelicateCoroutinesApi::class)
+@Synchronized
+fun followLanguage() {
+    if (following) return
+    following = true; language = Lang.choice.value; Lang.read = { language }
+    GlobalScope.launch(Dispatchers.Unconfined) { Lang.choice.collect { language = it } }
+}
 
 /** Foldery rozwija do plików z zachowaniem podfolderów. */
 fun sourcesOf(files: List<File>): List<Source> = files.flatMap { f ->
@@ -162,7 +174,7 @@ fun App(ui: Ui) {
         var known by remember { mutableStateOf(s.config.peers.map { it.id }.toSet()) }
         LaunchedEffect(s.config.peers) {
             val new = s.config.peers.find { it.id !in known }; known = s.config.peers.map { it.id }.toSet()
-            if (new != null) { ui.message = "Połączono z ${new.name}"; if (new.mine && s.config.folders.isEmpty()) ui.tab(Screen.New) else if (screen == Screen.Pair) ui.tab(if (wide) Screen.Devices else Screen.Start) }
+            if (new != null) { ui.message = tr("Połączono z ${new.name}", "Connected to ${new.name}"); if (new.mine && s.config.folders.isEmpty()) ui.tab(Screen.New) else if (screen == Screen.Pair) ui.tab(if (wide) Screen.Devices else Screen.Start) }
         }
         val first = s.config.peers.isEmpty() && s.config.folders.isEmpty() && screen == Screen.Start
         val body = @Composable {
@@ -203,8 +215,8 @@ fun App(ui: Ui) {
     }
 }
 
-private val phoneTabs = listOf(Triple("Foldery", Ic.Folder, Screen.Start), Triple("Wyślij", Ic.Send, Screen.Send), Triple("Na żywo", Ic.Live, Screen.Live), Triple("Reguły", Ic.Rule, Screen.Rules), Triple("Ustawienia", Ic.Gear, Screen.Settings))
-private val railTabs = listOf(Triple("Foldery", Ic.Folder, Screen.Start), Triple("Dodaj folder", Ic.Plus, Screen.New), Triple("Wyślij", Ic.Send, Screen.Send), Triple("Na żywo", Ic.Live, Screen.Live), Triple("Rozmowy", Ic.Call, Screen.Talk), Triple("Reguły", Ic.Rule, Screen.Rules), Triple("Urządzenia", Ic.Devices, Screen.Devices), Triple("Ustawienia", Ic.Gear, Screen.Settings))
+private val phoneTabs get() = listOf(Triple(tr("Foldery", "Folders"), Ic.Folder, Screen.Start), Triple(tr("Wyślij", "Send"), Ic.Send, Screen.Send), Triple(tr("Na żywo", "Live"), Ic.Live, Screen.Live), Triple(tr("Reguły", "Rules"), Ic.Rule, Screen.Rules), Triple(tr("Ustawienia", "Settings"), Ic.Gear, Screen.Settings))
+private val railTabs get() = listOf(Triple(tr("Foldery", "Folders"), Ic.Folder, Screen.Start), Triple(tr("Dodaj folder", "Add folder"), Ic.Plus, Screen.New), Triple(tr("Wyślij", "Send"), Ic.Send, Screen.Send), Triple(tr("Na żywo", "Live"), Ic.Live, Screen.Live), Triple(tr("Rozmowy", "Calls"), Ic.Call, Screen.Talk), Triple(tr("Reguły", "Rules"), Ic.Rule, Screen.Rules), Triple(tr("Urządzenia", "Devices"), Ic.Devices, Screen.Devices), Triple(tr("Ustawienia", "Settings"), Ic.Gear, Screen.Settings))
 
 @Composable
 private fun Tabs(ui: Ui, now: Screen) = Column(Modifier.fillMaxWidth().background(p.bg)) {
@@ -237,21 +249,21 @@ private fun BoxScope.Overlays(ui: Ui, s: NodeState) {
     val prompt = s.pairing; val files = s.incoming.firstOrNull(); val ask = ui.confirm
     when {
         prompt != null -> Sheet({}) {
-            H1(prompt.code, 44.sp); T("Czy ${prompt.name} pokazuje ten sam kod?")
-            if (prompt.waiting) Mut("Teraz potwierdź na drugim urządzeniu.")
+            H1(prompt.code, 44.sp); T(tr("Czy ${prompt.name} pokazuje ten sam kod?", "Does ${prompt.name} show the same code?"))
+            if (prompt.waiting) Mut(tr("Teraz potwierdź na drugim urządzeniu.", "Now confirm on the other device."))
             else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Pill("Nie", { ui.node.answerPairing(false) }, tone = Tone.Card); Pill("Tak, połącz", { ui.node.answerPairing(true) }, Modifier.weight(1f))
+                Pill(tr("Nie", "No"), { ui.node.answerPairing(false) }, tone = Tone.Card); Pill(tr("Tak, połącz", "Yes, connect"), { ui.node.answerPairing(true) }, Modifier.weight(1f))
             }
         }
         files != null -> Sheet({}) {
-            H1("${files.from} wysyła Ci pliki", 26.sp); Mut(files.names.take(4).joinToString("\n") + if (files.names.size > 4) "\n…" else "", lines = 6); T(bytes(files.bytes), bold = true)
+            H1(tr("${files.from} wysyła Ci pliki", "${files.from} is sending you files"), 26.sp); Mut(files.names.take(4).joinToString("\n") + if (files.names.size > 4) "\n…" else "", lines = 6); T(bytes(files.bytes), bold = true)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Pill("Odrzuć", { ui.node.answerIncoming(files.key, false) }, tone = Tone.Card); Pill("Przyjmij", { ui.node.answerIncoming(files.key, true) }, Modifier.weight(1f))
+                Pill(tr("Odrzuć", "Decline"), { ui.node.answerIncoming(files.key, false) }, tone = Tone.Card); Pill(tr("Przyjmij", "Accept"), { ui.node.answerIncoming(files.key, true) }, Modifier.weight(1f))
             }
         }
         ask != null -> Sheet({ ui.confirm = null }) {
             H1(ask.title, 26.sp); Mut(ask.text, lines = 8)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill("Anuluj", { ui.confirm = null }, tone = Tone.Card); Pill(ask.yes, { ui.confirm = null; ask.action() }, Modifier.weight(1f)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill(tr("Anuluj", "Cancel"), { ui.confirm = null }, tone = Tone.Card); Pill(ask.yes, { ui.confirm = null; ask.action() }, Modifier.weight(1f)) }
         }
     }
     val m = ui.message

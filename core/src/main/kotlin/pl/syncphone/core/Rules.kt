@@ -167,8 +167,8 @@ class Automat internal constructor(private val node: Node, private val env: Env)
         if (!computer) return
         if (w == When.HEADPHONES && !m.mine) { if (sounding.remove(p.id)) node.live.want(p.id, Feed.COMPUTER_SOUND, false); return }
         if (w == When.BATTERY && rules.battery) {
-            env.notify("${p.name}: bateria ${m.battery?.let { "$it%" } ?: "prawie pusta"}", "Podłącz telefon do ładowarki.")
-            log(Fired(w, text = "Bateria w ${p.name} spadła do ${m.battery ?: LOW}%", at = now()))
+            env.notify(tr("${p.name}: bateria ${m.battery?.let { "$it%" } ?: "prawie pusta"}", "${p.name}: battery ${m.battery?.let { "at $it%" } ?: "almost empty"}"), tr("Podłącz telefon do ładowarki.", "Plug the phone into a charger."))
+            log(Fired(w, text = tr("Bateria w ${p.name} spadła do ${m.battery ?: LOW}%", "${p.name}'s battery dropped to ${m.battery ?: LOW}%"), at = now()))
         }
         run(w, p)
     }
@@ -186,15 +186,15 @@ class Automat internal constructor(private val node: Node, private val env: Env)
             Then.QUIET -> env.quiet()
             Then.FOCUS -> focus(true)
             // Przy odejściu nikt nie patrzy już na laptop.
-            Then.TELL -> if (r.gdy == When.AWAY) { for (x in phones()) node.post(x.id, Msg("note", name = "SyncPhone", title = "Laptop został bez Ciebie", text = c.name), "away", 5 * 60_000L) }
-                else env.notify(news(r, phone), "Reguła SyncPhone")
+            Then.TELL -> if (r.gdy == When.AWAY) { for (x in phones()) node.post(x.id, Msg("note", name = "SyncPhone", title = tr("Laptop został bez Ciebie", "You left your laptop behind"), text = c.name), "away", 5 * 60_000L) }
+                else env.notify(news(r, phone), tr("Reguła SyncPhone", "SyncPhone rule"))
             Then.LOCK -> env.lock()
         }
         log(Fired(r.gdy, text = text(r), at = now()))
     }
     private fun news(r: Rule, p: Peer?) = when (r.gdy) {
-        When.HEADPHONES -> "Słuchawki są podłączone do telefonu"; When.HOME -> "${p?.name ?: "Telefon"} jest znów w domu"; When.CALL -> "Ktoś dzwoni na telefon"
-        When.CHARGER -> "${p?.name ?: "Telefon"} się ładuje"; When.BATTERY -> "Bateria telefonu słabnie"; When.TIME -> "Jest ${clock(r.at)}"; When.FILE -> "Przyszły pliki z telefonu"; When.AWAY -> "Laptop został sam"
+        When.HEADPHONES -> tr("Słuchawki są podłączone do telefonu", "Headphones are connected to the phone"); When.HOME -> tr("${p?.name ?: "Telefon"} jest znów w domu", "${p?.name ?: "The phone"} is home again"); When.CALL -> tr("Ktoś dzwoni na telefon", "Someone is calling your phone")
+        When.CHARGER -> tr("${p?.name ?: "Telefon"} się ładuje", "${p?.name ?: "The phone"} is charging"); When.BATTERY -> tr("Bateria telefonu słabnie", "The phone's battery is getting low"); When.TIME -> tr("Jest ${clock(r.at)}", "It's ${clock(r.at)}"); When.FILE -> tr("Przyszły pliki z telefonu", "Files arrived from the phone"); When.AWAY -> tr("Laptop został sam", "The laptop was left alone")
     }
 
     // ---- telefon: bateria, ładowarka i powrót do domu ----
@@ -241,7 +241,7 @@ class Automat internal constructor(private val node: Node, private val env: Env)
             node.edit { it.copy(photosSince = start) }; owed -= p.id
         } catch (e: SyncException) { env.log("zdjęcia po powrocie: ${e.message}") }
     }
-    internal fun did(m: Msg) { if (m.name == When.HOME.name && m.count > 0) log(Fired(When.HOME, text = "${Node.plural(m.count, "zdjęcie przyszło", "zdjęcia przyszły", "zdjęć przyszło")} po powrocie do domu", at = now())) }
+    internal fun did(m: Msg) { if (m.name == When.HOME.name && m.count > 0) log(Fired(When.HOME, text = Node.plural(m.count, "zdjęcie przyszło", "zdjęcia przyszły", "zdjęć przyszło", "photo", "photos") + tr(" po powrocie do domu", " arrived when you got home"), at = now())) }
 
     // ---- skupienie ----
     @Volatile private var focused: Boolean? = null
@@ -256,14 +256,14 @@ class Automat internal constructor(private val node: Node, private val env: Env)
     fun focus(on: Boolean) { focused = on; env.setFocus(on); tellFocus(on, true) }
     private fun tellFocus(on: Boolean, asked: Boolean) {
         for (p in c.peers) if (p.mine) node.post(p.id, Msg("focus", mine = on, keep = asked), "focus", 60_000L)
-        log(Fired(focus = true, text = if (on) "Skupienie włączone" else "Skupienie wyłączone", at = now()))
+        log(Fired(focus = true, text = if (on) tr("Skupienie włączone", "Focus turned on") else tr("Skupienie wyłączone", "Focus turned off"), at = now()))
     }
     internal fun focusFrom(on: Boolean, asked: Boolean) {
         if (!rules.focus && !asked || focused == on) return
         // Najpierw zapis, bo system zgłosi tę zmianę jeszcze przed powrotem.
         val was = focused; focused = on
         if (!env.setFocus(on)) { focused = was; return }
-        log(Fired(focus = true, text = if (on) "Skupienie włączone razem z drugim urządzeniem" else "Skupienie wyłączone razem z drugim urządzeniem", at = now()))
+        log(Fired(focus = true, text = if (on) tr("Skupienie włączone razem z drugim urządzeniem", "Focus turned on together with the other device") else tr("Skupienie wyłączone razem z drugim urządzeniem", "Focus turned off together with the other device"), at = now()))
     }
 
     // ---- połączenia ----
@@ -275,8 +275,8 @@ class Automat internal constructor(private val node: Node, private val env: Env)
     /** Z komputera: „wycisz”, „odrzuć” albo „sms”. */
     fun callAct(pid: String, what: String, text: String? = null) {
         try { node.askPeer(pid, Msg("callact", name = what, text = text)) }
-        catch (e: Refused) { throw SyncException(if (e.code == "gone") "Telefon już nie dzwoni" else "Telefon na to nie pozwala. Sprawdź zgody w regule „Ktoś dzwoni”.") }
-        catch (e: java.io.IOException) { throw SyncException("Połączenie z telefonem zostało przerwane.") }
+        catch (e: Refused) { throw SyncException(if (e.code == "gone") tr("Telefon już nie dzwoni", "The phone is no longer ringing") else tr("Telefon na to nie pozwala. Sprawdź zgody w regule „Ktoś dzwoni”.", "The phone doesn't allow this. Check the permissions for the “Someone calls” rule.")) }
+        catch (e: java.io.IOException) { throw SyncException(tr("Połączenie z telefonem zostało przerwane.", "The connection to the phone was lost.")) }
     }
 
     // ---- rozmowy na laptopie ----
@@ -296,7 +296,7 @@ class Automat internal constructor(private val node: Node, private val env: Env)
     /** Komputer: to samo, na miejscu. */
     fun nearHere(p: Peer) = env.near(p).first
     /** Telefon: od tego miejsca laptop ma się blokować. */
-    fun mark(pid: String) { try { node.askPeer(pid, Msg("mark")) } catch (e: Refused) { throw SyncException("Laptop nie słyszy tu telefonu, więc zablokuje się wcześniej. Podejdź trochę bliżej.") } catch (e: java.io.IOException) { throw SyncException("Połączenie zostało przerwane. Spróbuj jeszcze raz.") } }
+    fun mark(pid: String) { try { node.askPeer(pid, Msg("mark")) } catch (e: Refused) { throw SyncException(tr("Laptop nie słyszy tu telefonu, więc zablokuje się wcześniej. Podejdź trochę bliżej.", "The laptop can't hear the phone from here, so it will lock sooner. Move a little closer.")) } catch (e: java.io.IOException) { throw SyncException(tr("Połączenie zostało przerwane. Spróbuj jeszcze raz.", "The connection was lost. Try again.")) } }
     /** Telefon: Bluetooth właśnie się wyłączył, to nie jest odejście. */
     fun silent() { for (p in computers()) node.post(p.id, Msg("silent"), "silent", 30_000L) }
 
@@ -316,13 +316,13 @@ class Automat internal constructor(private val node: Node, private val env: Env)
     }
     internal fun tidied(from: File, to: File) {
         node.edit { it.copy(moved = (listOf(Moved(from.path, to.path, now())) + it.moved).take(20)) }
-        log(Fired(tidy = true, text = "${to.name} jest teraz w „${to.parentFile.name}”", at = now()))
+        log(Fired(tidy = true, text = tr("${to.name} jest teraz w „${to.parentFile.name}”", "${to.name} is now in “${to.parentFile.name}”"), at = now()))
     }
     fun undo(m: Moved) {
         val to = File(m.to)
-        if (!to.isFile) { node.edit { it.copy(moved = it.moved - m) }; throw SyncException("Tego pliku już tam nie ma") }
+        if (!to.isFile) { node.edit { it.copy(moved = it.moved - m) }; throw SyncException(tr("Tego pliku już tam nie ma", "That file is no longer there")) }
         val back = File(m.from).let { it.parentFile.mkdirs(); FolderStore.unique(it.parentFile, it.name) }
-        try { java.nio.file.Files.move(to.toPath(), back.toPath()) } catch (_: java.io.IOException) { throw SyncException("Nie udało się przenieść pliku") }
+        try { java.nio.file.Files.move(to.toPath(), back.toPath()) } catch (_: java.io.IOException) { throw SyncException(tr("Nie udało się przenieść pliku", "Couldn't move the file")) }
         env.fileChanged(to); env.fileChanged(back); node.edit { it.copy(moved = it.moved - m) }
         to.parentFile.let { if (Regex("\\d{4}-\\d{2}").matches(it.name) && it.list()?.isEmpty() == true) it.delete() }
     }
@@ -334,17 +334,17 @@ class Automat internal constructor(private val node: Node, private val env: Env)
         const val LOW = 20
         fun clock(m: Int) = "%d:%02d".format(m / 60, m % 60)
         fun then(r: Rule, folder: String? = null) = when (r.then) {
-            Then.SOUND -> if (r.gdy == When.HEADPHONES) "puść w nich dźwięk laptopa" else "puść dźwięk laptopa w telefonie"; Then.FOLDER -> "zsynchronizuj ${folder?.let { "folder $it" } ?: "folder"}"; Then.QUIET -> "zatrzymaj muzykę na laptopie"
-            Then.FOCUS -> "włącz skupienie"; Then.TELL -> if (r.gdy == When.AWAY) "daj mi znać na telefonie" else "daj znać na laptopie"; Then.LOCK -> "zablokuj laptop"
+            Then.SOUND -> if (r.gdy == When.HEADPHONES) tr("puść w nich dźwięk laptopa", "play the laptop's sound in them") else tr("puść dźwięk laptopa w telefonie", "play the laptop's sound on the phone"); Then.FOLDER -> tr("zsynchronizuj ${folder?.let { "folder $it" } ?: "folder"}", "sync ${folder?.let { "the folder $it" } ?: "a folder"}"); Then.QUIET -> tr("zatrzymaj muzykę na laptopie", "pause music on the laptop")
+            Then.FOCUS -> tr("włącz skupienie", "turn on focus"); Then.TELL -> if (r.gdy == When.AWAY) tr("daj mi znać na telefonie", "let me know on the phone") else tr("daj znać na laptopie", "let me know on the laptop"); Then.LOCK -> tr("zablokuj laptop", "lock the laptop")
         }
         /** Zdanie, którym reguła przedstawia się na ekranie. */
         fun text(r: Rule, folder: String? = null): String {
             val g = when (r.gdy) {
-                When.HEADPHONES -> "Gdy podłączę słuchawki do telefonu"; When.HOME -> "Gdy wrócę do domu"; When.CALL -> "Gdy ktoś dzwoni"; When.CHARGER -> "Gdy podłączę telefon do ładowarki"
-                When.BATTERY -> "Gdy bateria telefonu spadnie do $LOW%"; When.TIME -> "O ${clock(r.at)}"; When.FILE -> "Gdy przyjdzie plik z telefonu"; When.AWAY -> "Gdy odejdę od laptopa"
+                When.HEADPHONES -> tr("Gdy podłączę słuchawki do telefonu", "When I connect headphones to my phone"); When.HOME -> tr("Gdy wrócę do domu", "When I get home"); When.CALL -> tr("Gdy ktoś dzwoni", "When someone calls"); When.CHARGER -> tr("Gdy podłączę telefon do ładowarki", "When I plug my phone in to charge")
+                When.BATTERY -> tr("Gdy bateria telefonu spadnie do $LOW%", "When my phone's battery drops to $LOW%"); When.TIME -> tr("O ${clock(r.at)}", "At ${clock(r.at)}"); When.FILE -> tr("Gdy przyjdzie plik z telefonu", "When a file arrives from my phone"); When.AWAY -> tr("Gdy odejdę od laptopa", "When I walk away from my laptop")
             }
             val t = then(r, folder)
-            return if (r.gdy == When.TIME) "$g $t." else "$g, $t."
+            return if (r.gdy == When.TIME && Lang.polish) "$g $t." else "$g, $t."
         }
     }
 }
