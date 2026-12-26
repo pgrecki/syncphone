@@ -1,5 +1,7 @@
 # SyncPhone
 
+**Polski** · [English](README.en.md)
+
 Aplikacja na Androida i Linuxa, która łączy telefon z laptopem w domowej sieci: synchronizuje foldery, wysyła pliki, przenosi obraz, dźwięk, powiadomienia i rozmowy oraz wykonuje reguły na obu urządzeniach.
 
 Urządzenia łączą się bezpośrednio. Nie ma serwera ani konta.
