@@ -1,0 +1,55 @@
+# Instrukcja używania
+
+## Czego potrzebujesz
+
+- Telefon z Androidem 11 lub nowszym.
+- Laptop 64-bitowy z Ubuntu 20.04, Debianem 11 lub nowszym. Na innych dystrybucjach użyj paczki `.tar.gz`.
+- Wspólna sieć domowa. Poza domem urządzenia się nie łączą.
+
+## Instalacja
+
+**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_2.7.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-2.7.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
+
+**Telefon:** są dwa wydania. Można przechodzić między nimi bez utraty połączenia i folderów.
+
+| Wydanie | Jak zainstalować | Różnica |
+|---|---|---|
+| `SyncPhone-2.7.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
+| `SyncPhone-2.7.0-pelna.apk` | Kablem: `adb install -r SyncPhone-2.7.0-pelna.apk` | Wszystkie funkcje |
+
+Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplikacja ma dostęp do powiadomień albo ułatwień dostępu.
+
+**Łączenie:** otwórz łączenie na laptopie i zeskanuj kod QR telefonem. Urządzenia pamiętają się, dopóki ich nie odłączysz.
+
+## Codzienne używanie
+
+- **Foldery:** folder z automatyczną synchronizacją jest taki sam po obu stronach. Plik usunięty po jednej stronie trafia po drugiej do kosza na 30 dni. Gdy ten sam plik zmieni się w dwóch miejscach, zostają obie wersje.
+- **Postęp:** procent przy folderze dotyczy wszystkich kopiowanych plików, a nie jednego zdjęcia. Równy procent wymaga wersji 2.7 na obu urządzeniach.
+- **Oglądanie zdjęć:** kliknij zdjęcie, żeby otworzyć je w programie. Następne i poprzednie są pod strzałkami na ekranie, a na telefonie także po przesunięciu palcem. Na laptopie działają też klawisze ← i →, a Esc zamyka podgląd. Kółko myszy, dwuklik albo rozsunięcie palców powiększa. Przyciski u góry wysyłają zdjęcie albo otwierają je w innym programie. Zdjęcia HEIC z niektórych telefonów laptop może otworzyć tylko w innym programie.
+- **Wysyłanie:** na laptopie kliknij plik prawym przyciskiem i wybierz „Wyślij na telefon”. Na telefonie użyj „Udostępnij”.
+- **Osoby:** folder możesz udostępnić komuś w tej samej sieci, do oglądania albo dodawania.
+- **Na żywo:** ekran telefonu w oknie laptopa, dźwięk w jedną lub drugą stronę, telefon jako kamera i mikrofon, sterowanie laptopem z telefonu.
+- **Rozmowy:** laptop działa jak zestaw głośnomówiący. Wymaga PipeWire 1.4 (Ubuntu 25.10 lub nowsze) i telefonu sparowanego przez Bluetooth.
+- **Reguły:** na przykład muzyka cichnie, gdy ktoś dzwoni, albo laptop blokuje się, gdy odejdziesz z telefonem. Na początku wszystkie są wyłączone.
+
+## Menu ikony przy zegarze
+
+- Nazwa telefonu i bateria.
+- „Wyślij pliki na telefon…”.
+- „Znajdź telefon” dzwoni przez pół minuty, także przy wyciszonym telefonie. W tym czasie w menu jest „Zatrzymaj dzwonienie”.
+- „Wycisz telefon” przełącza dzwonek na wibracje. Ptaszek oznacza, że telefon jest wyciszony.
+- „Więcej”: otwarcie strony na telefonie, rozmowy, skupienie, reguły, wstrzymanie synchronizacji i zakończenie programu.
+
+Gdy telefon jest poza siecią, jego pozycje są szare.
+
+## Aktualizacja
+
+Pobierz nowy plik `.deb` do folderu pobranych plików. SyncPhone sam zaproponuje instalację, a potem zaktualizuje telefon przez Wi-Fi.
+
+## Gdy coś nie działa
+
+- **Urządzenia się nie widzą:** odblokuj w zaporze laptopa port 47321, TCP i UDP.
+- **Nie ma ikony przy zegarze:** czyste GNOME wymaga rozszerzenia AppIndicator. Ubuntu ma je od razu.
+- **Nie ma „Wyślij na telefon” w Plikach:** zainstaluj `python3-nautilus` i uruchom `nautilus -q`.
+- **Przełącznik zgody w telefonie jest szary:** w informacjach o aplikacji wybierz „Zezwól na ustawienia z ograniczeniami”.
+- **Telefon nie daje się wyciszyć:** sprawdź, czy nie ma włączonego trybu „Nie przeszkadzać”.

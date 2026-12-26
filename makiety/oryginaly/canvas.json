@@ -1,0 +1,1360 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T10:20:00Z"
+ },
+ "title": "SyncPhone – makiety",
+ "launch": {
+  "view": "canvas",
+  "page": "v26"
+ },
+ "pages": [
+  {
+   "id": "v26",
+   "name": "Szybki panel przy zegarze"
+  },
+  {
+   "id": "v23",
+   "name": "Wersja 2.3: reguły i automatyzacja"
+  },
+  {
+   "id": "v22",
+   "name": "Wersja 2.2: sterowanie, foldery, powiadomienia"
+  },
+  {
+   "id": "v2",
+   "name": "Wersja 2: obraz i dźwięk"
+  },
+  {
+   "id": "v1",
+   "name": "Album: pierwsza wersja"
+  },
+  {
+   "id": "kierunki",
+   "name": "Nowe kierunki"
+  },
+  {
+   "id": "pierwsze",
+   "name": "Pierwsze makiety"
+  }
+ ],
+ "boards": {
+  "V2-KompSterownik-Jasny.dc.html": {
+   "x": 3840,
+   "y": 0,
+   "w": 1200,
+   "h": 560,
+   "title": "Pierwsze włączenie kamery",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompKamera-Jasny.dc.html": {
+   "x": 5120,
+   "y": 0,
+   "w": 1200,
+   "h": 760,
+   "title": "Telefon jako kamera",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelKamera-Jasny.dc.html": {
+   "x": 1410,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Kamera dla laptopa",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompSterownik-Ciemny.dc.html": {
+   "x": 3840,
+   "y": 2250,
+   "w": 1200,
+   "h": 560,
+   "title": "Pierwsze włączenie kamery",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompKamera-Ciemny.dc.html": {
+   "x": 5120,
+   "y": 2250,
+   "w": 1200,
+   "h": 760,
+   "title": "Telefon jako kamera",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelKamera-Ciemny.dc.html": {
+   "x": 1410,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Kamera dla laptopa",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelNaZywo-Jasny.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Na żywo",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelProsba-Jasny.dc.html": {
+   "x": 470,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Prośba z laptopa",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelTrwa-Jasny.dc.html": {
+   "x": 940,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "W trakcie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompNaZywo-Jasny.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 760,
+   "title": "Na żywo",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompEkran-Jasny.dc.html": {
+   "x": 1280,
+   "y": 0,
+   "w": 1200,
+   "h": 760,
+   "title": "Ekran telefonu",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompFilm-Jasny.dc.html": {
+   "x": 2560,
+   "y": 0,
+   "w": 1200,
+   "h": 680,
+   "title": "Pełny ekran",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelNaZywo-Ciemny.dc.html": {
+   "x": 0,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Na żywo",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelProsba-Ciemny.dc.html": {
+   "x": 470,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Prośba z laptopa",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-TelTrwa-Ciemny.dc.html": {
+   "x": 940,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "W trakcie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompNaZywo-Ciemny.dc.html": {
+   "x": 0,
+   "y": 2250,
+   "w": 1200,
+   "h": 760,
+   "title": "Na żywo",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompEkran-Ciemny.dc.html": {
+   "x": 1280,
+   "y": 2250,
+   "w": 1200,
+   "h": 760,
+   "title": "Ekran telefonu",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V2-KompFilm-Ciemny.dc.html": {
+   "x": 2560,
+   "y": 2250,
+   "w": 1200,
+   "h": 680,
+   "title": "Pełny ekran",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v2"
+  },
+  "V1-TelParowanie-Jasny.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Łączenie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelNowy-Jasny.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Nowy folder",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelStart-Jasny.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Start",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelFolder-Jasny.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Folder",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelUdostepnij-Jasny.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Udostępnianie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelWyslij-Jasny.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Wysyłanie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelProsba-Jasny.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prośba o przyjęcie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelKosz-Jasny.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Kosz",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelWersje-Jasny.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Dwie wersje pliku",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelUstawienia-Jasny.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ustawienia",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompParowanie-Jasny.dc.html": {
+   "x": 0,
+   "y": 1200,
+   "w": 1200,
+   "h": 680,
+   "title": "Łączenie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompNowy-Jasny.dc.html": {
+   "x": 1280,
+   "y": 1200,
+   "w": 1200,
+   "h": 680,
+   "title": "Nowy folder",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompStart-Jasny.dc.html": {
+   "x": 0,
+   "y": 2000,
+   "w": 1200,
+   "h": 680,
+   "title": "Start",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompFolder-Jasny.dc.html": {
+   "x": 1280,
+   "y": 2000,
+   "w": 1200,
+   "h": 680,
+   "title": "Folder i udostępnianie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompKosz-Jasny.dc.html": {
+   "x": 0,
+   "y": 2800,
+   "w": 1200,
+   "h": 680,
+   "title": "Kosz",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompUstawienia-Jasny.dc.html": {
+   "x": 1280,
+   "y": 2800,
+   "w": 1200,
+   "h": 680,
+   "title": "Ustawienia",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelParowanie-Ciemny.dc.html": {
+   "x": 0,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Łączenie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelNowy-Ciemny.dc.html": {
+   "x": 470,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Nowy folder",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelStart-Ciemny.dc.html": {
+   "x": 940,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Start",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelFolder-Ciemny.dc.html": {
+   "x": 1410,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Folder",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelUdostepnij-Ciemny.dc.html": {
+   "x": 1880,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Udostępnianie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelWyslij-Ciemny.dc.html": {
+   "x": 2350,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Wysyłanie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelProsba-Ciemny.dc.html": {
+   "x": 2820,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Prośba o przyjęcie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelKosz-Ciemny.dc.html": {
+   "x": 3290,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Kosz",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelWersje-Ciemny.dc.html": {
+   "x": 3760,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Dwie wersje pliku",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-TelUstawienia-Ciemny.dc.html": {
+   "x": 4230,
+   "y": 3950,
+   "w": 390,
+   "h": 844,
+   "title": "Ustawienia",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompParowanie-Ciemny.dc.html": {
+   "x": 0,
+   "y": 5150,
+   "w": 1200,
+   "h": 680,
+   "title": "Łączenie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompNowy-Ciemny.dc.html": {
+   "x": 1280,
+   "y": 5150,
+   "w": 1200,
+   "h": 680,
+   "title": "Nowy folder",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompStart-Ciemny.dc.html": {
+   "x": 0,
+   "y": 5950,
+   "w": 1200,
+   "h": 680,
+   "title": "Start",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompFolder-Ciemny.dc.html": {
+   "x": 1280,
+   "y": 5950,
+   "w": 1200,
+   "h": 680,
+   "title": "Folder i udostępnianie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompKosz-Ciemny.dc.html": {
+   "x": 0,
+   "y": 6750,
+   "w": 1200,
+   "h": 680,
+   "title": "Kosz",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "V1-KompUstawienia-Ciemny.dc.html": {
+   "x": 1280,
+   "y": 6750,
+   "w": 1200,
+   "h": 680,
+   "title": "Ustawienia",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "A-Komputer-Jasny.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 650,
+   "title": "A: Pomost, komputer, jasny",
+   "expand": "fill",
+   "page": "kierunki"
+  },
+  "A-Telefon-Jasny.dc.html": {
+   "x": 1280,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A: Pomost, telefon, jasny",
+   "radius": 36,
+   "page": "kierunki"
+  },
+  "A-Komputer-Ciemny.dc.html": {
+   "x": 1750,
+   "y": 0,
+   "w": 1200,
+   "h": 650,
+   "title": "A: Pomost, komputer, ciemny",
+   "expand": "fill",
+   "page": "kierunki"
+  },
+  "A-Telefon-Ciemny.dc.html": {
+   "x": 3030,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A: Pomost, telefon, ciemny",
+   "radius": 36,
+   "page": "kierunki"
+  },
+  "B-Komputer-Jasny.dc.html": {
+   "x": 0,
+   "y": 1290,
+   "w": 1200,
+   "h": 680,
+   "title": "B: Album, komputer, jasny",
+   "expand": "fill",
+   "page": "kierunki"
+  },
+  "B-Telefon-Jasny.dc.html": {
+   "x": 1280,
+   "y": 1290,
+   "w": 390,
+   "h": 844,
+   "title": "B: Album, telefon, jasny",
+   "radius": 36,
+   "page": "kierunki"
+  },
+  "B-Komputer-Ciemny.dc.html": {
+   "x": 1750,
+   "y": 1290,
+   "w": 1200,
+   "h": 680,
+   "title": "B: Album, komputer, ciemny",
+   "expand": "fill",
+   "page": "kierunki"
+  },
+  "B-Telefon-Ciemny.dc.html": {
+   "x": 3030,
+   "y": 1290,
+   "w": 390,
+   "h": 844,
+   "title": "B: Album, telefon, ciemny",
+   "radius": 36,
+   "page": "kierunki"
+  },
+  "C-Komputer-Jasny.dc.html": {
+   "x": 0,
+   "y": 2580,
+   "w": 1200,
+   "h": 600,
+   "title": "C: Spokój, komputer, jasny",
+   "expand": "fill",
+   "page": "kierunki"
+  },
+  "C-Telefon-Jasny.dc.html": {
+   "x": 1280,
+   "y": 2580,
+   "w": 390,
+   "h": 844,
+   "title": "C: Spokój, telefon, jasny",
+   "radius": 36,
+   "page": "kierunki"
+  },
+  "C-Komputer-Ciemny.dc.html": {
+   "x": 1750,
+   "y": 2580,
+   "w": 1200,
+   "h": 600,
+   "title": "C: Spokój, komputer, ciemny",
+   "expand": "fill",
+   "page": "kierunki"
+  },
+  "C-Telefon-Ciemny.dc.html": {
+   "x": 3030,
+   "y": 2580,
+   "w": 390,
+   "h": 844,
+   "title": "C: Spokój, telefon, ciemny",
+   "radius": 36,
+   "page": "kierunki"
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1360,
+   "h": 900,
+   "title": "Komputer: foldery i udostępnianie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pierwsze"
+  },
+  "DesktopMedia.dc.html": {
+   "x": 1440,
+   "y": 0,
+   "w": 1360,
+   "h": 900,
+   "title": "Komputer: obraz i dźwięk",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pierwsze"
+  },
+  "PhoneHome.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 390,
+   "h": 844,
+   "title": "Telefon: start",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "pierwsze"
+  },
+  "PhoneShare.dc.html": {
+   "x": 470,
+   "y": 1020,
+   "w": 390,
+   "h": 844,
+   "title": "Telefon: udostępnianie",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "pierwsze"
+  },
+  "PhoneMedia.dc.html": {
+   "x": 940,
+   "y": 1020,
+   "w": 390,
+   "h": 844,
+   "title": "Telefon: obraz i dźwięk",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "pierwsze"
+  },
+  "V3-KompZgoda-Jasny.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 600,
+   "title": "Zgoda na sterowanie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-KompFolder-Jasny.dc.html": {
+   "x": 1280,
+   "y": 0,
+   "w": 1200,
+   "h": 760,
+   "title": "Automatyczny folder",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-KompPowiadomienie-Jasny.dc.html": {
+   "x": 2560,
+   "y": 0,
+   "w": 1200,
+   "h": 600,
+   "title": "Powiadomienie z telefonu",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelNaZywo-Jasny.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Na żywo",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelTouchpad-Jasny.dc.html": {
+   "x": 470,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Touchpad",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelMuzyka-Jasny.dc.html": {
+   "x": 940,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Muzyka",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelPrezentacja-Jasny.dc.html": {
+   "x": 1410,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Prezentacja",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelFolder-Jasny.dc.html": {
+   "x": 1880,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Automatyczny folder",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelPowiadomienia-Jasny.dc.html": {
+   "x": 2350,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Powiadomienia na laptopie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-KompZgoda-Ciemny.dc.html": {
+   "x": 0,
+   "y": 2250,
+   "w": 1200,
+   "h": 600,
+   "title": "Zgoda na sterowanie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-KompFolder-Ciemny.dc.html": {
+   "x": 1280,
+   "y": 2250,
+   "w": 1200,
+   "h": 760,
+   "title": "Automatyczny folder",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-KompPowiadomienie-Ciemny.dc.html": {
+   "x": 2560,
+   "y": 2250,
+   "w": 1200,
+   "h": 600,
+   "title": "Powiadomienie z telefonu",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelNaZywo-Ciemny.dc.html": {
+   "x": 0,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Na żywo",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelTouchpad-Ciemny.dc.html": {
+   "x": 470,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Touchpad",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelMuzyka-Ciemny.dc.html": {
+   "x": 940,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Muzyka",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelPrezentacja-Ciemny.dc.html": {
+   "x": 1410,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Prezentacja",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelFolder-Ciemny.dc.html": {
+   "x": 1880,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Automatyczny folder",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V3-TelPowiadomienia-Ciemny.dc.html": {
+   "x": 2350,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Powiadomienia na laptopie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v22"
+  },
+  "V4-KompReguly-Jasny.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 680,
+   "title": "Reguły",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-KompPolaczenie-Jasny.dc.html": {
+   "x": 1280,
+   "y": 0,
+   "w": 1200,
+   "h": 600,
+   "title": "Połączenie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-KompPorzadek-Jasny.dc.html": {
+   "x": 2560,
+   "y": 0,
+   "w": 1200,
+   "h": 600,
+   "title": "Porządek w plikach",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-KompChwile-Jasny.dc.html": {
+   "x": 3840,
+   "y": 0,
+   "w": 1200,
+   "h": 600,
+   "title": "Blokada i strona na telefon",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelReguly-Jasny.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Reguły",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelNowa-Jasny.dc.html": {
+   "x": 470,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Nowa reguła",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelOdejscie-Jasny.dc.html": {
+   "x": 940,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Blokada po odejściu",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelStrona-Jasny.dc.html": {
+   "x": 1410,
+   "y": 1080,
+   "w": 390,
+   "h": 844,
+   "title": "Dokończ na laptopie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-KompReguly-Ciemny.dc.html": {
+   "x": 0,
+   "y": 2250,
+   "w": 1200,
+   "h": 680,
+   "title": "Reguły",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-KompPolaczenie-Ciemny.dc.html": {
+   "x": 1280,
+   "y": 2250,
+   "w": 1200,
+   "h": 600,
+   "title": "Połączenie",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-KompPorzadek-Ciemny.dc.html": {
+   "x": 2560,
+   "y": 2250,
+   "w": 1200,
+   "h": 600,
+   "title": "Porządek w plikach",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-KompChwile-Ciemny.dc.html": {
+   "x": 3840,
+   "y": 2250,
+   "w": 1200,
+   "h": 600,
+   "title": "Blokada i strona na telefon",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelReguly-Ciemny.dc.html": {
+   "x": 0,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Reguły",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelNowa-Ciemny.dc.html": {
+   "x": 470,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Nowa reguła",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelOdejscie-Ciemny.dc.html": {
+   "x": 940,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Blokada po odejściu",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V4-TelStrona-Ciemny.dc.html": {
+   "x": 1410,
+   "y": 3330,
+   "w": 390,
+   "h": 844,
+   "title": "Dokończ na laptopie",
+   "radius": 36,
+   "is_interactive": true,
+   "page": "v23"
+  },
+  "V5-PanelMenu-Jasny.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 900,
+   "h": 460,
+   "title": "A. Menu Ubuntu",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v26"
+  },
+  "V5-PanelOkno-Jasny.dc.html": {
+   "x": 980,
+   "y": 0,
+   "w": 900,
+   "h": 460,
+   "title": "B. Własny panel",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v26"
+  },
+  "V5-PanelMenu-Ciemny.dc.html": {
+   "x": 0,
+   "y": 640,
+   "w": 900,
+   "h": 460,
+   "title": "A. Menu Ubuntu",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v26"
+  },
+  "V5-PanelOkno-Ciemny.dc.html": {
+   "x": 980,
+   "y": 640,
+   "w": 900,
+   "h": 460,
+   "title": "B. Własny panel",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "v26"
+  }
+ },
+ "order": [
+  "V5-PanelMenu-Jasny.dc.html",
+  "V5-PanelOkno-Jasny.dc.html",
+  "V5-PanelMenu-Ciemny.dc.html",
+  "V5-PanelOkno-Ciemny.dc.html",
+  "V4-KompReguly-Jasny.dc.html",
+  "V4-KompPolaczenie-Jasny.dc.html",
+  "V4-KompPorzadek-Jasny.dc.html",
+  "V4-KompChwile-Jasny.dc.html",
+  "V4-TelReguly-Jasny.dc.html",
+  "V4-TelNowa-Jasny.dc.html",
+  "V4-TelOdejscie-Jasny.dc.html",
+  "V4-TelStrona-Jasny.dc.html",
+  "V4-KompReguly-Ciemny.dc.html",
+  "V4-KompPolaczenie-Ciemny.dc.html",
+  "V4-KompPorzadek-Ciemny.dc.html",
+  "V4-KompChwile-Ciemny.dc.html",
+  "V4-TelReguly-Ciemny.dc.html",
+  "V4-TelNowa-Ciemny.dc.html",
+  "V4-TelOdejscie-Ciemny.dc.html",
+  "V4-TelStrona-Ciemny.dc.html",
+  "V3-KompZgoda-Jasny.dc.html",
+  "V3-KompFolder-Jasny.dc.html",
+  "V3-KompPowiadomienie-Jasny.dc.html",
+  "V3-TelNaZywo-Jasny.dc.html",
+  "V3-TelTouchpad-Jasny.dc.html",
+  "V3-TelMuzyka-Jasny.dc.html",
+  "V3-TelPrezentacja-Jasny.dc.html",
+  "V3-TelFolder-Jasny.dc.html",
+  "V3-TelPowiadomienia-Jasny.dc.html",
+  "V3-KompZgoda-Ciemny.dc.html",
+  "V3-KompFolder-Ciemny.dc.html",
+  "V3-KompPowiadomienie-Ciemny.dc.html",
+  "V3-TelNaZywo-Ciemny.dc.html",
+  "V3-TelTouchpad-Ciemny.dc.html",
+  "V3-TelMuzyka-Ciemny.dc.html",
+  "V3-TelPrezentacja-Ciemny.dc.html",
+  "V3-TelFolder-Ciemny.dc.html",
+  "V3-TelPowiadomienia-Ciemny.dc.html",
+  "V2-KompSterownik-Jasny.dc.html",
+  "V2-KompKamera-Jasny.dc.html",
+  "V2-TelKamera-Jasny.dc.html",
+  "V2-KompSterownik-Ciemny.dc.html",
+  "V2-KompKamera-Ciemny.dc.html",
+  "V2-TelKamera-Ciemny.dc.html",
+  "V2-TelNaZywo-Jasny.dc.html",
+  "V2-TelProsba-Jasny.dc.html",
+  "V2-TelTrwa-Jasny.dc.html",
+  "V2-KompNaZywo-Jasny.dc.html",
+  "V2-KompEkran-Jasny.dc.html",
+  "V2-KompFilm-Jasny.dc.html",
+  "V2-TelNaZywo-Ciemny.dc.html",
+  "V2-TelProsba-Ciemny.dc.html",
+  "V2-TelTrwa-Ciemny.dc.html",
+  "V2-KompNaZywo-Ciemny.dc.html",
+  "V2-KompEkran-Ciemny.dc.html",
+  "V2-KompFilm-Ciemny.dc.html",
+  "V1-TelParowanie-Jasny.dc.html",
+  "V1-TelNowy-Jasny.dc.html",
+  "V1-TelStart-Jasny.dc.html",
+  "V1-TelFolder-Jasny.dc.html",
+  "V1-TelUdostepnij-Jasny.dc.html",
+  "V1-TelWyslij-Jasny.dc.html",
+  "V1-TelProsba-Jasny.dc.html",
+  "V1-TelKosz-Jasny.dc.html",
+  "V1-TelWersje-Jasny.dc.html",
+  "V1-TelUstawienia-Jasny.dc.html",
+  "V1-KompParowanie-Jasny.dc.html",
+  "V1-KompNowy-Jasny.dc.html",
+  "V1-KompStart-Jasny.dc.html",
+  "V1-KompFolder-Jasny.dc.html",
+  "V1-KompKosz-Jasny.dc.html",
+  "V1-KompUstawienia-Jasny.dc.html",
+  "V1-TelParowanie-Ciemny.dc.html",
+  "V1-TelNowy-Ciemny.dc.html",
+  "V1-TelStart-Ciemny.dc.html",
+  "V1-TelFolder-Ciemny.dc.html",
+  "V1-TelUdostepnij-Ciemny.dc.html",
+  "V1-TelWyslij-Ciemny.dc.html",
+  "V1-TelProsba-Ciemny.dc.html",
+  "V1-TelKosz-Ciemny.dc.html",
+  "V1-TelWersje-Ciemny.dc.html",
+  "V1-TelUstawienia-Ciemny.dc.html",
+  "V1-KompParowanie-Ciemny.dc.html",
+  "V1-KompNowy-Ciemny.dc.html",
+  "V1-KompStart-Ciemny.dc.html",
+  "V1-KompFolder-Ciemny.dc.html",
+  "V1-KompKosz-Ciemny.dc.html",
+  "V1-KompUstawienia-Ciemny.dc.html",
+  "A-Komputer-Jasny.dc.html",
+  "A-Telefon-Jasny.dc.html",
+  "A-Komputer-Ciemny.dc.html",
+  "A-Telefon-Ciemny.dc.html",
+  "B-Komputer-Jasny.dc.html",
+  "B-Telefon-Jasny.dc.html",
+  "B-Komputer-Ciemny.dc.html",
+  "B-Telefon-Ciemny.dc.html",
+  "C-Komputer-Jasny.dc.html",
+  "C-Telefon-Jasny.dc.html",
+  "C-Komputer-Ciemny.dc.html",
+  "C-Telefon-Ciemny.dc.html",
+  "Main.dc.html",
+  "DesktopMedia.dc.html",
+  "PhoneHome.dc.html",
+  "PhoneShare.dc.html",
+  "PhoneMedia.dc.html"
+ ],
+ "notes": {
+  "v2kJasny": {
+   "x": 0,
+   "y": -250,
+   "text": "Komputer, tryb jasny",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "v2"
+  },
+  "v2tJasny": {
+   "x": 0,
+   "y": 830,
+   "text": "Telefon, tryb jasny",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "v2"
+  },
+  "v2kCiemny": {
+   "x": 0,
+   "y": 2000,
+   "text": "Komputer, tryb ciemny",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "v2"
+  },
+  "v2tCiemny": {
+   "x": 0,
+   "y": 3080,
+   "text": "Telefon, tryb ciemny",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "v2"
+  },
+  "A": {
+   "x": 0,
+   "y": -250,
+   "text": "A: Pomost",
+   "kind": "title1",
+   "maxW": 1670,
+   "page": "kierunki"
+  },
+  "B": {
+   "x": 0,
+   "y": 1040,
+   "text": "B: Album",
+   "kind": "title1",
+   "maxW": 1670,
+   "page": "kierunki"
+  },
+  "C": {
+   "x": 0,
+   "y": 2330,
+   "text": "C: Spokój",
+   "kind": "title1",
+   "maxW": 1670,
+   "page": "kierunki"
+  },
+  "v1tJasny": {
+   "x": 0,
+   "y": -250,
+   "text": "Telefon, tryb jasny",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "v1"
+  },
+  "v1kJasny": {
+   "x": 0,
+   "y": 950,
+   "text": "Komputer, tryb jasny",
+   "kind": "title1",
+   "maxW": 2480,
+   "page": "v1"
+  },
+  "v1tCiemny": {
+   "x": 0,
+   "y": 3700,
+   "text": "Telefon, tryb ciemny",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "v1"
+  },
+  "v1kCiemny": {
+   "x": 0,
+   "y": 4900,
+   "text": "Komputer, tryb ciemny",
+   "kind": "title1",
+   "maxW": 2480,
+   "page": "v1"
+  },
+  "v22kJasny": {
+   "x": 0,
+   "y": -250,
+   "text": "Komputer, tryb jasny",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "v22"
+  },
+  "v22tJasny": {
+   "x": 0,
+   "y": 830,
+   "text": "Telefon, tryb jasny",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "v22"
+  },
+  "v22kCiemny": {
+   "x": 0,
+   "y": 2000,
+   "text": "Komputer, tryb ciemny",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "v22"
+  },
+  "v22tCiemny": {
+   "x": 0,
+   "y": 3080,
+   "text": "Telefon, tryb ciemny",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "v22"
+  },
+  "v23kJasny": {
+   "x": 0,
+   "y": -250,
+   "text": "Komputer, tryb jasny",
+   "kind": "title1",
+   "maxW": 5040,
+   "page": "v23"
+  },
+  "v23tJasny": {
+   "x": 0,
+   "y": 830,
+   "text": "Telefon, tryb jasny",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "v23"
+  },
+  "v23kCiemny": {
+   "x": 0,
+   "y": 2000,
+   "text": "Komputer, tryb ciemny",
+   "kind": "title1",
+   "maxW": 5040,
+   "page": "v23"
+  },
+  "v23tCiemny": {
+   "x": 0,
+   "y": 3080,
+   "text": "Telefon, tryb ciemny",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "v23"
+  },
+  "v26Jasny": {
+   "x": 0,
+   "y": -130,
+   "text": "Tryb jasny",
+   "kind": "title1",
+   "maxW": 1880,
+   "page": "v26"
+  },
+  "v26Ciemny": {
+   "x": 0,
+   "y": 510,
+   "text": "Tryb ciemny",
+   "kind": "title1",
+   "maxW": 1880,
+   "page": "v26"
+  }
+ },
+ "designSystems": []
+}

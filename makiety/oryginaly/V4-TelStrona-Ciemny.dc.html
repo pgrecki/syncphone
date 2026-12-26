@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Telefon: Dokończ na laptopie, ciemny</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="box-sizing: border-box; font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.4; width: 390px; height: 844px; overflow: hidden; background: #0f1216; color: #eef1f5; color-scheme: dark">
+<div style="height: 844px; display: flex; flex-direction: column"><div aria-hidden="true" style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: #0f1216"><div style="padding: 48px 20px 12px"><div style="background: #1c2128; border-radius: 10px; padding: 11px 14px; font-size: 14px; color: #a0a8b4">szlaki-na-weekend.example</div></div><div style="height: 210px; flex: none"><svg aria-hidden="true" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%; "><rect width="200" height="150" fill="#f7c9a5"/><circle cx="52" cy="50" r="17" fill="#fff0d2"/><path d="M0 104l50-46 36 34 46-58 68 70v46H0z" fill="#8a7ea6"/><path d="M132 34l22 23-14 5-10-6-14 2z" fill="#fff"/><path d="M0 120l60-22 60 24 80-28v56H0z" fill="#4a5480"/></svg></div><div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px"><div style="font-size: 23px; line-height: 1.2; font-weight: 700">Pięć szlaków na zimowy weekend</div><div>Krótkie trasy, na które wystarczy pół dnia i dobre buty.</div></div></div><section style="background: #0f1216; border-top: 1px solid #2b313a; padding: 22px 20px 30px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 13px"><span style="width: 46px; height: 46px; border-radius: 10px; background: #1d2a52; color: #86a3ff; display: flex; align-items: center; justify-content: center; flex: none"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></span><div style="flex: 1; min-width: 0"><h1 style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700">Dokończ na laptopie</h1><div style="font-size: 14px; color: #a0a8b4">Pięć szlaków na zimowy weekend</div></div></div><button type="button" style="border: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; box-sizing: border-box; min-height: 46px; padding: 0 16px; border-radius: 10px; background: #eef1f5; color: #0f1216; display: inline-flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; min-height: 54px; font-size: 17px; width: 100%"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c3 2.500 3 14.500 0 17M12 3.500c-3 2.500-3 14.500 0 17"/></svg>Otwórz na ThinkPadzie</button><div style="display: flex; gap: 10px"><button type="button" style="border: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; box-sizing: border-box; min-height: 46px; padding: 0 16px; border-radius: 10px; background: #1c2128; color: #eef1f5; display: inline-flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; flex: 1; min-height: 50px">Do schowka</button><button type="button" style="border: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; box-sizing: border-box; min-height: 46px; padding: 0 16px; border-radius: 10px; background: #1c2128; color: #eef1f5; display: inline-flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; flex: 1; min-height: 50px">Anuluj</button></div></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = {  };
+renderVals() {
+const s = (k) => ({ on: this.state[k], flip: () => this.setState({ [k]: !this.state[k] }), bg: this.state[k] ? '#86a3ff' : '#69717d', side: this.state[k] ? 'flex-end' : 'flex-start', knob: '#0f1216' });
+return {  };
+}
+}
+</script>
+</body>
+</html>

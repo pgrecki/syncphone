@@ -1,0 +1,4 @@
+<resources>
+    <string name="sterowanie">Pozwala używać tego telefonu myszą i klawiaturą z Twojego komputera. Działa tylko wtedy, gdy pokazujesz ekran na komputerze, i tylko z komputerem połączonym z SyncPhone. Niczego nie zapisuje i nie wysyła do internetu.</string>
+    <string name="sterowanie_krotko">Mysz i klawiatura z Twojego komputera</string>
+</resources>

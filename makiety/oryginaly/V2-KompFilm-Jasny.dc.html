@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Komputer: Pełny ekran, jasny</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="box-sizing: border-box; font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.4; min-height: 100vh; background: #ffffff; color: #20242b; color-scheme: light">
+<main style="position: relative; min-height: 100vh; background: #000; overflow: hidden"><div style="position: absolute; inset: 0"><svg role="img" aria-label="Film z telefonu na pełnym ekranie: żaglówka na morzu" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%; "><rect width="640" height="360" fill="#a9d8ea"/><circle cx="486" cy="86" r="40" fill="#fff3c9"/><rect y="164" width="640" height="130" fill="#2f86ad"/><path d="M0 206q80-22 160 0t160 0 160 0 160 0" stroke="#8cc9dd" stroke-width="7" fill="none"/><path d="M0 276q200-44 640 10v80H0z" fill="#f1d7a5"/><path d="M196 186l64-124v124z" fill="#fff"/><path d="M272 186V88l48 98z" fill="#ffb38f"/><path d="M172 194h166l-28 30H200z" fill="#22384a"/></svg></div><h1 style="position: absolute; left: 24px; top: 20px; margin: 0; font-size: 16px; font-weight: 700; color: #fff; background: rgba(15,18,22,.82); padding: 9px 14px; border-radius: 10px">Pixel 8 na żywo</h1><div style="position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center"><div style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(15,18,22,.88); color: #fff; box-sizing: border-box"><button type="button" aria-label="Wstecz" style="border: 0; cursor: pointer; width: 48px; height: 48px; border-radius: 10px; background: transparent; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" aria-label="Ekran główny" style="border: 0; cursor: pointer; width: 48px; height: 48px; border-radius: 10px; background: transparent; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="7"/></svg></button><button type="button" aria-label="Ostatnie aplikacje" style="border: 0; cursor: pointer; width: 48px; height: 48px; border-radius: 10px; background: transparent; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button><span aria-hidden="true" style="width: 1px; height: 28px; background: #59616d; margin: 0 6px"></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><input type="range" aria-label="Głośność" min="0" max="100" value="60" style="width: 130px; height: 28px; margin: 0 8px; accent-color: #86a3ff"><button type="button" aria-label="Zrzut ekranu" style="border: 0; cursor: pointer; width: 48px; height: 48px; border-radius: 10px; background: transparent; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button><a href="V2-KompEkran-Jasny.dc.html" style="text-decoration: none; font-weight: 700; color: #0f1216; background: #fff; min-height: 46px; padding: 0 16px; border-radius: 10px; display: inline-flex; align-items: center; gap: 9px; margin-left: 6px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Zamknij pełny ekran</a></div></div></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":680}}'>
+class Component extends DCLogic {
+state = {  };
+renderVals() {
+const s = (k) => ({ on: this.state[k], flip: () => this.setState({ [k]: !this.state[k] }), bg: this.state[k] ? '#2f5bea' : '#7d8490', side: this.state[k] ? 'flex-end' : 'flex-start', knob: '#ffffff' });
+return {  };
+}
+}
+</script>
+</body>
+</html>

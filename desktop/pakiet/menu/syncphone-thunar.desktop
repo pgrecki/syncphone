@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Telefon (SyncPhone)
+Icon=syncphone
+Exec=/opt/syncphone/bin/syncphone --wyslij %F
+MimeType=all/all;
+NoDisplay=true

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=all/all;
+Actions=wyslij;
+X-KDE-Priority=TopLevel
+
+[Desktop Action wyslij]
+Name=Wyślij na telefon
+Icon=syncphone
+Exec=/opt/syncphone/bin/syncphone --wyslij %F

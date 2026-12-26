@@ -1,0 +1,11 @@
+SyncPhone używa bibliotek FFmpeg 8.1.2 (libavcodec, libavutil, libswscale) do dekodowania obrazu z telefonu
+oraz nakładki JavaCPP Presets 1.5.14 (Bytedeco).
+
+FFmpeg jest rozpowszechniany na licencji GNU Lesser General Public License, wersja 2.1 lub nowsza.
+Użyta odmiana nie zawiera części objętych licencją GPL. Biblioteki są dołączone jako osobne pliki .so
+w archiwum ffmpeg-*-linux-x86_64.jar, więc można je zastąpić własną wersją.
+
+Kod źródłowy FFmpeg:    https://ffmpeg.org/download.html
+Skrypty budowania:      https://github.com/bytedeco/javacpp-presets/tree/1.5.14/ffmpeg
+Treść licencji LGPL:    https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+JavaCPP i nakładka:     Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

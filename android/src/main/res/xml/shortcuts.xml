@@ -1,0 +1,3 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <share-target android:targetClass="pl.syncphone.android.ShareActivity"><data android:mimeType="*/*" /><category android:name="pl.syncphone.CEL" /></share-target>
+</shortcuts>

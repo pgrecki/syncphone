@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SyncPhone
+Comment=Synchronizacja folderów między telefonem a komputerem
+Exec=/opt/syncphone/bin/syncphone
+Icon=syncphone
+Terminal=false
+Categories=Utility;FileTransfer;
+StartupWMClass=pl-syncphone-desktop-MainKt

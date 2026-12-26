@@ -1,0 +1,106 @@
+package pl.syncphone.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import pl.syncphone.core.*
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** Zgody Androida, bez których reguły nie zadziałają. */
+enum class Need(val text: String) { CALLS("Android czeka na zgodę na połączenia i SMS-y"), FOCUS("Android czeka na zgodę na „Nie przeszkadzać”"), BLUETOOTH("Android czeka na zgodę na Bluetooth"), CONTACTS("Rozmowy na laptopie: pozwól odczytać nazwy z kontaktów") }
+
+/** Ile razy zmniejszyć zdjęcie [w] na [h]: krótszy bok do [short], ale dłuższy nie większy niż [long], żeby panorama zmieściła się w pamięci. */
+fun shrink(w: Int, h: Int, short: Int, long: Int = Int.MAX_VALUE) = minOf(1f, short.toFloat() / minOf(w, h), long.toFloat() / maxOf(w, h))
+
+/** To, co interfejs dostaje od systemu. */
+interface Host {
+    val phone: Boolean
+    /** Wersja tego programu. */
+    val version: String
+    /** Nowsza wersja, którą można zainstalować na tym komputerze. */
+    val fresh: String? get() = null
+    /** Instaluje [fresh]; zwraca opis kłopotu albo null, gdy program zaraz uruchomi się od nowa. */
+    fun renew(): String? = null
+    /** Miniatura z pliku; wywoływana poza wątkiem interfejsu. */
+    fun thumbnail(path: String, px: Int): ImageBitmap?
+    fun decode(bytes: ByteArray): ImageBitmap?
+    /** Zdjęcie do oglądania na całym ekranie; nie zostaje w pamięci podręcznej. Wywoływane poza wątkiem interfejsu. */
+    fun picture(path: String): ImageBitmap?
+    fun pickFiles(done: (List<Source>) -> Unit)
+    fun pickFolder(done: (String) -> Unit)
+    fun open(path: String)
+    /** Systemowe „udostępnij”; null, gdy system go nie ma. */
+    val shareOut: ((String) -> Unit)? get() = null
+    fun clipboard(): String
+    /** Android ostrzega przy każdym odczycie schowka, więc tam czytamy go dopiero po naciśnięciu „Wyślij”. */
+    val previewsClipboard: Boolean get() = true
+    fun copy(text: String)
+    /** Podgląd z aparatu; null, gdy nie ma aparatu. */
+    val scanner: (@Composable (Modifier, (String) -> Unit) -> Unit)? get() = null
+    var autostart: Boolean?
+    /** Czy ten system pozwala podejrzeć powiadomienia i pokazać je na telefonie. */
+    val canMirror: Boolean get() = false
+    /** Jasne ikony na pasku stanu, gdy leży na zdjęciu. */
+    fun overPhoto(on: Boolean) {}
+    /** Obraz z telefonu; null na telefonie. */
+    val video: (@Composable (Modifier, Peer, LiveState) -> Unit)? get() = null
+    fun fullscreen(on: Boolean) {}
+    fun onMouse(moved: () -> Unit): Modifier = Modifier
+    /** Zapisuje bieżący obraz z telefonu. */
+    fun shot() {}
+    fun volume(f: Feed): Float = 1f
+    fun setVolume(f: Feed, v: Float) {}
+    /** Użytkownik nacisnął właśnie przycisk na tym urządzeniu. */
+    fun touched(peer: String, f: Feed, on: Boolean) {}
+    /** Podgląd kamery telefonu. */
+    val camera: (@Composable (Modifier, Peer, LiveState) -> Unit)? get() = null
+    fun setCam(peer: String, c: Cam) {}
+    /** Czy inne programy na tym komputerze zobaczą kamerę „SyncPhone”. */
+    fun cameraReady(): Boolean = true
+    /** Dodaje do systemu wirtualną kamerę; zwraca opis kłopotu albo null, gdy się udało. */
+    fun addCamera(): String? = null
+    /** Włącza albo wyłącza sterowanie telefonem z komputera. */
+    fun control(peer: String, on: Boolean) {}
+    /** Odpowiedź na laptopie na prośbę telefonu o sterowanie. */
+    fun answerControl(peer: String, ok: Boolean) {}
+    /** Telefon: czy Android pozwala czytać powiadomienia i dokąd wysłać użytkownika po zgodę. */
+    /** Czy to wydanie potrafi czytać powiadomienia i oddać sterowanie telefonem. */
+    val whole: Boolean get() = true
+    fun canNotes(): Boolean = false
+    fun askNotes() {}
+    /** Nie wygaszaj ekranu, dopóki telefon służy za pilota. */
+    fun awake(on: Boolean) {}
+    fun missing(r: Rules): List<Need> = emptyList()
+    fun ask(n: Need) {}
+    /** Rozmowy telefonu prowadzone na tym komputerze; null na telefonie. */
+    val talk: Talk? get() = null
+    /** Czy ktoś patrzy teraz na aplikację. */
+    val watched: Boolean get() = true
+    /** Dlaczego laptop nie usłyszy tego telefonu; null, gdy wszystko gra. */
+    fun beaconTrouble(): String? = null
+    fun pretty(path: String): String
+    fun freeSpace(path: File): Long { var f: File? = path; while (f != null && !f.exists()) f = f.parentFile; return f?.usableSpace ?: 0 }
+}
+
+fun bytes(n: Long): String = when {
+    n < 1000 -> "$n B"
+    n < 1_000_000 -> "${(n + 500) / 1000} KB"
+    n < 1_000_000_000 -> "${(n + 500_000) / 1_000_000} MB"
+    else -> "%.1f GB".format(java.util.Locale("pl"), n / 1e9)
+}
+
+fun plural(n: Int, one: String, few: String, many: String): String =
+    "%,d ".format(java.util.Locale("pl"), n) + if (n == 1) one else if (n % 10 in 2..4 && n % 100 !in 12..14) few else many
+fun files(n: Int) = plural(n, "plik", "pliki", "plików")
+
+fun ago(t: Long): String {
+    if (t == 0L) return "nigdy"
+    val z = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()); val d = LocalDate.now().toEpochDay() - z.toLocalDate().toEpochDay()
+    val h = z.format(DateTimeFormatter.ofPattern("HH:mm"))
+    return when { d <= 0L -> "dziś o $h"; d == 1L -> "wczoraj o $h"; else -> z.format(DateTimeFormatter.ofPattern("d MMMM", java.util.Locale("pl"))) }
+}
+fun left(s: Long) = if (s < 60) "Jeszcze chwila" else if (s < 3600) "Jeszcze ${(s + 59) / 60} min" else "Jeszcze ${s / 3600} godz."
