@@ -18,3 +18,11 @@ Urządzenia łączą się bezpośrednio. Nie ma serwera ani konta.
 | `android` | Aplikacja na telefon, w wydaniach zwykłym i pełnym |
 | `dokumentacja` | Opis dla użytkownika i programisty |
 | `makiety` | Projekty ekranów, od pierwszych szkiców do wersji 2.6 |
+
+## Licencja
+
+Copyright (C) 2026 pgrecki
+
+SyncPhone jest wolnym oprogramowaniem na licencji [GNU General Public License w wersji 3](LICENSE) (GPL-3.0). Program jest udostępniany bez żadnej gwarancji.
+
+Czcionka Figtree ma własną licencję, [SIL Open Font License](desktop/src/main/resources/font/OFL.txt). Biblioteki używane przez program zachowują swoje licencje; FFmpeg opisuje [osobny plik](desktop/pakiet/FFmpeg-LICENCJA.txt).
