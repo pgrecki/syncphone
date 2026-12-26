@@ -44,7 +44,7 @@ import pl.syncphone.core.*
 /** Wejście do sterowania na ekranie „Na żywo” w telefonie. */
 @Composable
 internal fun ControlRow(ui: Ui, x: Peer) = Row(Modifier.fillMaxWidth().clip(R.l).background(p.card).clickable(role = Role.Button) { ui.livePeer = x.id; ui.go(Screen.Control) }.padding(14.dp), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) {
-    Tile(Ic.Pad, false); Column(Modifier.weight(1f)) { T("Steruj laptopem", bold = true); Mut("Touchpad, muzyka i prezentacje", 14.sp) }; Icon(Ic.Go, 22.dp, p.mut)
+    Tile(Ic.Pad, false); Column(Modifier.weight(1f)) { T(tr("Steruj laptopem", "Control the laptop"), bold = true); Mut(tr("Touchpad, muzyka i prezentacje", "Touchpad, music and presentations"), 14.sp) }; Icon(Ic.Go, 22.dp, p.mut)
 }
 
 /** Laptop: telefon prosi o sterowanie. */
@@ -55,13 +55,13 @@ internal fun ControlQuestion(ui: Ui, s: NodeState, x: Peer) = BoxWithConstraints
         Icon(Ic.Phone, 92.dp, p.computerInk); Icon(Ic.Go, 40.dp, p.computerInk); Icon(Ic.Laptop, 124.dp, p.computerInk) } }
     val words = @Composable { m: Modifier -> Column(m, Arrangement.spacedBy(18.dp)) {
         if (allowed) {
-            H1("Potwierdź w oknie systemu", 27.sp); T("Linux pyta o to osobno. Włącz tam „Zdalne sterowanie” i kliknij „Udostępnij”. Następnym razem ${x.name} połączy się od razu.")
-            Row { Pill("Anuluj", { ui.host.answerControl(x.id, false) }, tone = Tone.Card, big = true) }
+            H1(tr("Potwierdź w oknie systemu", "Confirm in the system window"), 27.sp); T(tr("Linux pyta o to osobno. Włącz tam „Zdalne sterowanie” i kliknij „Udostępnij”. Następnym razem ${x.name} połączy się od razu.", "Linux asks about this separately. Turn on “Remote Interaction” there and click “Share”. Next time ${x.name} will connect right away."))
+            Row { Pill(tr("Anuluj", "Cancel"), { ui.host.answerControl(x.id, false) }, tone = Tone.Card, big = true) }
         } else {
-            H1("${x.name} chce sterować tym laptopem", 27.sp); T("Telefon będzie mógł:")
-            for ((i, t) in listOf(Ic.Pad to "Ruszać myszą i pisać na klawiaturze.", Ic.Note to "Zmieniać muzykę i głośność.", Ic.Show to "Przełączać slajdy w prezentacji.")) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Icon(i, 22.dp, p.computer); T(t) }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill("Zezwól", { ui.host.answerControl(x.id, true) }, big = true); Pill("Odrzuć", { ui.host.answerControl(x.id, false) }, tone = Tone.Card, big = true) }
-            Mut("Laptop zapamięta tę zgodę. Cofniesz ją w Ustawieniach.", 14.sp)
+            H1(tr("${x.name} chce sterować tym laptopem", "${x.name} wants to control this laptop"), 27.sp); T(tr("Telefon będzie mógł:", "The phone will be able to:"))
+            for ((i, t) in listOf(Ic.Pad to tr("Ruszać myszą i pisać na klawiaturze.", "Move the mouse and type."), Ic.Note to tr("Zmieniać muzykę i głośność.", "Change music and volume."), Ic.Show to tr("Przełączać slajdy w prezentacji.", "Switch slides in a presentation."))) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Icon(i, 22.dp, p.computer); T(t) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill(tr("Zezwól", "Allow"), { ui.host.answerControl(x.id, true) }, big = true); Pill(tr("Odrzuć", "Decline"), { ui.host.answerControl(x.id, false) }, tone = Tone.Card, big = true) }
+            Mut(tr("Laptop zapamięta tę zgodę. Cofniesz ją w Ustawieniach.", "The laptop will remember this. You can undo it in Settings."), 14.sp)
         }
     } }
     if (maxWidth >= 640.dp) Row(Modifier.widthIn(max = 940.dp), Arrangement.spacedBy(36.dp), Alignment.CenterVertically) { picture(Modifier.weight(5f)); words(Modifier.weight(6f)) } else words(Modifier.fillMaxWidth())
@@ -70,7 +70,7 @@ internal fun ControlQuestion(ui: Ui, s: NodeState, x: Peer) = BoxWithConstraints
 /** Laptop: ktoś właśnie steruje. */
 @Composable
 internal fun Controlled(ui: Ui, x: Peer) = Row(Modifier.fillMaxWidth().clip(R.l).background(p.computerTint).padding(14.dp), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) {
-    Icon(Ic.Pad, 26.dp, p.computerInk); T("${x.name} steruje tym laptopem", bold = true, color = p.computerInk, modifier = Modifier.weight(1f)); Pill("Zakończ", { ui.live(x.id, Feed.CONTROL, false) }, tone = Tone.Card)
+    Icon(Ic.Pad, 26.dp, p.computerInk); T(tr("${x.name} steruje tym laptopem", "${x.name} is controlling this laptop"), bold = true, color = p.computerInk, modifier = Modifier.weight(1f)); Pill(tr("Zakończ", "End"), { ui.live(x.id, Feed.CONTROL, false) }, tone = Tone.Card)
 }
 
 @Composable
@@ -86,13 +86,13 @@ internal fun ControlScreen(ui: Ui, s: NodeState) {
         Column(Modifier.fillMaxSize().padding(20.dp, if (low) 8.dp else 14.dp), Arrangement.spacedBy(if (low) 10.dp else 14.dp)) {
             val tabs = @Composable { m: Modifier -> Tabs3(ui, m) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconBtn(Ic.Back, "Wróć", { ui.back() }, p.card)
-                Column(if (low) Modifier else Modifier.weight(1f)) { H1("Steruj laptopem", 22.sp, lines = 1); Mut(x.name + if (live.lost) ", sieć zniknęła na chwilę" else if (x.id in s.online || v.phase == Phase.ON) ", w domowej sieci" else ", poza zasięgiem", 14.sp, lines = 1) }
+                IconBtn(Ic.Back, tr("Wróć", "Back"), { ui.back() }, p.card)
+                Column(if (low) Modifier else Modifier.weight(1f)) { H1(tr("Steruj laptopem", "Control the laptop"), 22.sp, lines = 1); Mut(x.name + if (live.lost) tr(", sieć zniknęła na chwilę", ", network dropped for a moment") else if (x.id in s.online || v.phase == Phase.ON) tr(", w domowej sieci", ", on your home network") else tr(", poza zasięgiem", ", offline"), 14.sp, lines = 1) }
                 if (low && v.phase == Phase.ON) tabs(Modifier.weight(1f))
             }
             if (v.phase != Phase.ON) { Waiting(ui, x, v, Modifier.weight(1f)); return@Column }
             if (!low) tabs(Modifier.fillMaxWidth())
-            val stop = if (desk?.locked == true) "Laptop jest zablokowany. Odblokuj go na miejscu." else if (desk?.hands == false) "Ten pulpit Linuxa nie pozwala sterować myszą z zewnątrz. Muzyka i głośność działają." else null
+            val stop = if (desk?.locked == true) tr("Laptop jest zablokowany. Odblokuj go na miejscu.", "The laptop is locked. Unlock it in person.") else if (desk?.hands == false) tr("Ten pulpit Linuxa nie pozwala sterować myszą z zewnątrz. Muzyka i głośność działają.", "This Linux desktop doesn't allow remote mouse control. Music and volume still work.") else null
             when (ui.controlTab) {
                 0 -> if (stop != null) Notice(stop, Modifier.weight(1f)) else Pad(low, Modifier.weight(1f), ::send)
                 1 -> Player(ui, x, live, desk ?: Desk(), low, Modifier.weight(1f), ::send)
@@ -104,7 +104,7 @@ internal fun ControlScreen(ui: Ui, s: NodeState) {
 
 @Composable
 private fun Tabs3(ui: Ui, m: Modifier) = Row(m.clip(R.l).background(p.card).padding(4.dp), Arrangement.spacedBy(4.dp)) {
-    for ((k, n) in listOf(Ic.Pad to "Touchpad", Ic.Note to "Muzyka", Ic.Show to "Prezentacja").withIndex()) {
+    for ((k, n) in listOf(Ic.Pad to "Touchpad", Ic.Note to tr("Muzyka", "Music"), Ic.Show to tr("Prezentacja", "Slides")).withIndex()) {
         val on = ui.controlTab == k; val c = if (on) p.onBtn else p.ink
         Row(Modifier.weight(if (k == 2) 1.18f else 1f).height(48.dp).clip(R.s).background(if (on) p.btn else Color.Transparent).selectable(on, role = Role.Tab) { ui.controlTab = k }, Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { Icon(n.first, 18.dp, c); T(n.second, 14.sp, true, c, lines = 1) }
     }
@@ -123,12 +123,12 @@ private fun Waiting(ui: Ui, x: Peer, v: FeedState, m: Modifier) = Column(m.fillM
     var slow by remember { mutableStateOf(false) }
     LaunchedEffect(v.phase) { slow = false; delay(900); slow = true }
     if (v.phase == Phase.ASKING || v.why == null) {
-        Icon(Ic.Laptop, 72.dp, p.computer); Centered(if (slow) "Potwierdź na laptopie" else "Łączę z laptopem", 22.sp, p.ink, true)
-        if (slow) Centered("Na ekranie ${x.name} pojawiła się prośba. Zgodę wystarczy dać raz.", 15.sp, p.mut)
+        Icon(Ic.Laptop, 72.dp, p.computer); Centered(if (slow) tr("Potwierdź na laptopie", "Confirm on the laptop") else tr("Łączę z laptopem", "Connecting to the laptop"), 22.sp, p.ink, true)
+        if (slow) Centered(tr("Na ekranie ${x.name} pojawiła się prośba. Zgodę wystarczy dać raz.", "A request appeared on the screen of ${x.name}. You only need to allow it once."), 15.sp, p.mut)
     } else {
         Icon(Ic.Laptop, 72.dp, p.mut)
-        Centered(when (v.why) { Why.DENIED -> "Na laptopie nie było zgody."; Why.SILENT, Why.UNSUPPORTED -> "Laptop nie odpowiedział. Sprawdź, czy ma SyncPhone 2.2 lub nowszy."; Why.ENDED -> "Sterowanie zakończono na laptopie."; else -> "Połączenie z ${x.name} zostało przerwane." }, 17.sp, p.ink)
-        Pill("Spróbuj jeszcze raz", { ui.live(x.id, Feed.CONTROL, true) }, big = true)
+        Centered(when (v.why) { Why.DENIED -> tr("Na laptopie nie było zgody.", "The request was declined on the laptop."); Why.SILENT, Why.UNSUPPORTED -> tr("Laptop nie odpowiedział. Sprawdź, czy ma SyncPhone 2.2 lub nowszy.", "The laptop didn't respond. Check that it has SyncPhone 2.2 or newer."); Why.ENDED -> tr("Sterowanie zakończono na laptopie.", "Control was ended on the laptop."); else -> tr("Połączenie z ${x.name} zostało przerwane.", "The connection to ${x.name} was lost.") }, 17.sp, p.ink)
+        Pill(tr("Spróbuj jeszcze raz", "Try again"), { ui.live(x.id, Feed.CONTROL, true) }, big = true)
     }
 }
 
@@ -138,13 +138,13 @@ private fun Waiting(ui: Ui, x: Peer, v: FeedState, m: Modifier) = Column(m.fillM
 private fun Pad(low: Boolean, m: Modifier, send: (LiveMsg) -> Unit) {
     var typing by remember { mutableStateOf(false) }
     val area = @Composable { k: Modifier -> Touch(k, typing || low, send) }
-    val keys = @Composable { k: Modifier -> Row(k, Arrangement.spacedBy(10.dp)) { Held("Lewy", Modifier.weight(1f)) { send(LiveMsg("btn", k = 1, on = it)) }; Held("Prawy", Modifier.weight(1f)) { send(LiveMsg("btn", k = 3, on = it)) } } }
+    val keys = @Composable { k: Modifier -> Row(k, Arrangement.spacedBy(10.dp)) { Held(tr("Lewy", "Left"), Modifier.weight(1f)) { send(LiveMsg("btn", k = 1, on = it)) }; Held(tr("Prawy", "Right"), Modifier.weight(1f)) { send(LiveMsg("btn", k = 3, on = it)) } } }
     if (low && !typing) Row(m, Arrangement.spacedBy(12.dp)) {
         area(Modifier.weight(1f).fillMaxHeight())
-        Column(Modifier.width(230.dp).fillMaxHeight(), Arrangement.spacedBy(10.dp)) { keys(Modifier.weight(1f)); Pill("Pisz na laptopie", { typing = true }, Modifier.fillMaxWidth(), Ic.Keys, big = true) }
+        Column(Modifier.width(230.dp).fillMaxHeight(), Arrangement.spacedBy(10.dp)) { keys(Modifier.weight(1f)); Pill(tr("Pisz na laptopie", "Type on the laptop"), { typing = true }, Modifier.fillMaxWidth(), Ic.Keys, big = true) }
     } else Column(m, Arrangement.spacedBy(12.dp)) {
         area(Modifier.weight(1f).fillMaxWidth())
-        if (typing) Typing(send) { typing = false } else { keys(Modifier.height(60.dp)); Pill("Pisz na laptopie", { typing = true }, Modifier.fillMaxWidth(), Ic.Keys, big = true) }
+        if (typing) Typing(send) { typing = false } else { keys(Modifier.height(60.dp)); Pill(tr("Pisz na laptopie", "Type on the laptop"), { typing = true }, Modifier.fillMaxWidth(), Ic.Keys, big = true) }
     }
 }
 
@@ -153,7 +153,7 @@ private fun Pad(low: Boolean, m: Modifier, send: (LiveMsg) -> Unit) {
 private fun Held(name: String, m: Modifier, press: (Boolean) -> Unit) {
     var down by remember { mutableStateOf(false) }; val now by rememberUpdatedState(press)
     DisposableEffect(Unit) { onDispose { if (down) now(false) } }
-    Box(m.fillMaxHeight().clip(R.l).background(if (down) p.computerTint else p.card).semantics { contentDescription = "$name przycisk myszy" }
+    Box(m.fillMaxHeight().clip(R.l).background(if (down) p.computerTint else p.card).semantics { contentDescription = tr("$name przycisk myszy", "$name mouse button") }
         .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume(); down = true; now(true); try { do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed }) } finally { down = false; now(false) } } }, Alignment.Center) { T(name, 14.sp, true, if (down) p.computerInk else p.ink) }
 }
 
@@ -187,8 +187,8 @@ private fun Touch(m: Modifier, small: Boolean, send: (LiveMsg) -> Unit) {
         }
     }.padding(24.dp), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         if (!small) Icon(Ic.Mouse, 40.dp, p.computerInk)
-        Centered("Przesuwaj palcem", 18.sp, p.computerInk, true)
-        if (!small) Centered("Stuknięcie to kliknięcie. Dwa palce przewijają stronę.", 15.sp, p.computerInk)
+        Centered(tr("Przesuwaj palcem", "Slide your finger"), 18.sp, p.computerInk, true)
+        if (!small) Centered(tr("Stuknięcie to kliknięcie. Dwa palce przewijają stronę.", "Tap to click. Use two fingers to scroll."), 15.sp, p.computerInk)
     }
 }
 private const val HOLD = 450L
@@ -220,15 +220,15 @@ private fun Typing(send: (LiveMsg) -> Unit, close: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).heightIn(min = 50.dp).clip(R.m).border(2.dp, p.computer, R.m).padding(14.dp, 12.dp), Alignment.CenterStart) {
-                BasicTextField(v, ::change, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Tekst dla laptopa" }, maxLines = 2, cursorBrush = SolidColor(p.computer), textStyle = LocalTextStyle.current.copy(color = p.ink),
-                    keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, imeAction = ImeAction.None)) { inner -> if (v.text == mark) Mut("Od razu widać to na laptopie", 16.sp, lines = 1); inner() }
+                BasicTextField(v, ::change, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = tr("Tekst dla laptopa", "Text for the laptop") }, maxLines = 2, cursorBrush = SolidColor(p.computer), textStyle = LocalTextStyle.current.copy(color = p.ink),
+                    keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, imeAction = ImeAction.None)) { inner -> if (v.text == mark) Mut(tr("Od razu widać to na laptopie", "It shows up on the laptop right away"), 16.sp, lines = 1); inner() }
             }
-            IconBtn(Ic.Close, "Zamknij klawiaturę", close, p.card, size = 50.dp)
+            IconBtn(Ic.Close, tr("Zamknij klawiaturę", "Close keyboard"), close, p.card, size = 50.dp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((n, k) in listOf("Esc" to 0xff1b, "Tab" to 0xff09, "Enter" to 0xff0d)) Key(Modifier.weight(1.3f), { send(LiveMsg("press", k = k)); if (k == 0xff0d) v = empty }) { T(n, 14.sp, true, lines = 1) }
-            for ((i, n, k) in listOf(Triple(Ic.Back, "W lewo", 0xff51), Triple(Ic.Go, "W prawo", 0xff53))) Key(Modifier.weight(1f), { send(LiveMsg("press", k = k)); v = empty }) { Icon(i, 20.dp, label = n) }
-            for ((n, k, d) in listOf(Triple("W górę", 0xff52, 180f), Triple("W dół", 0xff54, 0f))) Key(Modifier.weight(1f), { send(LiveMsg("press", k = k)); v = empty }) { Box(Modifier.rotate(d)) { Icon(Ic.Down, 20.dp, label = n) } }
+            for ((i, n, k) in listOf(Triple(Ic.Back, tr("W lewo", "Left"), 0xff51), Triple(Ic.Go, tr("W prawo", "Right"), 0xff53))) Key(Modifier.weight(1f), { send(LiveMsg("press", k = k)); v = empty }) { Icon(i, 20.dp, label = n) }
+            for ((n, k, d) in listOf(Triple(tr("W górę", "Up"), 0xff52, 180f), Triple(tr("W dół", "Down"), 0xff54, 0f))) Key(Modifier.weight(1f), { send(LiveMsg("press", k = k)); v = empty }) { Box(Modifier.rotate(d)) { Icon(Ic.Down, 20.dp, label = n) } }
         }
     }
 }
@@ -247,13 +247,13 @@ private fun Player(ui: Ui, x: Peer, live: LiveState, d: Desk, low: Boolean, m: M
     var art by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(live.art) { art = live.art?.let { a -> withContext(Dispatchers.Default) { try { ui.host.decode(java.util.Base64.getDecoder().decode(a)) } catch (_: Exception) { null } } } }
     val on = d.app.isNotEmpty()
-    val cover = @Composable { k: Modifier -> Box(k.clip(R.l).background(p.computerTint), Alignment.Center) { val b = art; if (b != null && on) Image(b, "Okładka", Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Icon(Ic.Note, 72.dp, p.computerInk) } }
+    val cover = @Composable { k: Modifier -> Box(k.clip(R.l).background(p.computerTint), Alignment.Center) { val b = art; if (b != null && on) Image(b, tr("Okładka", "Cover art"), Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Icon(Ic.Note, 72.dp, p.computerInk) } }
     val rest = @Composable { k: Modifier -> Column(k, Arrangement.spacedBy(if (low) 10.dp else 18.dp)) {
-        Column { H1(if (on) d.title.ifEmpty { d.app } else "Nic teraz nie gra", if (low) 20.sp else 24.sp, lines = 2); Mut(if (!on) "Włącz muzykę albo film na laptopie." else if (d.artist.isEmpty()) "W ${d.app}" else "${d.artist}, w ${d.app}", lines = 1) }
+        Column { H1(if (on) d.title.ifEmpty { d.app } else tr("Nic teraz nie gra", "Nothing is playing"), if (low) 20.sp else 24.sp, lines = 2); Mut(if (!on) tr("Włącz muzykę albo film na laptopie.", "Play music or a video on the laptop.") else if (d.artist.isEmpty()) tr("W ${d.app}", "In ${d.app}") else tr("${d.artist}, w ${d.app}", "${d.artist}, in ${d.app}"), lines = 1) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Big(Ic.Prev, "Poprzedni utwór", Modifier.weight(1f)) { send(LiveMsg("media", s = "prev")) }
-            Big(if (d.playing) Ic.Pause else Ic.Play, if (d.playing) "Wstrzymaj" else "Odtwórz", Modifier.weight(1f), true) { send(LiveMsg("media", s = "play")) }
-            Big(Ic.Next, "Następny utwór", Modifier.weight(1f)) { send(LiveMsg("media", s = "next")) }
+            Big(Ic.Prev, tr("Poprzedni utwór", "Previous track"), Modifier.weight(1f)) { send(LiveMsg("media", s = "prev")) }
+            Big(if (d.playing) Ic.Pause else Ic.Play, if (d.playing) tr("Wstrzymaj", "Pause") else tr("Odtwórz", "Play"), Modifier.weight(1f), true) { send(LiveMsg("media", s = "play")) }
+            Big(Ic.Next, tr("Następny utwór", "Next track"), Modifier.weight(1f)) { send(LiveMsg("media", s = "next")) }
         }
         d.volume?.let { real ->
             var v by remember { mutableStateOf(real) }; var mine by remember { mutableStateOf(0L) }
@@ -261,7 +261,7 @@ private fun Player(ui: Ui, x: Peer, live: LiveState, d: Desk, low: Boolean, m: M
             LaunchedEffect(real, mine) { delay(maxOf(0, mine + 2000 - System.currentTimeMillis())); v = real }
             Row(Modifier.fillMaxWidth().clip(R.l).background(p.card).padding(14.dp, 10.dp), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) {
                 Tile(Ic.Volume, false)
-                Column(Modifier.weight(1f)) { if (!low) { T("Głośność laptopa", bold = true, lines = 1); if (d.output.isNotEmpty()) Mut(d.output, 14.sp, lines = 1) }
+                Column(Modifier.weight(1f)) { if (!low) { T(tr("Głośność laptopa", "Laptop volume"), bold = true, lines = 1); if (d.output.isNotEmpty()) Mut(d.output, 14.sp, lines = 1) }
                     Level(v, p.computer, p.mut.copy(alpha = .35f), Modifier.fillMaxWidth()) { v = it; mine = System.currentTimeMillis(); send(LiveMsg("vol", x = it)) } }
             }
         }
@@ -275,9 +275,9 @@ private fun Player(ui: Ui, x: Peer, live: LiveState, d: Desk, low: Boolean, m: M
 @Composable
 private fun Slides(low: Boolean, m: Modifier, send: (LiveMsg) -> Unit) {
     val info = @Composable { k: Modifier -> Column(k.fillMaxWidth().clip(R.l).background(p.computerTint).padding(20.dp), Arrangement.spacedBy(10.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        if (!low) Icon(Ic.Show, 44.dp, p.computerInk); Centered("Otwórz prezentację na laptopie. Slajdy zmienisz też przyciskami głośności w telefonie.", 15.sp, p.computerInk) } }
-    val next = @Composable { k: Modifier -> Column(k.clip(R.l).background(p.btn).clickable(role = Role.Button) { send(LiveMsg("slide", k = 1)) }, Arrangement.spacedBy(10.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { Icon(Ic.Go, 60.dp, p.onBtn); T("Następny slajd", 22.sp, true, p.onBtn) } }
-    val other = @Composable { k: Modifier -> Row(k, Arrangement.spacedBy(10.dp)) { Pill("Poprzedni", { send(LiveMsg("slide", k = -1)) }, Modifier.weight(1f).height(60.dp), Ic.Back, Tone.Card); Pill("Czarny ekran", { send(LiveMsg("slide", k = 0)) }, Modifier.weight(1f).height(60.dp), Ic.Square, Tone.Card) } }
+        if (!low) Icon(Ic.Show, 44.dp, p.computerInk); Centered(tr("Otwórz prezentację na laptopie. Slajdy zmienisz też przyciskami głośności w telefonie.", "Open a presentation on the laptop. You can also change slides with the phone's volume buttons."), 15.sp, p.computerInk) } }
+    val next = @Composable { k: Modifier -> Column(k.clip(R.l).background(p.btn).clickable(role = Role.Button) { send(LiveMsg("slide", k = 1)) }, Arrangement.spacedBy(10.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { Icon(Ic.Go, 60.dp, p.onBtn); T(tr("Następny slajd", "Next slide"), 22.sp, true, p.onBtn) } }
+    val other = @Composable { k: Modifier -> Row(k, Arrangement.spacedBy(10.dp)) { Pill(tr("Poprzedni", "Previous"), { send(LiveMsg("slide", k = -1)) }, Modifier.weight(1f).height(60.dp), Ic.Back, Tone.Card); Pill(tr("Czarny ekran", "Black screen"), { send(LiveMsg("slide", k = 0)) }, Modifier.weight(1f).height(60.dp), Ic.Square, Tone.Card) } }
     if (low) Row(m, Arrangement.spacedBy(12.dp)) { next(Modifier.weight(1f).fillMaxHeight()); Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(10.dp)) { info(Modifier.weight(1f)); other(Modifier.fillMaxWidth()) } }
     else Column(m, Arrangement.spacedBy(12.dp)) { info(Modifier.heightIn(min = 150.dp)); next(Modifier.weight(1f).fillMaxWidth()); other(Modifier.fillMaxWidth()) }
 }

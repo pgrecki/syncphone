@@ -21,7 +21,7 @@ dependencies {
     runtimeOnly("org.slf4j:slf4j-nop:2.0.17")
     testImplementation(kotlin("test"))
 }
-tasks.test { useJUnitPlatform() }
+tasks.test { useJUnitPlatform(); systemProperty("user.language", "pl") }
 compose.desktop.application {
     // Do pakietu trafia przenośna Java (Temurin), żeby działał na różnych wersjach Linuxa: -PjdkPakietu=/opt/temurin
     (findProperty("jdkPakietu") as String?)?.let { javaHome = it }
@@ -29,8 +29,8 @@ compose.desktop.application {
     jvmArgs += listOf("-Xmx768m", "-XX:+UseSerialGC", "-Dawt.useSystemAAFontSettings=on")
     nativeDistributions {
         targetFormats(TargetFormat.AppImage)
-        packageName = "syncphone"; packageVersion = "2.7.0"; description = "Synchronizacja folderów między telefonem a komputerem"; vendor = "SyncPhone"
-        modules("java.naming", "jdk.crypto.ec", "jdk.security.auth", "jdk.unsupported")
+        packageName = "syncphone"; packageVersion = "2.8.0"; description = "Sync folders between your phone and computer"; vendor = "SyncPhone"
+        modules("java.naming", "jdk.crypto.ec", "jdk.localedata", "jdk.security.auth", "jdk.unsupported")
         linux { iconFile.set(project.file("icon.png")) }
         buildTypes.release.proguard.isEnabled.set(false)
     }

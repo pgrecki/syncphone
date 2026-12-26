@@ -10,5 +10,5 @@ object Notes {
         val all = "$title\n$text"
         return number.containsMatchIn(all) && word.containsMatchIn(nearWords.replace(all, " "))
     }
-    const val HIDDEN = "Kod jednorazowy został w telefonie."
+    val HIDDEN get() = tr("Kod jednorazowy został w telefonie.", "The one-time code stayed on the phone.")
 }

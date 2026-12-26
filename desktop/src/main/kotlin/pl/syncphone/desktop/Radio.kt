@@ -88,7 +88,7 @@ class Guard(private val node: () -> Node, private val desktop: () -> Desktop, pr
     /** „Zostaw odblokowany”: spokój, dopóki telefon nie wróci. */
     fun leave() { phones.values.forEach { it.disarm() }; show(null) }
     fun lockNow() { leave(); lock() }
-    fun lock() { if (!desktop().lock()) desktop().notify("Nie udało się zablokować laptopa", "Ten pulpit na to nie pozwala.") }
+    fun lock() { if (!desktop().lock()) desktop().notify(tr("Nie udało się zablokować laptopa", "Couldn't lock the laptop"), tr("Ten pulpit na to nie pozwala.", "This desktop doesn't allow it.")) }
 
     fun start() = Thread({ try { run() } catch (_: InterruptedException) {} }, "syncphone-odleglosc").apply { isDaemon = true; start() }
 
@@ -126,7 +126,7 @@ class Guard(private val node: () -> Node, private val desktop: () -> Desktop, pr
                 is Away.Step.Warn -> if (locks) { shown = true; show(Warning(s.left, s.all, threat.key.name)) }
                 Away.Step.Lock -> {
                     hide(); log("telefon ${threat.key.id} odszedł")
-                    if (c.rules.lock) { lock(); node().automat.log(Fired(When.AWAY, text = "Laptop zablokowany, telefon był daleko", at = wall)) }
+                    if (c.rules.lock) { lock(); node().automat.log(Fired(When.AWAY, text = tr("Laptop zablokowany, telefon był daleko", "Laptop locked, the phone was far away"), at = wall)) }
                     node().automat.happened(When.AWAY)
                 }
                 Away.Step.None -> {}

@@ -1,5 +1,6 @@
 package pl.syncphone.desktop
 
+import pl.syncphone.core.Lang
 import kotlinx.serialization.json.*
 import pl.syncphone.core.Node
 import java.io.File
@@ -57,7 +58,7 @@ class Mirror(private val node: Node, private val allowed: () -> Boolean) {
             val dirs = listOf(System.getProperty("user.home") + "/.local/share") + (System.getenv("XDG_DATA_DIRS") ?: "/usr/local/share:/usr/share").split(':') + listOf("/var/lib/flatpak/exports/share", "/var/lib/snapd/desktop")
             val f = dirs.map { File(it, "applications/$id.desktop") }.find { it.isFile } ?: return@getOrPut null
             val lines = f.readLines().dropWhile { it != "[Desktop Entry]" }.drop(1).takeWhile { !it.startsWith("[") }
-            (lines.find { it.startsWith("Name[pl]=") } ?: lines.find { it.startsWith("Name=") })?.substringAfter('=')
+            (lines.find { Lang.polish && it.startsWith("Name[pl]=") } ?: lines.find { it.startsWith("Name=") })?.substringAfter('=')
         }
     }
 }

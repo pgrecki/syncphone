@@ -1,5 +1,6 @@
 package pl.syncphone.android
 
+import pl.syncphone.core.tr
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -117,47 +118,47 @@ class AskActivity : ComponentActivity() {
     private fun Question(a: LivePhone.Ask) = Sheet(::no) {
         if (a.call) { CallQuestion(a); return@Sheet }
         val picture = Feed.SCREEN in a.feeds
-        Top(Ic.Laptop, false, if (picture) "${a.live.name} chce pokazać ekran tego telefonu" else "${a.live.name} chce zagrać dźwięk tego telefonu")
+        Top(Ic.Laptop, false, if (picture) tr("${a.live.name} chce pokazać ekran tego telefonu", "${a.live.name} wants to show this phone's screen") else tr("${a.live.name} chce zagrać dźwięk tego telefonu", "${a.live.name} wants to play this phone's sound"))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (picture) { Note(Ic.Live, "Na laptopie będzie widać wszystko, co robisz, także powiadomienia."); Note(Ic.Lock, "Obraz idzie tylko przez domową sieć i kończy się po zablokowaniu telefonu.") }
-            else { Note(Ic.Volume, "Muzyka, filmy i gry zagrają na laptopie, a telefon w tym czasie zamilknie."); Note(Ic.Live, "Android zapyta o ekran, bo tylko razem z tą zgodą oddaje dźwięk. Obraz nigdzie nie idzie.") }
-            if (!LivePhone.canRecord()) Note(Ic.Head, "Android poprosi też o nagrywanie dźwięku. Bez tego laptop nie usłyszy telefonu.")
+            if (picture) { Note(Ic.Live, tr("Na laptopie będzie widać wszystko, co robisz, także powiadomienia.", "The laptop will show everything you do, including notifications.")); Note(Ic.Lock, tr("Obraz idzie tylko przez domową sieć i kończy się po zablokowaniu telefonu.", "The picture stays on your home network and stops when you lock the phone.")) }
+            else { Note(Ic.Volume, tr("Muzyka, filmy i gry zagrają na laptopie, a telefon w tym czasie zamilknie.", "Music, videos and games will play on the laptop, and the phone will be silent meanwhile.")); Note(Ic.Live, tr("Android zapyta o ekran, bo tylko razem z tą zgodą oddaje dźwięk. Obraz nigdzie nie idzie.", "Android will ask about the screen, because it only shares sound with that permission. The picture isn't sent anywhere.")) }
+            if (!LivePhone.canRecord()) Note(Ic.Head, tr("Android poprosi też o nagrywanie dźwięku. Bez tego laptop nie usłyszy telefonu.", "Android will also ask to record audio. Without it the laptop can't hear the phone."))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill("Odrzuć", ::no, tone = Tone.Card, big = true); Pill("Dalej", ::next, Modifier.weight(1f), big = true) }
-        Mut(if (Build.VERSION.SDK_INT >= 34 && picture) "Potem Android zapyta jeszcze raz własnym oknem. Możesz tam wybrać cały ekran albo jedną aplikację." else "Potem Android zapyta jeszcze raz własnym oknem.", 14.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill(tr("Odrzuć", "Decline"), ::no, tone = Tone.Card, big = true); Pill(tr("Dalej", "Next"), ::next, Modifier.weight(1f), big = true) }
+        Mut(if (Build.VERSION.SDK_INT >= 34 && picture) tr("Potem Android zapyta jeszcze raz własnym oknem. Możesz tam wybrać cały ekran albo jedną aplikację.", "Android will then ask again in its own window. There you can choose the whole screen or a single app.") else tr("Potem Android zapyta jeszcze raz własnym oknem.", "Android will then ask again in its own window."), 14.sp)
     }
 
     @Composable
     private fun CallQuestion(a: LivePhone.Ask) {
         val cam = Feed.CAMERA in a.feeds
-        Top(Ic.Laptop, false, a.live.name + if (!cam) " chce użyć mikrofonu tego telefonu" else if (Feed.MIC in a.feeds) " chce użyć kamery i mikrofonu tego telefonu" else " chce użyć kamery tego telefonu")
+        Top(Ic.Laptop, false, a.live.name + if (!cam) tr(" chce użyć mikrofonu tego telefonu", " wants to use this phone's microphone") else if (Feed.MIC in a.feeds) tr(" chce użyć kamery i mikrofonu tego telefonu", " wants to use this phone's camera and microphone") else tr(" chce użyć kamery tego telefonu", " wants to use this phone's camera"))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Note(if (cam) Ic.Video else Ic.Mic, if (cam) "Programy na laptopie, na przykład Meet i Zoom, zobaczą obraz z kamery." else "Programy na laptopie, na przykład Meet i Zoom, usłyszą mikrofon.")
-            Note(Ic.Lock, "Wszystko idzie tylko przez domową sieć. Działa też po zgaszeniu ekranu, dopóki tego nie zakończysz.")
+            Note(if (cam) Ic.Video else Ic.Mic, if (cam) tr("Programy na laptopie, na przykład Meet i Zoom, zobaczą obraz z kamery.", "Apps on the laptop, such as Meet and Zoom, will see the camera picture.") else tr("Programy na laptopie, na przykład Meet i Zoom, usłyszą mikrofon.", "Apps on the laptop, such as Meet and Zoom, will hear the microphone."))
+            Note(Ic.Lock, tr("Wszystko idzie tylko przez domową sieć. Działa też po zgaszeniu ekranu, dopóki tego nie zakończysz.", "Everything stays on your home network. It keeps working with the screen off until you end it."))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill("Odrzuć", ::no, tone = Tone.Card, big = true); Pill("Zezwól", ::next, Modifier.weight(1f), big = true) }
-        if (missing().isNotEmpty()) Mut("Za pierwszym razem Android zapyta jeszcze raz własnym oknem.", 14.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Pill(tr("Odrzuć", "Decline"), ::no, tone = Tone.Card, big = true); Pill(tr("Zezwól", "Allow"), ::next, Modifier.weight(1f), big = true) }
+        if (missing().isNotEmpty()) Mut(tr("Za pierwszym razem Android zapyta jeszcze raz własnym oknem.", "The first time, Android will ask again in its own window."), 14.sp)
     }
 
     @Composable
     private fun Help() = Sheet({ finish() }) {
         if (notes) {
-            Top(Ic.Bell, true, "Pokaż powiadomienia na laptopie")
-            Mut("Android pozwala czytać powiadomienia dopiero po Twojej zgodzie w ustawieniach. Wystarczy raz.", 16.sp)
-            Step(1, "Otwórz ustawienia i włącz dostęp dla „SyncPhone”.")
-            Step(2, "Potwierdź i wróć tutaj.")
-            Pill("Otwórz ustawienia", { for (i in NoteService.settings(this@AskActivity)) if (go(i)) break }, Modifier.fillMaxWidth(), Ic.Gear, big = true)
+            Top(Ic.Bell, true, tr("Pokaż powiadomienia na laptopie", "Show notifications on the laptop"))
+            Mut(tr("Android pozwala czytać powiadomienia dopiero po Twojej zgodzie w ustawieniach. Wystarczy raz.", "Android only allows reading notifications after you agree in settings. You do this once."), 16.sp)
+            Step(1, tr("Otwórz ustawienia i włącz dostęp dla „SyncPhone”.", "Open settings and turn on access for “SyncPhone”."))
+            Step(2, tr("Potwierdź i wróć tutaj.", "Confirm and come back here."))
+            Pill(tr("Otwórz ustawienia", "Open settings"), { for (i in NoteService.settings(this@AskActivity)) if (go(i)) break }, Modifier.fillMaxWidth(), Ic.Gear, big = true)
         } else {
-            Top(Ic.Mouse, true, "Włącz sterowanie z laptopa")
-            Mut("Android wymaga, żeby zrobić to raz, ręcznie, w ustawieniach ułatwień dostępu.", 16.sp)
-            Step(1, "Otwórz ustawienia i znajdź „SyncPhone: sterowanie”, czasem w grupie „Pobrane aplikacje”.")
-            Step(2, "Włącz przełącznik i potwierdź. Potem wróć tutaj.")
-            Pill("Otwórz ustawienia", { go(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, Modifier.fillMaxWidth(), Ic.Gear, big = true)
+            Top(Ic.Mouse, true, tr("Włącz sterowanie z laptopa", "Turn on control from the laptop"))
+            Mut(tr("Android wymaga, żeby zrobić to raz, ręcznie, w ustawieniach ułatwień dostępu.", "Android requires you to do this once, by hand, in the accessibility settings."), 16.sp)
+            Step(1, tr("Otwórz ustawienia i znajdź „${getString(R.string.sterowanie_nazwa)}”, czasem w grupie „Pobrane aplikacje”.", "Open settings and find “${getString(R.string.sterowanie_nazwa)}”, sometimes under “Downloaded apps”."))
+            Step(2, tr("Włącz przełącznik i potwierdź. Potem wróć tutaj.", "Turn on the switch and confirm. Then come back here."))
+            Pill(tr("Otwórz ustawienia", "Open settings"), { go(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, Modifier.fillMaxWidth(), Ic.Gear, big = true)
         }
         if (Build.VERSION.SDK_INT >= 33) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(16.dp), Arrangement.spacedBy(10.dp)) {
-            T("Przełącznik jest szary?", 17.sp, true)
-            Mut("Android blokuje go w aplikacjach spoza sklepu. Najpierw spróbuj go włączyć, a potem w informacjach o aplikacji stuknij ⋮ i „Zezwól na ustawienia z ograniczeniami”.", 15.sp)
-            Pill("Informacje o aplikacji", { go(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }, tone = Tone.Tint)
+            T(tr("Przełącznik jest szary?", "Is the switch greyed out?"), 17.sp, true)
+            Mut(tr("Android blokuje go w aplikacjach spoza sklepu. Najpierw spróbuj go włączyć, a potem w informacjach o aplikacji stuknij ⋮ i „Zezwól na ustawienia z ograniczeniami”.", "Android blocks it for apps from outside the store. Try to turn it on first, then in the app info tap ⋮ and “Allow restricted settings”."), 15.sp)
+            Pill(tr("Informacje o aplikacji", "App info"), { go(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }, tone = Tone.Tint)
         }
     }
     @Composable private fun Step(n: Int, t: String) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { T("$n.", 17.sp, true, p.phone); T(t, 16.sp, modifier = Modifier.weight(1f)) }

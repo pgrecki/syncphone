@@ -81,7 +81,7 @@ class Telephone(private val node: () -> Node, private val desktop: () -> Desktop
         val radio = try { objects(system(), "org.bluez", "/") } catch (e: Exception) { log("rozmowy: $e"); emptyMap() }
         if (radio.values.none { i -> i["org.bluez.Adapter1"]?.let { plain(it["Powered"]) == true } == true }) { gate = null; drop(); flow.value = TalkState(TalkPhase.NO_BLUETOOTH); return }
         val devices = radio.entries.mapNotNull { (path, i) -> i["org.bluez.Device1"]?.takeIf { d -> plain(d["Paired"]) == true && texts(d["UUIDs"]).any { it.equals(PHONE, true) } }
-            ?.let { d -> path to TalkPhone(plain(d["Address"]).toString(), (plain(d["Alias"]) ?: plain(d["Name"]) ?: "Telefon").toString()) } }
+            ?.let { d -> path to TalkPhone(plain(d["Address"]).toString(), (plain(d["Alias"]) ?: plain(d["Name"]) ?: tr("Telefon", "Phone")).toString()) } }
         val phones = devices.map { it.second }.sortedBy { it.name }
         val mine = chosen?.let { a -> devices.find { it.second.address == a } }
         if (mine == null) { gate = null; drop(); flow.value = TalkState(if (phones.isEmpty()) TalkPhase.NO_PHONE else TalkPhase.OFF, phones = phones); return }
@@ -148,8 +148,8 @@ class Telephone(private val node: () -> Node, private val desktop: () -> Desktop
     }
 
     // ---- polecenia ----
-    private fun <A> tell(what: String, f: () -> A): A = try { f() } catch (e: SyncException) { throw e } catch (e: Exception) { log("rozmowy: $what: $e"); throw SyncException("Telefon tego nie zrobił. Spróbuj jeszcze raz.") } finally { poke() }
-    private fun phone() = session().getRemoteObject(NAME, gate ?: throw SyncException("Telefon nie jest połączony przez Bluetooth."), TelephonyPhone::class.java)
+    private fun <A> tell(what: String, f: () -> A): A = try { f() } catch (e: SyncException) { throw e } catch (e: Exception) { log("rozmowy: $what: $e"); throw SyncException(tr("Telefon tego nie zrobił. Spróbuj jeszcze raz.", "The phone didn't do it. Try again.")) } finally { poke() }
+    private fun phone() = session().getRemoteObject(NAME, gate ?: throw SyncException(tr("Telefon nie jest połączony przez Bluetooth.", "The phone isn't connected over Bluetooth.")), TelephonyPhone::class.java)
     private fun call(c: TalkCall) = session().getRemoteObject(NAME, c.id, TelephonyCall::class.java)
 
     override fun watch(on: Boolean) { watched = on; if (on) { next = 0; tries = 0 }; poke() }
@@ -163,12 +163,12 @@ class Telephone(private val node: () -> Node, private val desktop: () -> Desktop
     override fun answer(c: TalkCall) = tell("odbieranie") { if (c.step == TalkStep.WAITING) phone().HoldAndAnswer() else call(c).Answer() }
     override fun end(c: TalkCall) = tell("kończenie") { call(c).Hangup() }
     override fun swap() = tell("zamiana") { phone().SwapCalls() }
-    override fun dial(number: String) = tell("dzwonienie") { phone().Dial(dialable(number) ?: throw SyncException("To nie wygląda na numer telefonu.")) }
+    override fun dial(number: String) = tell("dzwonienie") { phone().Dial(dialable(number) ?: throw SyncException(tr("To nie wygląda na numer telefonu.", "This doesn't look like a phone number."))) }
     override fun tone(key: Char) = tell("klawiatura") { phone().SendTones(key.toString()) }
     override fun mute(on: Boolean) { muted = on; flow.value.phone?.let { quiet(it, on) }; flow.value = flow.value.copy(muted = on); poke() }
     override fun move(here: Boolean) = tell("przenoszenie") {
         val p = flow.value.phone ?: return@tell
-        if (!here) { parked = true; if (!card(p, false)) { parked = false; throw SyncException("Nie udało się oddać rozmowy telefonowi.") } }
+        if (!here) { parked = true; if (!card(p, false)) { parked = false; throw SyncException(tr("Nie udało się oddać rozmowy telefonowi.", "Couldn't hand the call back to the phone.")) } }
         else {
             parked = false; card(p, true)
             // Karta potrzebuje chwili, a potem dźwięk trzeba otworzyć od strony laptopa.
@@ -180,7 +180,7 @@ class Telephone(private val node: () -> Node, private val desktop: () -> Desktop
         val kde = "KDE" in (System.getenv("XDG_CURRENT_DESKTOP")?.uppercase() ?: "")
         for (c in if (kde) listOf(listOf("systemsettings", "kcm_bluetooth"), listOf("systemsettings5", "kcm_bluetooth")) else listOf(listOf("gnome-control-center", "bluetooth"), listOf("blueman-manager")))
             try { ProcessBuilder(c).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start(); return } catch (_: java.io.IOException) {}
-        throw SyncException("Otwórz ustawienia Bluetooth tego laptopa.")
+        throw SyncException(tr("Otwórz ustawienia Bluetooth tego laptopa.", "Open this laptop's Bluetooth settings."))
     }
 
     // ---- muzyka ----

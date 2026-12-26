@@ -25,7 +25,7 @@ fun phoneNumber(n: String): String {
     return if (pl) (if (n.startsWith("+")) "+48 " else "") + d.chunked(3).joinToString(" ") else n
 }
 /** Kto jest po drugiej stronie. */
-fun callName(c: TalkCall) = c.name ?: c.number.ifEmpty { null }?.let(::phoneNumber) ?: "Nieznany numer"
+fun callName(c: TalkCall) = c.name ?: c.number.ifEmpty { null }?.let(::phoneNumber) ?: tr("Nieznany numer", "Unknown number")
 
 /** Czas rozmowy, co sekundę nowy. */
 @Composable
@@ -46,15 +46,15 @@ fun CallKeys(t: TalkState, c: TalkCall, act: ((Talk) -> Unit) -> Unit) = Column(
     var keys by remember(c.id) { mutableStateOf(false) }
     val talking = c.step != TalkStep.DIALING
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (t.here) Knob(if (t.muted) Ic.MicOff else Ic.Mic, if (t.muted) "Wyciszony" else "Mikrofon", t.muted, Modifier.weight(1f)) { act { it.mute(!t.muted) } }
-        if (talking) Knob(Ic.Dots, "Klawiatura", keys, Modifier.weight(1f)) { keys = !keys }
-        if (talking) Knob(if (t.here) Ic.Phone else Ic.Laptop, if (t.here) "Do telefonu" else "Na laptop", false, Modifier.weight(1f)) { act { it.move(!t.here) } }
+        if (t.here) Knob(if (t.muted) Ic.MicOff else Ic.Mic, if (t.muted) tr("Wyciszony", "Muted") else tr("Mikrofon", "Microphone"), t.muted, Modifier.weight(1f)) { act { it.mute(!t.muted) } }
+        if (talking) Knob(Ic.Dots, tr("Klawiatura", "Keypad"), keys, Modifier.weight(1f)) { keys = !keys }
+        if (talking) Knob(if (t.here) Ic.Phone else Ic.Laptop, if (t.here) tr("Do telefonu", "To phone") else tr("Na laptop", "To laptop"), false, Modifier.weight(1f)) { act { it.move(!t.here) } }
     }
     if (keys && talking) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { for (r in listOf("123", "456", "789", "*0#")) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (k in r) Box(Modifier.weight(1f).height(44.dp).clip(R.m).background(p.card).clickable(role = Role.Button) { act { it.tone(k) } }, Alignment.Center) { T("$k", 19.sp, true) } } }
     t.held?.let { h -> Row(Modifier.fillMaxWidth().clip(R.m).background(p.card).padding(12.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { T(callName(h), 15.sp, true, lines = 1); Mut("Czeka", 13.sp) }; Pill("Zamień", { act { it.swap() } }, tone = Tone.Tint) } }
-    Pill("Zakończ", { act { it.end(c) } }, Modifier.fillMaxWidth(), Ic.CallEnd, big = true)
+        Column(Modifier.weight(1f)) { T(callName(h), 15.sp, true, lines = 1); Mut(tr("Czeka", "On hold"), 13.sp) }; Pill(tr("Zamień", "Swap"), { act { it.swap() } }, tone = Tone.Tint) } }
+    Pill(tr("Zakończ", "End call"), { act { it.end(c) } }, Modifier.fillMaxWidth(), Ic.CallEnd, big = true)
 }
 
 /** Rozmowy telefonu prowadzone na laptopie. */
@@ -65,28 +65,28 @@ fun TalkScreen(ui: Ui, s: NodeState, wide: Boolean) {
     DisposableEffect(Unit) { talk.watch(true); onDispose { talk.watch(false) } }
     fun act(f: (Talk) -> Unit) { ui.run { f(talk) } }
     val phone = t.phone
-    Page(ui, wide, "Rozmowy", back = false, actions = {
+    Page(ui, wide, tr("Rozmowy", "Calls"), back = false, actions = {
         if (phone != null) Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(9.dp), Alignment.CenterVertically) { Icon(Ic.Phone, 24.dp, if (t.phase == TalkPhase.ON) p.phone else p.mut)
-            Column { T(phone.name, 15.sp, true, lines = 1); Mut(when (t.phase) { TalkPhase.ON -> "Połączony przez Bluetooth"; TalkPhase.CONNECTING -> "Łączę przez Bluetooth…"; else -> "Poza zasięgiem Bluetooth" }, 14.sp) } }
+            Column { T(phone.name, 15.sp, true, lines = 1); Mut(when (t.phase) { TalkPhase.ON -> tr("Połączony przez Bluetooth", "Connected over Bluetooth"); TalkPhase.CONNECTING -> tr("Łączę przez Bluetooth…", "Connecting over Bluetooth…"); else -> tr("Poza zasięgiem Bluetooth", "Out of Bluetooth range") }, 14.sp) } }
     }) {
         if (phone == null) { Setup(ui, t, ::act); return@Page }
         Split(wide, 32.dp, {
             val now = t.now; val ring = t.rings
             if (ring != null) Column(Modifier.fillMaxWidth().clip(R.l).background(p.phoneTint).padding(18.dp), Arrangement.spacedBy(14.dp)) {
-                Caller(callName(ring), "Dzwoni")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill("Odbierz", { act { it.answer(ring) } }, Modifier.weight(1f), Ic.Call, big = true); Pill("Odrzuć", { act { it.end(ring) } }, Modifier.weight(1f), Ic.CallEnd, Tone.Card, true) }
+                Caller(callName(ring), tr("Dzwoni", "Calling"))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Pill(tr("Odbierz", "Answer"), { act { it.answer(ring) } }, Modifier.weight(1f), Ic.Call, big = true); Pill(tr("Odrzuć", "Decline"), { act { it.end(ring) } }, Modifier.weight(1f), Ic.CallEnd, Tone.Card, true) }
             }
             if (now != null) Column(Modifier.fillMaxWidth().clip(R.l).background(p.computerTint).padding(18.dp), Arrangement.spacedBy(14.dp)) {
-                Caller(callName(now), when { now.step == TalkStep.DIALING -> "Dzwonię…"; now.step == TalkStep.HELD -> "Czeka"; t.here -> callTime(now); else -> "Trwa w telefonie, " + callTime(now) }); CallKeys(t, now, ::act)
+                Caller(callName(now), when { now.step == TalkStep.DIALING -> tr("Dzwonię…", "Calling…"); now.step == TalkStep.HELD -> tr("Czeka", "On hold"); t.here -> callTime(now); else -> tr("Trwa w telefonie, ", "On the phone, ") + callTime(now) }); CallKeys(t, now, ::act)
             }
             if (now == null && ring == null) Dial(ui, s, t.phase == TalkPhase.ON, ::act)
         }, {
-            H2("Telefon")
+            H2(tr("Telefon", "Phone"))
             Column(Modifier.fillMaxWidth().clip(R.l).background(p.card).padding(horizontal = 14.dp, vertical = 4.dp)) { Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) { Tile(Ic.Call, true, t.phase == TalkPhase.ON)
-                Box(Modifier.weight(1f)) { Tick("Rozmowy na tym laptopie", phone.name, true) { act { it.use(null) } } } } }
-            if (t.phase == TalkPhase.AWAY) Mut("Łączę się sam, gdy telefon jest blisko i ma włączony Bluetooth.")
-            H2("Dobrze wiedzieć")
-            for ((i, x) in listOf(Ic.Volume to "Gdy telefon jest połączony, dźwięk rozmów idzie przez laptop, także gdy odbierzesz w telefonie. Wróci do niego po naciśnięciu „Do telefonu”.", Ic.Mic to "Laptop używa mikrofonu i głośników wybranych w ustawieniach dźwięku. Ze słuchawkami rozmówca nie usłyszy echa.", Ic.Note to "Jeśli muzyka z telefonu zacznie grać na laptopie, wyłącz „Dźwięk multimediów” przy tym laptopie w ustawieniach Bluetooth telefonu."))
+                Box(Modifier.weight(1f)) { Tick(tr("Rozmowy na tym laptopie", "Calls on this laptop"), phone.name, true) { act { it.use(null) } } } } }
+            if (t.phase == TalkPhase.AWAY) Mut(tr("Łączę się sam, gdy telefon jest blisko i ma włączony Bluetooth.", "Connects by itself when the phone is nearby with Bluetooth on."))
+            H2(tr("Dobrze wiedzieć", "Good to know"))
+            for ((i, x) in listOf(Ic.Volume to tr("Gdy telefon jest połączony, dźwięk rozmów idzie przez laptop, także gdy odbierzesz w telefonie. Wróci do niego po naciśnięciu „Do telefonu”.", "While the phone is connected, call audio goes through the laptop, even if you answer on the phone. Press “To phone” to move it back."), Ic.Mic to tr("Laptop używa mikrofonu i głośników wybranych w ustawieniach dźwięku. Ze słuchawkami rozmówca nie usłyszy echa.", "The laptop uses the microphone and speakers chosen in its sound settings. With headphones, the other person won't hear an echo."), Ic.Note to tr("Jeśli muzyka z telefonu zacznie grać na laptopie, wyłącz „Dźwięk multimediów” przy tym laptopie w ustawieniach Bluetooth telefonu.", "If the phone's music starts playing on the laptop, turn off “Media audio” for this laptop in the phone's Bluetooth settings.")))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Icon(i, 22.dp, p.mut); Mut(x, 14.sp, Modifier.weight(1f)) }
         })
     }
@@ -108,35 +108,35 @@ private fun Dial(ui: Ui, s: NodeState, ready: Boolean, act: ((Talk) -> Unit) -> 
         val q = text.trim(); if (q.length < 2 || !online) { found = emptyList(); asking = false; return@LaunchedEffect }
         delay(250); asking = true; found = withContext(Dispatchers.IO) { ui.node.automat.people(q) }; asking = false
     }
-    Field("Zadzwoń", text, { text = it }, Modifier.onPreviewKeyEvent { e -> (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter) && number != null).also { if (it) dial(number!!) } }, "Numer albo nazwa kontaktu") {
-        if (number != null) Pill("Zadzwoń", { dial(number) }, icon = Ic.Call, enabled = ready) }
+    Field(tr("Zadzwoń", "Call"), text, { text = it }, Modifier.onPreviewKeyEvent { e -> (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter) && number != null).also { if (it) dial(number!!) } }, tr("Numer albo nazwa kontaktu", "Number or contact name")) {
+        if (number != null) Pill(tr("Zadzwoń", "Call"), { dial(number) }, icon = Ic.Call, enabled = ready) }
     val l = found
     when {
-        text.trim().length < 2 -> Mut(if (!ready) "Dzwonić można, gdy telefon jest połączony przez Bluetooth." else "Wpisz numer albo początek imienia. Kontakty podpowiada telefon.", 14.sp)
-        !online -> Mut("Telefon jest poza siecią, więc nie podpowie kontaktów. Numer możesz wpisać.", 14.sp)
-        l == null -> Mut("Telefon nie podał kontaktów. Otwórz w nim SyncPhone i pozwól na odczyt kontaktów.", 14.sp)
-        l.isEmpty() -> if (!asking && number == null) Mut("Nie ma takiego kontaktu.", 14.sp)
+        text.trim().length < 2 -> Mut(if (!ready) tr("Dzwonić można, gdy telefon jest połączony przez Bluetooth.", "You can make calls when the phone is connected over Bluetooth.") else tr("Wpisz numer albo początek imienia. Kontakty podpowiada telefon.", "Type a number or the start of a name. The phone suggests contacts."), 14.sp)
+        !online -> Mut(tr("Telefon jest poza siecią, więc nie podpowie kontaktów. Numer możesz wpisać.", "The phone is offline, so it can't suggest contacts. You can still type a number."), 14.sp)
+        l == null -> Mut(tr("Telefon nie podał kontaktów. Otwórz w nim SyncPhone i pozwól na odczyt kontaktów.", "The phone didn't share its contacts. Open SyncPhone on it and allow access to contacts."), 14.sp)
+        l.isEmpty() -> if (!asking && number == null) Mut(tr("Nie ma takiego kontaktu.", "No such contact."), 14.sp)
         else -> Group(*l.map<Person, @Composable () -> Unit> { x -> { Row(Modifier.fillMaxWidth().padding(14.dp, 9.dp), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) { Avatar(x.name, true)
-            Column(Modifier.weight(1f)) { T(x.name, bold = true, lines = 1); Mut(phoneNumber(x.number), 14.sp, lines = 1) }; Pill("Zadzwoń", { dial(x.number) }, icon = Ic.Call, tone = Tone.Tint, enabled = ready) } } }.toTypedArray())
+            Column(Modifier.weight(1f)) { T(x.name, bold = true, lines = 1); Mut(phoneNumber(x.number), 14.sp, lines = 1) }; Pill(tr("Zadzwoń", "Call"), { dial(x.number) }, icon = Ic.Call, tone = Tone.Tint, enabled = ready) } } }.toTypedArray())
     }
 }
 
 /** Pierwsze włączenie: mówi, czego jeszcze brakuje, i samo zauważa, gdy to się pojawi. */
 @Composable
 private fun Setup(ui: Ui, t: TalkState, act: ((Talk) -> Unit) -> Unit) = Column(Modifier.widthIn(max = 720.dp), Arrangement.spacedBy(20.dp)) {
-    val open = @Composable { Pill("Ustawienia Bluetooth", { act { it.settings() } }, icon = Ic.Gear, big = true) }
+    val open = @Composable { Pill(tr("Ustawienia Bluetooth", "Bluetooth settings"), { act { it.settings() } }, icon = Ic.Gear, big = true) }
     Column(Modifier.fillMaxWidth().clip(R.l).background(p.computerTint).padding(24.dp), Arrangement.spacedBy(12.dp)) {
-        H1("Odbieraj telefon na laptopie", 27.sp); T("Dzwoniący pojawi się na ekranie, a rozmowę poprowadzisz przez mikrofon i głośniki laptopa. Telefon może leżeć w drugim pokoju.") }
+        H1(tr("Odbieraj telefon na laptopie", "Answer your phone on the laptop"), 27.sp); T(tr("Dzwoniący pojawi się na ekranie, a rozmowę poprowadzisz przez mikrofon i głośniki laptopa. Telefon może leżeć w drugim pokoju.", "The caller appears on the screen, and you talk through the laptop's microphone and speakers. Your phone can stay in another room.")) }
     when (t.phase) {
-        TalkPhase.OLD -> { H2("Ten system jeszcze tego nie umie"); T(if (t.version != null) "Dźwiękiem zajmuje się tu PipeWire ${t.version}, a rozmowy działają od wersji 1.4. Ma ją Ubuntu od wydania 25.10." else "Rozmowy potrzebują PipeWire od wersji 1.4. Ma go Ubuntu od wydania 25.10.") }
-        TalkPhase.NO_SOUND -> { H2("Brakuje obsługi Bluetooth w dźwięku"); T("Zainstaluj pakiet libspa-0.2-bluetooth i uruchom laptop ponownie.") }
-        TalkPhase.NO_BLUETOOTH -> { H2("Włącz Bluetooth w laptopie"); open() }
-        TalkPhase.NO_PHONE -> { H2("Sparuj telefon przez Bluetooth")
-            for ((i, x) in listOf("Otwórz ustawienia Bluetooth na laptopie i w telefonie.", "Wybierz telefon na liście w laptopie.", "Potwierdź ten sam kod na obu ekranach i wróć tutaj.").withIndex())
+        TalkPhase.OLD -> { H2(tr("Ten system jeszcze tego nie umie", "This system can't do this yet")); T(if (t.version != null) tr("Dźwiękiem zajmuje się tu PipeWire ${t.version}, a rozmowy działają od wersji 1.4. Ma ją Ubuntu od wydania 25.10.", "Sound here is handled by PipeWire ${t.version}, but calls need version 1.4 or newer. Ubuntu includes it since release 25.10.") else tr("Rozmowy potrzebują PipeWire od wersji 1.4. Ma go Ubuntu od wydania 25.10.", "Calls need PipeWire 1.4 or newer. Ubuntu includes it since release 25.10.")) }
+        TalkPhase.NO_SOUND -> { H2(tr("Brakuje obsługi Bluetooth w dźwięku", "Bluetooth audio support is missing")); T(tr("Zainstaluj pakiet libspa-0.2-bluetooth i uruchom laptop ponownie.", "Install the libspa-0.2-bluetooth package and restart the laptop.")) }
+        TalkPhase.NO_BLUETOOTH -> { H2(tr("Włącz Bluetooth w laptopie", "Turn on Bluetooth on the laptop")); open() }
+        TalkPhase.NO_PHONE -> { H2(tr("Sparuj telefon przez Bluetooth", "Pair your phone over Bluetooth"))
+            for ((i, x) in listOf(tr("Otwórz ustawienia Bluetooth na laptopie i w telefonie.", "Open Bluetooth settings on the laptop and the phone."), tr("Wybierz telefon na liście w laptopie.", "Choose the phone from the list on the laptop."), tr("Potwierdź ten sam kod na obu ekranach i wróć tutaj.", "Confirm the same code on both screens and come back here.")).withIndex())
                 Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(R.s).background(p.computerTint), Alignment.Center) { T("${i + 1}", 16.sp, true, p.computerInk) }; T(x, modifier = Modifier.weight(1f)) }
-            open(); Mut("Wystarczy raz. Potem laptop i telefon łączą się same.", 14.sp) }
-        TalkPhase.CHECKING -> Mut("Sprawdzam Bluetooth…")
-        else -> { H2(if (t.phones.size == 1) "Twój telefon jest gotowy" else "Wybierz telefon")
-            Group(*t.phones.map<TalkPhone, @Composable () -> Unit> { x -> { Row(Modifier.fillMaxWidth().padding(14.dp, 9.dp), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) { Tile(Ic.Phone, true); T(x.name, bold = true, modifier = Modifier.weight(1f), lines = 1); Pill("Włącz rozmowy", { act { it.use(x) } }, icon = Ic.Call) } } }.toTypedArray()) }
+            open(); Mut(tr("Wystarczy raz. Potem laptop i telefon łączą się same.", "You do this once. After that, the laptop and phone connect by themselves."), 14.sp) }
+        TalkPhase.CHECKING -> Mut(tr("Sprawdzam Bluetooth…", "Checking Bluetooth…"))
+        else -> { H2(if (t.phones.size == 1) tr("Twój telefon jest gotowy", "Your phone is ready") else tr("Wybierz telefon", "Choose a phone"))
+            Group(*t.phones.map<TalkPhone, @Composable () -> Unit> { x -> { Row(Modifier.fillMaxWidth().padding(14.dp, 9.dp), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) { Tile(Ic.Phone, true); T(x.name, bold = true, modifier = Modifier.weight(1f), lines = 1); Pill(tr("Włącz rozmowy", "Turn on calls"), { act { it.use(x) } }, icon = Ic.Call) } } }.toTypedArray()) }
     }
 }

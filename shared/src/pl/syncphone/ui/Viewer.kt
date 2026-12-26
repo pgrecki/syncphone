@@ -1,5 +1,6 @@
 package pl.syncphone.ui
 
+import pl.syncphone.core.tr
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
@@ -94,8 +95,8 @@ fun Viewer(ui: Ui, a: Album, wide: Boolean) = CompositionLocalProvider(LocalCont
         if (bars) {
             if (!wide) Bar(ui, a, name, path, false)
             val side = Modifier.safeDrawingPadding().padding(if (wide) 18.dp else 8.dp); val back = Color.Black.copy(alpha = .5f); val size = if (wide) 60.dp else 48.dp
-            if (a.at > 0) IconBtn(Ic.Back, "Poprzednie zdjęcie", { a.step(-1) }, back, Color.White, size, Modifier.align(Alignment.CenterStart).then(side))
-            if (a.at < a.paths.lastIndex) IconBtn(Ic.Go, "Następne zdjęcie", { a.step(1) }, back, Color.White, size, Modifier.align(Alignment.CenterEnd).then(side))
+            if (a.at > 0) IconBtn(Ic.Back, tr("Poprzednie zdjęcie", "Previous photo"), { a.step(-1) }, back, Color.White, size, Modifier.align(Alignment.CenterStart).then(side))
+            if (a.at < a.paths.lastIndex) IconBtn(Ic.Go, tr("Następne zdjęcie", "Next photo"), { a.step(1) }, back, Color.White, size, Modifier.align(Alignment.CenterEnd).then(side))
         }
     }
 }
@@ -106,14 +107,14 @@ private fun Bar(ui: Ui, a: Album, name: String, path: String, wide: Boolean) = R
         .statusBarsPadding().padding(if (wide) 14.dp else 6.dp, if (wide) 10.dp else 6.dp).then(if (wide) Modifier else Modifier.padding(bottom = 22.dp)),
     Arrangement.spacedBy(if (wide) 12.dp else 4.dp), Alignment.CenterVertically) {
     val soft = Color.White.copy(alpha = .13f)
-    if (!wide) IconBtn(Ic.Back, "Zamknij podgląd", { ui.back() }, fg = Color.White)
+    if (!wide) IconBtn(Ic.Back, tr("Zamknij podgląd", "Close preview"), { ui.back() }, fg = Color.White)
     Column(Modifier.weight(1f).padding(start = if (wide) 6.dp else 0.dp)) {
         T(name, if (wide) 17.sp else 16.sp, true, lines = 1)
-        if (a.paths.size > 1) T("${a.at + 1} z ${a.paths.size}", 14.sp, color = Color.White.copy(alpha = .75f))
+        if (a.paths.size > 1) T(tr("${a.at + 1} z ${a.paths.size}", "${a.at + 1} of ${a.paths.size}"), 14.sp, color = Color.White.copy(alpha = .75f))
     }
-    IconBtn(Ic.Send, "Wyślij", { ui.sendPath(path) }, if (wide) soft else Color.Transparent, Color.White)
-    IconBtn(Ic.Out, "Otwórz w innym programie", { ui.open(path) }, if (wide) soft else Color.Transparent, Color.White)
-    if (wide) IconBtn(Ic.Close, "Zamknij podgląd", { ui.back() }, soft, Color.White)
+    IconBtn(Ic.Send, tr("Wyślij", "Send"), { ui.sendPath(path) }, if (wide) soft else Color.Transparent, Color.White)
+    IconBtn(Ic.Out, tr("Otwórz w innym programie", "Open in another program"), { ui.open(path) }, if (wide) soft else Color.Transparent, Color.White)
+    if (wide) IconBtn(Ic.Close, tr("Zamknij podgląd", "Close preview"), { ui.back() }, soft, Color.White)
 }
 
 @Composable
@@ -162,8 +163,8 @@ private fun Photo(ui: Ui, path: String, current: Boolean, onZoom: (Boolean) -> U
     }, Alignment.Center) {
         if (b != null) Image(b, path.substringAfterLast('/'), Modifier.fillMaxSize().graphicsLayer { scaleX = z.k; scaleY = z.k; translationX = z.shift.x; translationY = z.shift.y }, contentScale = ContentScale.Fit)
         else if (failed) Column(Modifier.widthIn(max = 420.dp).padding(horizontal = 70.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-            Icon(Ic.Image, 40.dp, Color.White.copy(alpha = .7f)); T("Tego zdjęcia nie da się tu pokazać.", bold = true)
-            Pill("Otwórz inaczej", { ui.open(path) }, icon = Ic.Out, tone = Tone.Tint)
+            Icon(Ic.Image, 40.dp, Color.White.copy(alpha = .7f)); T(tr("Tego zdjęcia nie da się tu pokazać.", "This photo can't be shown here."), bold = true)
+            Pill(tr("Otwórz inaczej", "Open another way"), { ui.open(path) }, icon = Ic.Out, tone = Tone.Tint)
         }
     }
 }

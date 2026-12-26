@@ -1,5 +1,6 @@
 package pl.syncphone.desktop
 
+import pl.syncphone.core.tr
 import org.freedesktop.dbus.DBusPath
 import org.freedesktop.dbus.Struct
 import org.freedesktop.dbus.Tuple
@@ -359,7 +360,7 @@ class Desktop(private val calls: Calls) {
                 @Suppress("UNCHECKED_CAST") val uris = (r.results["uris"]?.value as? Any)?.let { if (it is Array<*>) it.toList() else it as? List<*> }?.map { it.toString() } ?: emptyList()
                 done.complete(if (r.code.toInt() == 0) uris.map { java.nio.file.Paths.get(java.net.URI(it)).toString() } else emptyList()) } }
             val o = HashMap<String, Variant<*>>(); o["handle_token"] = Variant(token); o[if (folder) "directory" else "multiple"] = Variant(true)
-            b.getRemoteObject(PORTAL, PORTAL_PATH, PortalFiles::class.java).OpenFile("", if (folder) "Wybierz folder" else "Wybierz pliki", o)
+            b.getRemoteObject(PORTAL, PORTAL_PATH, PortalFiles::class.java).OpenFile("", if (folder) tr("Wybierz folder", "Choose a folder") else tr("Wybierz pliki", "Choose files"), o)
             done.get()
         } catch (_: Exception) { null }
     }

@@ -11,6 +11,23 @@ if "caja" in os.path.basename(open("/proc/self/comm").read().strip()):
 else:
     from gi.repository import Nautilus as Files
 
+
+def polski():
+    # Najpierw wybór z ustawień programu, potem język systemu. Gdy go nie mamy, angielski.
+    dane = os.environ.get("SYNCPHONE_DATA") or os.path.join(GLib.get_user_data_dir(), "syncphone")
+    try:
+        with open(os.path.join(dane, "jezyk")) as f:
+            wybor = f.read().strip()
+    except OSError:
+        wybor = ""
+    jezyk = wybor if wybor in ("pl", "en") else next((x for x in GLib.get_language_names()), "")
+    return jezyk.startswith("pl")
+
+
+def tr(pl, en):
+    return pl if polski() else en
+
+
 PROGRAMY = ["/opt/syncphone/bin/syncphone", os.path.expanduser("~/.local/opt/syncphone/bin/syncphone")]
 
 
@@ -57,19 +74,19 @@ class SyncPhoneMenu(GObject.GObject, Files.MenuProvider):
             return []
         phones, items = self.devices(), []
         if len(phones) > 1:
-            top = Files.MenuItem(name="SyncPhone::wyslij", label="Wyślij na telefon")
+            top = Files.MenuItem(name="SyncPhone::wyslij", label=tr("Wyślij na telefon", "Send to phone"))
             menu = Files.Menu()
             top.set_submenu(menu)
             for ident, name, online in phones:
-                item = Files.MenuItem(name="SyncPhone::wyslij::" + ident[:12], label=name if online == "1" else name + " (poza zasięgiem)")
+                item = Files.MenuItem(name="SyncPhone::wyslij::" + ident[:12], label=name if online == "1" else name + tr(" (poza zasięgiem)", " (offline)"))
                 item.connect("activate", self.send, paths, ident)
                 menu.append_item(item)
         else:
-            top = Files.MenuItem(name="SyncPhone::wyslij", label="Wyślij na " + (phones[0][1] if phones else "telefon"))
+            top = Files.MenuItem(name="SyncPhone::wyslij", label=tr("Wyślij na ", "Send to ") + (phones[0][1] if phones else tr("telefon", "phone")))
             top.connect("activate", self.send, paths, phones[0][0] if phones else "")
         items.append(top)
         if len(files) == 1 and files[0].is_directory():
-            item = Files.MenuItem(name="SyncPhone::synchronizuj", label="Synchronizuj z telefonem…")
+            item = Files.MenuItem(name="SyncPhone::synchronizuj", label=tr("Synchronizuj z telefonem…", "Sync with phone…"))
             item.connect("activate", self.sync, paths)
             items.append(item)
         return items

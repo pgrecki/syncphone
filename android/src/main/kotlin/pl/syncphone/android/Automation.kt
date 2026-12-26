@@ -71,7 +71,7 @@ object Automation {
                 beacon(); val lack = missing(x, r)
                 // Regułę można włączyć na laptopie, a zgodę daje się tylko tutaj.
                 if (lack.isEmpty()) nm.cancel(NOTE)
-                else if (!Hub.visible) nm.notify(NOTE, Notification.Builder(x, NEWS).setSmallIcon(R.drawable.ic_stat).setContentTitle("Reguły czekają na Twoją zgodę").setContentText(lack.first().text).setAutoCancel(true)
+                else if (!Hub.visible) nm.notify(NOTE, Notification.Builder(x, NEWS).setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("Reguły czekają na Twoją zgodę", "Your rules are waiting for permission")).setContentText(lack.first().text).setAutoCancel(true)
                     .setContentIntent(PendingIntent.getActivity(x, 5, Intent(x, MainActivity::class.java).setAction(OPEN), PendingIntent.FLAG_IMMUTABLE)).build())
             } } }
     }
@@ -113,7 +113,7 @@ object Automation {
         nm.setInterruptionFilter(if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL)
         repeat(10) { if (focused() == on) return true; Thread.sleep(100) }
         // Od Androida 15 aplikacja wyłączy tylko to, co sama włączyła.
-        if (!on) Hub.notify("Telefon dalej nie przeszkadza", "To skupienie włączono w telefonie i tylko tam da się je wyłączyć.")
+        if (!on) Hub.notify(tr("Telefon dalej nie przeszkadza", "The phone is still in Do Not Disturb"), tr("To skupienie włączono w telefonie i tylko tam da się je wyłączyć.", "It was turned on in the phone itself and can only be turned off there."))
         return false
     }
 
@@ -201,7 +201,7 @@ object Automation {
     private val again = Runnable { beacon() }
 
     /** Dlaczego laptop nie usłyszy telefonu. */
-    fun trouble(): String? = when { adapter == null -> "Ten telefon nie ma Bluetooth"; adapter?.isEnabled != true -> "Włącz Bluetooth w telefonie"; failed || adapter?.bluetoothLeAdvertiser == null -> "Ten telefon nie potrafi nadawać sygnału"; else -> null }
+    fun trouble(): String? = when { adapter == null -> tr("Ten telefon nie ma Bluetooth", "This phone has no Bluetooth"); adapter?.isEnabled != true -> tr("Włącz Bluetooth w telefonie", "Turn on Bluetooth on the phone"); failed || adapter?.bluetoothLeAdvertiser == null -> tr("Ten telefon nie potrafi nadawać sygnału", "This phone can't broadcast a signal"); else -> null }
 
     fun beacon() { main.post { refresh() } }
     @SuppressLint("MissingPermission")

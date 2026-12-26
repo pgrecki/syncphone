@@ -85,7 +85,7 @@ object LivePhone : LiveSide {
         val i = Intent(app, AskActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // W tle system może nie pozwolić otworzyć okna, więc prośba jest też w powiadomieniach.
         if (!Hub.visible) app.getSystemService(NotificationManager::class.java).notify(ASK, Notification.Builder(app, ASKS).setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(a.live.name + when { Feed.CAMERA in a.feeds -> " chce użyć kamery telefonu"; Feed.MIC in a.feeds -> " chce użyć mikrofonu telefonu"; Feed.SCREEN in a.feeds -> " chce pokazać ten ekran"; else -> " chce zagrać dźwięk telefonu" }).setContentText("Stuknij, żeby odpowiedzieć").setAutoCancel(true)
+            .setContentTitle(a.live.name + when { Feed.CAMERA in a.feeds -> tr(" chce użyć kamery telefonu", " wants to use the phone's camera"); Feed.MIC in a.feeds -> tr(" chce użyć mikrofonu telefonu", " wants to use the phone's microphone"); Feed.SCREEN in a.feeds -> tr(" chce pokazać ten ekran", " wants to show this screen"); else -> tr(" chce zagrać dźwięk telefonu", " wants to play the phone's sound") }).setContentText(tr("Stuknij, żeby odpowiedzieć", "Tap to respond")).setAutoCancel(true)
             .setCategory(Notification.CATEGORY_CALL).setTimeoutAfter(120_000).setContentIntent(PendingIntent.getActivity(app, ASK, i, PendingIntent.FLAG_IMMUTABLE)).build())
         try { app.startActivity(i) } catch (_: Exception) {}
     }
@@ -170,7 +170,7 @@ object LivePhone : LiveSide {
     /** Po odblokowaniu jedno stuknięcie wystarczy, żeby wrócić do pokazywania. */
     fun unlocked() {
         val l = resume ?: return; resume = null
-        app.getSystemService(NotificationManager::class.java).notify(ASK, Notification.Builder(app, ASKS).setSmallIcon(R.drawable.ic_stat).setContentTitle("Wrócić do pokazywania ekranu?").setContentText("Stuknij, żeby ${l.name} znów widział ten ekran")
+        app.getSystemService(NotificationManager::class.java).notify(ASK, Notification.Builder(app, ASKS).setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("Wrócić do pokazywania ekranu?", "Go back to showing the screen?")).setContentText(tr("Stuknij, żeby ${l.name} znów widział ten ekran", "Tap to let ${l.name} see this screen again"))
             .setAutoCancel(true).setTimeoutAfter(120_000).setContentIntent(PendingIntent.getActivity(app, 9, Intent(app, AskActivity::class.java).setAction(AGAIN).putExtra("komputer", l.pid).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
     }
 
@@ -234,10 +234,10 @@ class LiveService : Service() {
     @SuppressLint("InlinedApi")
     private fun card(): Boolean {
         val types = (if (LivePhone.recording) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0) or (if (LivePhone.playing) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0) or Calls.types
-        val title = if (Calls.on) "${Calls.who} używa ${if (Calls.camera != null || Calls.wantsCamera) "kamery" else "mikrofonu"} telefonu" else if (LivePhone.showing || LivePhone.recording && !LivePhone.playing) "${LivePhone.who ?: "Laptop"} widzi lub słyszy ten telefon" else "Gra dźwięk laptopa"
-        val n = Notification.Builder(this, WORK).setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText("Stuknij, żeby otworzyć SyncPhone").setOngoing(true)
+        val title = if (Calls.on) tr("${Calls.who} używa ${if (Calls.camera != null || Calls.wantsCamera) "kamery" else "mikrofonu"} telefonu", "${Calls.who} is using the phone's ${if (Calls.camera != null || Calls.wantsCamera) "camera" else "microphone"}") else if (LivePhone.showing || LivePhone.recording && !LivePhone.playing) tr("${LivePhone.who ?: "Laptop"} widzi lub słyszy ten telefon", "${LivePhone.who ?: "Laptop"} can see or hear this phone") else tr("Gra dźwięk laptopa", "Playing the laptop's sound")
+        val n = Notification.Builder(this, WORK).setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(tr("Stuknij, żeby otworzyć SyncPhone", "Tap to open SyncPhone")).setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this, 7, Intent(this, MainActivity::class.java).setAction("pl.syncphone.NAZYWO"), PendingIntent.FLAG_IMMUTABLE))
-            .addAction(Notification.Action.Builder(null, "Zakończ", PendingIntent.getService(this, 8, Intent(this, LiveService::class.java).setAction("koniec"), PendingIntent.FLAG_IMMUTABLE)).build()).build()
+            .addAction(Notification.Action.Builder(null, tr("Zakończ", "End"), PendingIntent.getService(this, 8, Intent(this, LiveService::class.java).setAction("koniec"), PendingIntent.FLAG_IMMUTABLE)).build()).build()
         return try { startForeground(7, n, if (types == 0) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else types); true } catch (e: Exception) { android.util.Log.w("SyncPhone", "usługa na żywo: $e"); false }
     }
 

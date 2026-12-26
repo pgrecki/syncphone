@@ -11,6 +11,7 @@ dependencies {
 tasks.test {
     inputs.property("seeds", System.getenv("SEEDS") ?: "")
     useJUnitPlatform()
+    systemProperty("user.language", "pl")
     systemProperty("junit.jupiter.execution.parallel.enabled", "true")
     systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
     systemProperty("junit.jupiter.execution.parallel.config.strategy", "fixed")

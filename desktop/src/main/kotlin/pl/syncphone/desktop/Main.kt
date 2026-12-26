@@ -41,7 +41,7 @@ private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val f
     override fun phoneNote(peer: Peer, n: PhoneNote) = notes.show(peer, n)
     override fun phoneNoteGone(peer: Peer, key: String) = notes.gone(peer, key)
     override val kind = Kind.COMPUTER
-    override val defaultName = (try { File("/etc/hostname").readText().trim() } catch (_: Exception) { "" }).ifEmpty { "Komputer" }.take(40)
+    override val defaultName = (try { File("/etc/hostname").readText().trim() } catch (_: Exception) { "" }).ifEmpty { tr("Komputer", "Computer") }.take(40)
     fun pictures() = dir("PICTURES", "Pictures")
     private fun dir(key: String, fallback: String): File {
         val line = try { File(System.getenv("XDG_CONFIG_HOME") ?: "$home/.config", "user-dirs.dirs").readLines().find { it.startsWith("XDG_${key}_DIR=") } } catch (_: Exception) { null }
@@ -58,7 +58,7 @@ private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val f
     override fun battery() = File("/sys/class/power_supply").listFiles()?.filter { it.name.startsWith("BAT") }
         ?.firstNotNullOfOrNull { try { File(it, "capacity").readText().trim().toInt() } catch (_: Exception) { null } }
     override fun quiet() = desktop().run { for (x in players()) if (x.playing) try { player(x.id)?.Pause() } catch (_: Exception) {} }
-    private val carried = System.getenv("SYNCPHONE_TELEFON")?.let(::File) ?: System.getProperty("jpackage.app-path")?.let { File(it).parentFile.parentFile.resolve("telefon") }
+    private val carried = System.getenv("SYNCPHONE_TELEFON")?.let(::File) ?: System.getProperty("jpackage.app-path")?.let { File(it).parentFile.parentFile.resolve(tr("telefon", "phone")) }
     private val apps = listOf(false, true).associateWith { Updater.phoneApp(carried, it) }
     override fun phoneApp(full: Boolean) = apps[full]
     override fun lock() = guard.lock()
@@ -67,7 +67,9 @@ private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val f
     override fun near(peer: Peer) = guard.near(peer.id)
     override fun measuring(peer: Peer, on: Boolean) = guard.measuring(peer.id, on)
     override fun beaconSilent(peer: Peer) = guard.silent(peer.id)
-    override fun place(t: Tidy) = when (t) { Tidy.SHOTS -> File(pictures(), "Zrzuty"); Tidy.PHOTOS -> pictures(); Tidy.DOCS -> File(dir("DOCUMENTS", "Documents"), "Z telefonu"); Tidy.MUSIC -> File(dir("MUSIC", "Music"), "Z telefonu") }
+    override fun place(t: Tidy) = when (t) { Tidy.SHOTS -> named(pictures(), "Zrzuty", "Screenshots"); Tidy.PHOTOS -> pictures(); Tidy.DOCS -> named(dir("DOCUMENTS", "Documents"), tr("Z telefonu", "From the phone"), "From phone"); Tidy.MUSIC -> named(dir("MUSIC", "Music"), tr("Z telefonu", "From the phone"), "From phone") }
+    /** Folder założony w innym języku służy dalej, żeby po zmianie języka pliki nie rozeszły się w dwa miejsca. */
+    private fun named(base: File, pl: String, en: String) = listOf(tr(pl, en), pl, en).map { File(base, it) }.let { l -> l.find { it.isDirectory } ?: l[0] }
     private val debug = System.getenv("SYNCPHONE_LOG") != null
     override fun log(text: String) { if (debug) System.err.println("${java.time.LocalTime.now()} $text") }
 }
@@ -82,7 +84,7 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     private val picture = LivePicture(live) { ui }
     override val video: (@Composable (Modifier, Peer, LiveState) -> Unit) = { m, x, s -> picture.View(m, x, s) }
     override fun onMouse(moved: () -> Unit) = LivePicture.mouse(moved)
-    override fun shot() { ui.run { picture.save(pictures)?.let { ui.message = "Zapisano: ${pretty(it.path)}" } } }
+    override fun shot() { ui.run { picture.save(pictures)?.let { ui.message = tr("Zapisano: ${pretty(it.path)}", "Saved: ${pretty(it.path)}") } } }
     override fun volume(f: Feed) = when (f) { Feed.PHONE_SOUND -> live.phoneVolume; Feed.MIC -> live.micVolume; else -> live.computerVolume }
     override fun setVolume(f: Feed, v: Float) { when (f) { Feed.PHONE_SOUND -> live.phoneVolume = v; Feed.MIC -> live.micVolume = v; else -> live.computerVolume = v } }
     override val camera: (@Composable (Modifier, Peer, LiveState) -> Unit) = { m, x, _ -> picture.Camera(m, x) }
@@ -93,7 +95,7 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
         val l = ui.node.live.find(peer) ?: return
         if (ok) { ui.node.setController(peer, true); live.begin(l) } else l.report(Feed.CONTROL, Phase.OFF, Why.DENIED)
     }
-    override fun control(peer: String, on: Boolean) { ui.node.live.find(peer)?.send(LiveMsg("allow", on = on)); if (on && ui.node.flow.value.live[peer]?.canControl == false) ui.message = "Dokończ na telefonie: włącz tam „SyncPhone: sterowanie”." }
+    override fun control(peer: String, on: Boolean) { ui.node.live.find(peer)?.send(LiveMsg("allow", on = on)); if (on && ui.node.flow.value.live[peer]?.canControl == false) ui.message = tr("Dokończ na telefonie: włącz tam „SyncPhone: sterowanie”.", "Finish on the phone: turn on “SyncPhone: control” there.") }
     override val phone = false
     override var canMirror = false
     fun notifyUser(title: String, text: String) = desktop.notify(title, text)
@@ -123,7 +125,7 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
             java.awt.EventQueue.invokeAndWait {
                 val c = javax.swing.JFileChooser(home); c.isMultiSelectionEnabled = !folder
                 if (folder) c.fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY
-                if (c.showDialog(null, "Wybierz") == javax.swing.JFileChooser.APPROVE_OPTION) out = if (folder) listOf(c.selectedFile) else c.selectedFiles.toList()
+                if (c.showDialog(null, tr("Wybierz", "Choose")) == javax.swing.JFileChooser.APPROVE_OPTION) out = if (folder) listOf(c.selectedFile) else c.selectedFiles.toList()
             }
             out
         }
@@ -165,8 +167,8 @@ fun main(args: Array<String>) {
     val order = args.firstOrNull()?.takeIf { wanted.isNotEmpty() }
     val desktop = Desktop(calls)
     // Dwa programy na tych samych danych mogłyby je popsuć.
-    val lock = RandomAccessFile(File(dir, "lock"), "rw").channel.tryLock()
-    if (lock == null) { if (!desktop.tellOther { when (order) { "--wyslij" -> it.Send(wanted, ""); "--synchronizuj" -> it.Sync(wanted[0]); else -> it.Show() } }) System.err.println("SyncPhone już działa."); exitProcess(0) }
+    val lock = RandomAccessFile(File(dir.also(Lang::load), "lock"), "rw").channel.tryLock()
+    if (lock == null) { if (!desktop.tellOther { when (order) { "--wyslij" -> it.Send(wanted, ""); "--synchronizuj" -> it.Sync(wanted[0]); else -> it.Show() } }) System.err.println(tr("SyncPhone już działa.", "SyncPhone is already running.")); exitProcess(0) }
     // Java nazywa okna od wątku, który pierwszy sięgnie po grafikę. Tylko z głównego wychodzi nazwa z pliku .desktop (StartupWMClass),
     // a bez niej pulpit nie wie, czyje to okno, i pokazuje na pasku pustą ikonę.
     Toolkit.getDefaultToolkit()
@@ -186,14 +188,14 @@ fun main(args: Array<String>) {
         override fun allowed(pid: String) = pid in node.config.controllers
         private val asking = java.util.concurrent.ConcurrentHashMap<String, Long>()
         override fun ask(l: Live) {
-            desktop.noteShow(0, "${l.name} chce sterować tym laptopem", "Otwórz SyncPhone, żeby odpowiedzieć.", listOf("default" to "Zobacz", "zobacz" to "Zobacz"))?.let { asking[l.pid] = it }
+            desktop.noteShow(0, tr("${l.name} chce sterować tym laptopem", "${l.name} wants to control this laptop"), tr("Otwórz SyncPhone, żeby odpowiedzieć.", "Open SyncPhone to respond."), listOf("default" to tr("Zobacz", "View"), "zobacz" to tr("Zobacz", "View")))?.let { asking[l.pid] = it }
             later { ui.livePeer = l.pid; ui.tab(Screen.Live); visible = true; raise++ }
         }
         override fun asked(l: Live) { asking.remove(l.pid)?.let(desktop::noteClose) }
         override fun control(l: Live): Control { asked(l); return Control(desktop, l, ::systemScale, { node.config.controlToken }, node::setControlToken, env::log) }
     }
     var newsId = 0L
-    val updater = Updater(env.downloads(), System.getProperty("jpackage.app-path")) { v -> desktop.noteShow(0, "Nowa wersja SyncPhone $v", "Jest w Pobranych. Otwórz SyncPhone, żeby ją zainstalować.", listOf("default" to "Otwórz", "zobacz" to "Otwórz"))?.let { newsId = it } }
+    val updater = Updater(env.downloads(), System.getProperty("jpackage.app-path")) { v -> desktop.noteShow(0, tr("Nowa wersja SyncPhone $v", "New SyncPhone version $v"), tr("Jest w Pobranych. Otwórz SyncPhone, żeby ją zainstalować.", "It's in Downloads. Open SyncPhone to install it."), listOf("default" to tr("Otwórz", "Open"), "zobacz" to tr("Otwórz", "Open")))?.let { newsId = it } }
     val telephone = Telephone({ node }, { desktop }, debug)
     val host = LinuxHost(telephone, desktop, live, env.pictures(), updater) { updater.relaunch(!visible); later { exitProcess(0) } }
     if (firstRun) { node.setNewFolderRoot(node.newFolderRoot().path); host.autostart = true }
@@ -212,6 +214,7 @@ fun main(args: Array<String>) {
 
     application(exitProcessOnExit = true) {
         val s by node.flow.collectAsState()
+        val lang by Lang.choice.collectAsState()
         /** Telefony, które właśnie dzwonią, żeby dało się je znaleźć. */
         var ringing by remember { mutableStateOf(emptyMap<String, Long>()) }
         val quit = { desktop.close(); node.close(); exitApplication() }
@@ -223,26 +226,26 @@ fun main(args: Array<String>) {
             val on = x.id in s.online; val rings = x.id in ringing
             val quiet = s.quiet[x.id]
             return listOf(
-                MenuItem("Wyślij pliki na telefon…", icon = "document-send-symbolic", enabled = on) { later { visible = true; raise++; host.pickFiles { if (it.isNotEmpty()) { ui.outgoing.value = it; ui.sendTo = x.id; ui.tab(Screen.Send) } } } },
-                MenuItem(if (rings) "Zatrzymaj dzwonienie" else "Znajdź telefon", icon = "find-location-symbolic", key = "znajdź", enabled = on) { tell {
+                MenuItem(tr("Wyślij pliki na telefon…", "Send files to phone…"), icon = "document-send-symbolic", enabled = on) { later { visible = true; raise++; host.pickFiles { if (it.isNotEmpty()) { ui.outgoing.value = it; ui.sendTo = x.id; ui.tab(Screen.Send) } } } },
+                MenuItem(if (rings) tr("Zatrzymaj dzwonienie", "Stop ringing") else tr("Znajdź telefon", "Find phone"), icon = "find-location-symbolic", key = "znajdź", enabled = on) { tell {
                     if (rings) { node.stopRing(x.id); later { ringing -= x.id } }
                     else { node.ring(x.id); val mark = System.nanoTime(); later { ringing += x.id to mark }; Thread.sleep(30_000); later { if (ringing[x.id] == mark) ringing -= x.id } } } },
-                MenuItem("Wycisz telefon", icon = "audio-volume-muted-symbolic", enabled = on, checked = quiet == true, visible = quiet != null) { tell { node.mute(x.id, quiet != true) } })
+                MenuItem(tr("Wycisz telefon", "Mute phone"), icon = "audio-volume-muted-symbolic", enabled = on, checked = quiet == true, visible = quiet != null) { tell { node.mute(x.id, quiet != true) } })
         }
-        fun title(x: Peer) = x.name + if (x.id in s.online) s.battery[x.id]?.let { ", bateria $it%" } ?: ", w sieci" else ", poza zasięgiem"
+        fun title(x: Peer) = x.name + if (x.id in s.online) s.battery[x.id]?.let { tr(", bateria $it%", ", battery $it%") } ?: tr(", w sieci", ", online") else tr(", poza zasięgiem", ", offline")
         fun menu(link: String?): List<MenuItem> {
             val phones = s.config.peers.filter { it.mine && it.kind == Kind.PHONE }.sortedByDescending { it.id in s.online }
             val one = phones.singleOrNull()
             return (if (one != null) listOf(MenuItem(title(one), icon = "phone-symbolic", key = one.id) { later { ui.tab(Screen.Devices); visible = true; raise++ } }, MenuItem("", true)) + phone(one)
                 else phones.map { MenuItem(title(it), icon = "phone-symbolic", key = it.id, items = phone(it)) }) + (if (phones.isEmpty()) emptyList() else listOf(MenuItem("", true))) +
-                MenuItem("Otwórz SyncPhone", icon = "window-new-symbolic") { later { visible = true; raise++ } } +
-                MenuItem("Więcej", items = listOfNotNull(
-                    if (phones.isEmpty()) null else MenuItem(link?.let { "Otwórz na telefonie: ${shortLink(it)}" } ?: "Otwórz skopiowaną stronę na telefonie", key = "strona") { Thread { handOver(node, page(), desktop) }.start() },
-                    if (s.config.talk == null) null else MenuItem("Zadzwoń…") { later { ui.tab(Screen.Talk); visible = true; raise++ } },
-                    MenuItem("Skupienie", checked = focused) { Thread { node.automat.focus(!node.automat.focusOn) }.start() },
-                    MenuItem("Reguły") { later { ui.tab(Screen.Rules); visible = true; raise++ } },
-                    MenuItem(if (s.config.paused) "Wznów synchronizację" else "Wstrzymaj synchronizację", key = "pauza") { node.setPaused(!node.config.paused) },
-                    MenuItem("", true), MenuItem("Zakończ") { later { quit() } }))
+                MenuItem(tr("Otwórz SyncPhone", "Open SyncPhone"), icon = "window-new-symbolic") { later { visible = true; raise++ } } +
+                MenuItem(tr("Więcej", "More"), items = listOfNotNull(
+                    if (phones.isEmpty()) null else MenuItem(link?.let { tr("Otwórz na telefonie: ${shortLink(it)}", "Open on phone: ${shortLink(it)}") } ?: tr("Otwórz skopiowaną stronę na telefonie", "Open the copied page on phone"), key = "strona") { Thread { handOver(node, page(), desktop) }.start() },
+                    if (s.config.talk == null) null else MenuItem(tr("Zadzwoń…", "Call…")) { later { ui.tab(Screen.Talk); visible = true; raise++ } },
+                    MenuItem(tr("Skupienie", "Focus"), checked = focused) { Thread { node.automat.focus(!node.automat.focusOn) }.start() },
+                    MenuItem(tr("Reguły", "Rules")) { later { ui.tab(Screen.Rules); visible = true; raise++ } },
+                    MenuItem(if (s.config.paused) tr("Wznów synchronizację", "Resume syncing") else tr("Wstrzymaj synchronizację", "Pause syncing"), key = "pauza") { node.setPaused(!node.config.paused) },
+                    MenuItem("", true), MenuItem(tr("Zakończ", "Quit")) { later { quit() } }))
         }
         val items = menu(null)
         desktop.fresh = { // Program, z którego skopiowano, może nie odpowiadać, a menu nie będzie na niego czekać.
@@ -250,9 +253,9 @@ fun main(args: Array<String>) {
             var link: String? = null; val t0 = System.nanoTime(); Thread { link = page() }.apply { isDaemon = true; start(); join(600) }; debug("schowek ${(System.nanoTime() - t0) / 1_000_000} ms, adres: ${link != null}"); menu(link) }
         val working = s.status.values.any { it.progress != null }
         val on = s.config.peers.filter { it.id in s.online }.joinToString { it.name }
-        val tip = when { s.config.paused -> "Wstrzymane"; working -> "Kopiuję pliki"; on.isNotEmpty() -> "Połączono: $on"; else -> "Czekam na urządzenia w sieci" }
+        val tip = when { s.config.paused -> tr("Wstrzymane", "Paused"); working -> tr("Kopiuję pliki", "Copying files"); on.isNotEmpty() -> tr("Połączono: $on", "Connected: $on"); else -> tr("Czekam na urządzenia w sieci", "Waiting for devices on the network") }
         LaunchedEffect(Unit) { desktop.startTray(items) }
-        LaunchedEffect(items.map { it.look() }, tip) { desktop.updateTray(items, !s.config.paused, tip) }
+        LaunchedEffect(lang, items.map { it.look() }, tip) { desktop.updateTray(items, !s.config.paused, tip) }
 
         val system by produceState(systemScale()) {
             val l = java.beans.PropertyChangeListener { value = systemScale() }
@@ -266,7 +269,7 @@ fun main(args: Array<String>) {
         warning?.let { LockCard(it, guard, scale, dark, figtree) }
         reply?.let { r ->
             val k = scale; val size = DpSize((460 * k).dp, (400 * k).dp)
-            key(r) { Window({ reply = null }, rememberWindowState(size = size, position = WindowPosition(androidx.compose.ui.Alignment.Center)), title = "Odpowiedź: ${r.note.title.ifBlank { r.note.app }}", icon = remember { Desktop.trayIcon(128, true).toPainter() }, alwaysOnTop = true) {
+            key(r) { Window({ reply = null }, rememberWindowState(size = size, position = WindowPosition(androidx.compose.ui.Alignment.Center)), title = tr("Odpowiedź: ${r.note.title.ifBlank { r.note.app }}", "Reply: ${r.note.title.ifBlank { r.note.app }}"), icon = remember { Desktop.trayIcon(128, true).toPainter() }, alwaysOnTop = true) {
                 LaunchedEffect(Unit) { window.toFront(); window.requestFocus() }
                 val d = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(d.density * k, 1f)) { SyncTheme(dark, figtree) { ReplyBox(node, r) { reply = null } } }
@@ -274,7 +277,7 @@ fun main(args: Array<String>) {
         }
         Window({
             visible = false
-            if (!desktop.hasTray) desktop.notify("SyncPhone działa w tle", "Aby wrócić, uruchom program ponownie z menu aplikacji.")
+            if (!desktop.hasTray) desktop.notify(tr("SyncPhone działa w tle", "SyncPhone is running in the background"), tr("Aby wrócić, uruchom program ponownie z menu aplikacji.", "To come back, start it again from the applications menu."))
         }, state, visible, "SyncPhone", remember { Desktop.trayIcon(128, true).toPainter() }, onPreviewKeyEvent = { e -> 
             if (e.type != KeyEventType.KeyDown) false
             else if (e.isCtrlPressed && (e.key == Key.Equals || e.key == Key.Plus || e.key == Key.NumPadAdd)) { ui.zoom(1); true }
@@ -303,9 +306,9 @@ private fun shortLink(u: String) = u.substringAfter("://").removePrefix("www.").
 
 /** Otwiera skopiowaną stronę na telefonie. */
 private fun handOver(node: Node, link: String?, desktop: Desktop) {
-    if (link == null) { desktop.notify("Najpierw skopiuj adres strony", "Potem wybierz to jeszcze raz."); return }
+    if (link == null) { desktop.notify(tr("Najpierw skopiuj adres strony", "Copy a page address first"), tr("Potem wybierz to jeszcze raz.", "Then choose this again.")); return }
     val phones = node.config.peers.filter { it.mine && it.kind == Kind.PHONE }; val to = phones.find { it.id in node.flow.value.online } ?: phones.firstOrNull() ?: return
-    try { node.sendLink(to.id, link); desktop.notify("Strona czeka na ${to.name}", shortLink(link)) } catch (e: SyncException) { desktop.notify("Nie wysłano strony", e.message ?: "") }
+    try { node.sendLink(to.id, link); desktop.notify(tr("Strona czeka na ${to.name}", "The page is waiting on ${to.name}"), shortLink(link)) } catch (e: SyncException) { desktop.notify(tr("Nie wysłano strony", "The page wasn't sent"), e.message ?: "") }
 }
 
 private val figtree = FontFamily(Font("font/figtree_400.ttf", FontWeight.Normal), Font("font/figtree_700.ttf", FontWeight.Bold))

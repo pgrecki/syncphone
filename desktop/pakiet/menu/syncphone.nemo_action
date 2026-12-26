@@ -1,6 +1,8 @@
 [Nemo Action]
-Name=Wyślij na telefon
-Comment=Wysyła zaznaczone pliki i foldery przez SyncPhone
+Name=Send to phone
+Name[pl]=Wyślij na telefon
+Comment=Sends the selected files and folders with SyncPhone
+Comment[pl]=Wysyła zaznaczone pliki i foldery przez SyncPhone
 Exec=/opt/syncphone/bin/syncphone --wyslij %F
 Icon-Name=syncphone
 Selection=notnone
