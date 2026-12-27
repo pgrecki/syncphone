@@ -9,6 +9,7 @@
 ## Why it's fun
 
 - **Folders that keep themselves in sync.** Changes travel both ways. Deleted files wait in the trash for 30 days, and if you edit the same file in two places, both versions are kept.
+- **Watch it right there.** Photos and videos open inside the app, on both devices.
 - **Send anything in two clicks.** Right-click a file on the laptop, or tap Share on the phone.
 - **See and control your phone on the laptop.** Its screen opens in a window, with sound.
 - **Use your phone as a webcam and microphone** in the apps on your laptop.
@@ -49,14 +50,14 @@ Download the files from [Releases](https://github.com/pgrecki/syncphone/releases
 On Ubuntu or Debian, run this in the folder with the downloaded file:
 
 ```
-sudo apt install ./syncphone_2.8.0_amd64.deb
+sudo apt install ./syncphone_2.9.0_amd64.deb
 ```
 
 On other distributions, or without administrator rights:
 
 ```
-tar xzf syncphone-2.8.0-linux.tar.gz
-cd syncphone-2.8.0-linux
+tar xzf syncphone-2.9.0-linux.tar.gz
+cd syncphone-2.9.0-linux
 ./zainstaluj.sh
 ```
 
@@ -68,8 +69,8 @@ There are two editions. You can switch between them without losing your pairing 
 
 | File | How to install | What you get |
 |---|---|---|
-| `SyncPhone-2.8.0.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
-| `SyncPhone-2.8.0-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-2.8.0-pelna.apk` | Everything |
+| `SyncPhone-2.9.0.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
+| `SyncPhone-2.9.0-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-2.9.0-pelna.apk` | Everything |
 
 Why two? Google Play Protect blocks apps from outside the store that can read notifications or use accessibility features. The full edition needs both.
 

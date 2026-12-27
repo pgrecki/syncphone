@@ -37,7 +37,7 @@ import kotlin.system.exitProcess
 
 private val home = File(System.getProperty("user.home"))
 
-private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val focus: Focus, val guard: Guard, val calls: CallDesk, val desktop: () -> Desktop) : Env {
+private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val focus: Focus, val guard: Guard, val calls: CallDesk, val desktop: () -> Desktop, val pauseFilm: () -> Unit) : Env {
     override fun phoneNote(peer: Peer, n: PhoneNote) = notes.show(peer, n)
     override fun phoneNoteGone(peer: Peer, key: String) = notes.gone(peer, key)
     override val kind = Kind.COMPUTER
@@ -57,7 +57,7 @@ private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val f
     override fun openLink(from: String, url: String) { try { ProcessBuilder("xdg-open", url).start() } catch (_: Exception) {} }
     override fun battery() = File("/sys/class/power_supply").listFiles()?.filter { it.name.startsWith("BAT") }
         ?.firstNotNullOfOrNull { try { File(it, "capacity").readText().trim().toInt() } catch (_: Exception) { null } }
-    override fun quiet() = desktop().run { for (x in players()) if (x.playing) try { player(x.id)?.Pause() } catch (_: Exception) {} }
+    override fun quiet() = desktop().run { pauseFilm(); for (x in players()) if (x.playing) try { player(x.id)?.Pause() } catch (_: Exception) {} }
     private val carried = System.getenv("SYNCPHONE_TELEFON")?.let(::File) ?: System.getProperty("jpackage.app-path")?.let { File(it).parentFile.parentFile.resolve(tr("telefon", "phone")) }
     private val apps = listOf(false, true).associateWith { Updater.phoneApp(carried, it) }
     override fun phoneApp(full: Boolean) = apps[full]
@@ -80,7 +80,7 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     override fun renew() = updater.install().also { if (it == null) restart() }
     lateinit var ui: Ui
     var full by mutableStateOf(false)
-    override fun fullscreen(on: Boolean) { full = on }
+    override fun fullscreen(on: Boolean, wide: Boolean) { full = on }
     private val picture = LivePicture(live) { ui }
     override val video: (@Composable (Modifier, Peer, LiveState) -> Unit) = { m, x, s -> picture.View(m, x, s) }
     override fun onMouse(moved: () -> Unit) = LivePicture.mouse(moved)
@@ -105,9 +105,10 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     override fun thumbnail(path: String, px: Int): ImageBitmap? {
         val f = File(path); val key = "$path|${f.lastModified()}|$px"
         synchronized(cache) { cache[key] }?.let { return it }
-        if (!f.isFile || f.length() > 80_000_000) return null
+        val film = Node.isVideo(path)
+        if (!f.isFile || !film && f.length() > 80_000_000) return null
         gate.acquire()
-        return try { scaled(f.readBytes(), px).also { synchronized(cache) { cache[key] = it } } } catch (_: Throwable) { null } finally { gate.release() }
+        return try { (if (film) Film.still(path, px)?.use { it.toComposeImageBitmap() } ?: return null else scaled(f.readBytes(), px)).also { synchronized(cache) { cache[key] = it } } } catch (_: Throwable) { null } finally { gate.release() }
     }
     private fun scaled(b: ByteArray, px: Int, long: Int = Int.MAX_VALUE): ImageBitmap = Image.makeFromEncoded(b).use { i ->
         val k = shrink(i.width, i.height, px, long); val w = maxOf(1, (i.width * k).toInt()); val h = maxOf(1, (i.height * k).toInt())
@@ -118,6 +119,11 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     }
     override fun decode(bytes: ByteArray) = try { scaled(bytes, 320) } catch (_: Throwable) { null }
     override fun picture(path: String) = try { File(path).takeIf { it.length() <= 200_000_000 }?.let { scaled(it.readBytes(), 2160, 6000) } } catch (_: Throwable) { null }
+
+    override fun movie(path: String): Movie = Film(path)
+    /** Pulpit potrafi odpowiadać z opóźnieniem, a kolejność próśb musi zostać. */
+    private val patient = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "syncphone-ekran").apply { isDaemon = true } }
+    override fun awake(on: Boolean) { patient.execute { desktop.awake(on) } }
 
     private fun choose(folder: Boolean, done: (List<File>) -> Unit) = Thread {
         val r = desktop.choose(folder)?.map(::File) ?: run {
@@ -182,7 +188,7 @@ fun main(args: Array<String>) {
     val focus = Focus { desktop }; val guard = Guard({ node }, { desktop }, debug); val phoneCall = CallDesk({ node }, ::later)
     var warning by mutableStateOf<Guard.Warning?>(null); guard.show = { w -> later { warning = w } }
     var focused by mutableStateOf(false)
-    val env = LinuxEnv(live, notes, focus, guard, phoneCall) { desktop }
+    val env = LinuxEnv(live, notes, focus, guard, phoneCall, { desktop }) { later { ui.movie?.pause() } }
     node = Node(dir, env)
     live.boss = object : LiveDesk.Boss {
         override fun allowed(pid: String) = pid in node.config.controllers
@@ -276,17 +282,24 @@ fun main(args: Array<String>) {
             } }
         }
         Window({
-            visible = false
+            visible = false; ui.movie?.pause()
             if (!desktop.hasTray) desktop.notify(tr("SyncPhone działa w tle", "SyncPhone is running in the background"), tr("Aby wrócić, uruchom program ponownie z menu aplikacji.", "To come back, start it again from the applications menu."))
         }, state, visible, "SyncPhone", remember { Desktop.trayIcon(128, true).toPainter() }, onPreviewKeyEvent = { e -> 
             if (e.type != KeyEventType.KeyDown) false
             else if (e.isCtrlPressed && (e.key == Key.Equals || e.key == Key.Plus || e.key == Key.NumPadAdd)) { ui.zoom(1); true }
             else if (e.isCtrlPressed && (e.key == Key.Minus || e.key == Key.NumPadSubtract)) { ui.zoom(-1); true }
-            else if (ui.album != null && ui.confirm == null && !e.isAltPressed && e.key != Key.Escape) ui.album!!.run { when (e.key) {
-                Key.DirectionLeft, Key.PageUp -> step(-1); Key.DirectionRight, Key.PageDown -> step(1); Key.MoveHome -> show(0); Key.MoveEnd -> show(paths.lastIndex); else -> return@run false }; true }
+            else if (ui.album != null && ui.confirm == null && !e.isAltPressed && e.key != Key.Escape) ui.album!!.run { touch(); when (e.key) {
+                Key.F, Key.F11 -> full = !full
+                Key.Spacebar, Key.K, Key.MediaPlayPause -> ui.movie?.run { if (playing) pause() else play() } ?: return@run false
+                Key.DirectionLeft, Key.DirectionRight -> { val n = if (e.key == Key.DirectionLeft) -1 else 1; val m = ui.movie; if (m != null && e.isShiftPressed) m.skip(n * 10_000L) else step(n) }
+                Key.DirectionUp, Key.DirectionDown -> ui.movie?.run { volume = ((volume ?: 1f) + if (e.key == Key.DirectionUp) .1f else -.1f).coerceIn(0f, 1f) } ?: return@run false
+                Key.M -> ui.movie?.mute() ?: return@run false
+                Key.PageUp -> step(-1); Key.PageDown -> step(1); Key.MoveHome -> show(0); Key.MoveEnd -> show(paths.lastIndex); else -> return@run false }; true }
             else e.key == Key.Escape && ui.confirm == null && ui.back() }) {
             LaunchedEffect(scale) { window.minimumSize = java.awt.Dimension(minOf((400 * scale).toInt(), screen.width / 2), minOf((520 * scale).toInt(), screen.height / 2)) }
-            LaunchedEffect(host.full) { state.placement = if (host.full) WindowPlacement.Fullscreen else WindowPlacement.Floating }
+            // Zmaksymalizowane okno wraca z pełnego ekranu zmaksymalizowane.
+            var before by remember { mutableStateOf(WindowPlacement.Floating) }
+            LaunchedEffect(host.full) { if (host.full) { before = state.placement; state.placement = WindowPlacement.Fullscreen } else if (state.placement == WindowPlacement.Fullscreen) state.placement = before }
             LaunchedEffect(raise) { if (raise > 0) { state.isMinimized = false; window.toFront(); window.requestFocus() } }
             val drop = remember { object : DragAndDropTarget {
                 override fun onDrop(event: DragAndDropEvent): Boolean {

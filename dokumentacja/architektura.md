@@ -47,6 +47,7 @@ Postęp liczy strona, która prowadzi synchronizację, i razem z prośbą o plik
 | `Bus.kt` | D-Bus: ikona i menu przy zegarze, powiadomienia, portale |
 | `Telephone.kt` | Rozmowy przez Bluetooth i PipeWire |
 | `Control.kt`, `Video.kt`, `LiveDesk.kt`, `LivePicture.kt` | Sterowanie, obraz i dźwięk |
+| `Film.kt` | Odtwarzacz filmów i ich miniatury, na bibliotekach FFmpeg |
 | `VirtualCamera.kt`, `CameraDesk.kt` | Telefon jako kamera |
 | `Cards.kt`, `Focus.kt`, `Radio.kt` | Karty na pulpicie, skupienie, blokada po odejściu |
 | `Mirror.kt`, `PhoneNotes.kt` | Powiadomienia w obie strony |
@@ -56,6 +57,10 @@ Menu ikony używa standardów StatusNotifierItem i dbusmenu, a rysuje je sam pul
 
 Dane programu są w `~/.local/share/syncphone`. Zmienna `SYNCPHONE_DATA` wskazuje inne miejsce, a `SYNCPHONE_LOG=1` włącza dziennik w terminalu.
 
+### Filmy
+
+Wspólne ekrany znają tylko interfejs `Movie` z `Host.kt`. Na laptopie `Film` ma trzy wątki: jeden czyta plik, drugi dekoduje obraz, trzeci dźwięk. Czas odmierza głośnik, bo tylko on wie, co już słychać, a obraz się do niego dopasowuje i w razie potrzeby gubi klatki. Każde przewinięcie zwiększa `epoch`, więc wszystko, co zostało ze starego miejsca, przepada. Dźwięk idzie przez `libpulse-simple`, a bez niej przez ALSA. Pliki przychodzą też od innych osób, dlatego odtwarzacz otwiera tylko zwykłe formaty filmów, bez list odtwarzania i adresów sieciowych.
+
 ## Telefon (`android`)
 
 | Plik | Rola |
@@ -64,5 +69,6 @@ Dane programu są w `~/.local/share/syncphone`. Zmienna `SYNCPHONE_DATA` wskazuj
 | `MainActivity.kt`, `ShareActivity.kt`, `AskActivity.kt` | Ekrany, „Udostępnij” i pytania |
 | `Automation.kt`, `Calls.kt` | Reguły, wyciszanie, połączenia i SMS-y |
 | `LivePhone.kt`, `VideoCoder.kt` | Ekran, kamera i dźwięk |
+| `PhoneMovie.kt` | Odtwarzacz filmów (ExoPlayer) i ich miniatury |
 | `ControlService.kt`, `NoteService.kt` | Sterowanie telefonem i powiadomienia, tylko w wydaniu pełnym |
 | `Updater.kt` | Instalacja wersji otrzymanej z laptopa |

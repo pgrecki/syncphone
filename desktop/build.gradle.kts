@@ -29,7 +29,7 @@ compose.desktop.application {
     jvmArgs += listOf("-Xmx768m", "-XX:+UseSerialGC", "-Dawt.useSystemAAFontSettings=on")
     nativeDistributions {
         targetFormats(TargetFormat.AppImage)
-        packageName = "syncphone"; packageVersion = "2.8.0"; description = "Sync folders between your phone and computer"; vendor = "SyncPhone"
+        packageName = "syncphone"; packageVersion = "2.9.0"; description = "Sync folders between your phone and computer"; vendor = "SyncPhone"
         modules("java.naming", "jdk.crypto.ec", "jdk.localedata", "jdk.security.auth", "jdk.unsupported")
         linux { iconFile.set(project.file("icon.png")) }
         buildTypes.release.proguard.isEnabled.set(false)

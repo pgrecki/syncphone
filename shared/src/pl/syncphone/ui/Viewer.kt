@@ -1,5 +1,6 @@
 package pl.syncphone.ui
 
+import pl.syncphone.core.Node
 import pl.syncphone.core.tr
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -27,14 +28,20 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Zdjęcia oglądane w programie, w tej samej kolejności co na ekranie, z którego je otwarto. */
+/** Zdjęcia i filmy oglądane w programie, w tej samej kolejności co na ekranie, z którego je otwarto. */
 class Album(val paths: List<String>, start: Int) {
     var at by mutableStateOf(start); private set
     /** Kiedy podgląd pojawił się na ekranie; liczone dopiero od pierwszej klatki, bo wolny telefon rysuje ją z opóźnieniem. */
     @Volatile var shown = Long.MAX_VALUE
+    /** Rośnie przy każdym ruchu i klawiszu, żeby przyciski filmu znowu się pokazały. */
+    var touched by mutableStateOf(0); private set
+    fun touch() { touched++ }
+    /** Podgląd na całym ekranie, bez okna i pasków. */
+    var full by mutableStateOf(false)
     fun show(i: Int) { at = i.coerceIn(paths.indices) }
     fun step(n: Int) = show(at + n)
 }
@@ -68,7 +75,18 @@ fun Viewer(ui: Ui, a: Album, wide: Boolean) = CompositionLocalProvider(LocalCont
     val focus = remember { FocusRequester() }
     var bars by remember { mutableStateOf(true) }
     var zoomed by remember { mutableStateOf(false) }
-    val path = a.paths[a.at]; val name = path.substringAfterLast('/')
+    val path = a.paths[a.at]; val name = path.substringAfterLast('/'); val phone = ui.host.phone
+    /** Na laptopie górny pasek leży nad obrazem, a nie na nim. */
+    val apart = wide && !phone && !a.full
+    var movie by remember { mutableStateOf<Movie?>(null) }
+    val hides = movie?.playing == true || a.full && !phone
+
+    // Dotknięcie telefonu samo decyduje, czy przyciski mają być widoczne.
+    LaunchedEffect(a.touched, hides, a.at) { if (!phone || !hides) bars = true; if (hides) { delay(3000); bars = false } }
+    LaunchedEffect(bars) { ui.host.systemBars(bars) }
+    val broad = (movie?.shape ?: 1f) >= 1f
+    LaunchedEffect(a.full, broad) { ui.host.fullscreen(a.full, broad) }
+    DisposableEffect(Unit) { onDispose { ui.host.systemBars(true); ui.host.fullscreen(false) } }
 
     DisposableEffect(Unit) { ui.host.overPhoto(true); onDispose { ui.host.overPhoto(false) } }
     LaunchedEffect(Unit) { focus.requestFocus(); withFrameNanos { }; a.shown = System.nanoTime() }
@@ -83,28 +101,32 @@ fun Viewer(ui: Ui, a: Album, wide: Boolean) = CompositionLocalProvider(LocalCont
         snapshotFlow { pager.isScrollInProgress to pager.currentPage }.collect { (moving, page) -> if (!moving && finger) { finger = false; a.show(page) } }
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF0B0E12)).focusRequester(focus).focusable().pointerInput(a) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0B0E12)).then(ui.host.onMouse { a.touch() }).focusRequester(focus).focusable().pointerInput(a) {
         awaitPointerEventScope { while (true) { val e = awaitPointerEvent(PointerEventPass.Initial); if (a.shown == Long.MAX_VALUE || System.nanoTime() - a.shown < SETTLE) e.changes.forEach { it.consume() } } }
     }) {
         Column(Modifier.fillMaxSize()) {
-            if (wide) Bar(ui, a, name, path, true)
+            if (apart) Bar(ui, a, name, path, wide, true)
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth().clipToBounds(), beyondViewportPageCount = 1, userScrollEnabled = !zoomed, key = { it }) { i ->
-                Photo(ui, a.paths[i], i == a.at, { zoomed = it }) { if (!wide) bars = !bars }
+                val now = i == a.at
+                if (Node.isVideo(a.paths[i])) FilmPage(ui, a.paths[i], now, { bars = true; a.touch() }, { if (phone) { bars = !bars; if (hides) a.touch() } }, { if (now) { a.full = !a.full } }) { m -> movie = m; ui.movie = m; if (m != null) zoomed = false }
+                else Photo(ui, a.paths[i], now, { zoomed = it }) { if (phone) bars = !bars }
             }
         }
         if (bars) {
-            if (!wide) Bar(ui, a, name, path, false)
+            if (!apart) Bar(ui, a, name, path, wide, false)
+            val mixed = remember(a) { a.paths.any { Node.isVideo(it) } }
             val side = Modifier.safeDrawingPadding().padding(if (wide) 18.dp else 8.dp); val back = Color.Black.copy(alpha = .5f); val size = if (wide) 60.dp else 48.dp
-            if (a.at > 0) IconBtn(Ic.Back, tr("Poprzednie zdjęcie", "Previous photo"), { a.step(-1) }, back, Color.White, size, Modifier.align(Alignment.CenterStart).then(side))
-            if (a.at < a.paths.lastIndex) IconBtn(Ic.Go, tr("Następne zdjęcie", "Next photo"), { a.step(1) }, back, Color.White, size, Modifier.align(Alignment.CenterEnd).then(side))
+            if (a.at > 0) IconBtn(Ic.Back, if (mixed) tr("Poprzedni plik", "Previous file") else tr("Poprzednie zdjęcie", "Previous photo"), { a.step(-1) }, back, Color.White, size, Modifier.align(Alignment.CenterStart).then(side))
+            if (a.at < a.paths.lastIndex) IconBtn(Ic.Go, if (mixed) tr("Następny plik", "Next file") else tr("Następne zdjęcie", "Next photo"), { a.step(1) }, back, Color.White, size, Modifier.align(Alignment.CenterEnd).then(side))
+            movie?.takeIf { !it.failed }?.let { m -> key(m) { FilmBar(m, a, wide, phone, Modifier.align(Alignment.BottomCenter)) { a.touch() } } }
         }
     }
 }
 
 @Composable
-private fun Bar(ui: Ui, a: Album, name: String, path: String, wide: Boolean) = Row(
-    Modifier.fillMaxWidth().then(if (wide) Modifier else Modifier.background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .75f), Color.Transparent))))
-        .statusBarsPadding().padding(if (wide) 14.dp else 6.dp, if (wide) 10.dp else 6.dp).then(if (wide) Modifier else Modifier.padding(bottom = 22.dp)),
+private fun Bar(ui: Ui, a: Album, name: String, path: String, wide: Boolean, apart: Boolean) = Row(
+    Modifier.fillMaxWidth().then(if (apart) Modifier else Modifier.background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .75f), Color.Transparent))))
+        .then(if (apart) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))).padding(if (wide) 14.dp else 6.dp, if (wide) 10.dp else 6.dp).then(if (apart) Modifier else Modifier.padding(bottom = 22.dp)),
     Arrangement.spacedBy(if (wide) 12.dp else 4.dp), Alignment.CenterVertically) {
     val soft = Color.White.copy(alpha = .13f)
     if (!wide) IconBtn(Ic.Back, tr("Zamknij podgląd", "Close preview"), { ui.back() }, fg = Color.White)

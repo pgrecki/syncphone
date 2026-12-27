@@ -110,7 +110,7 @@ interface Calls { fun show(); fun devices(): List<String>; fun send(paths: List<
 interface IdleMonitor : DBusInterface { fun GetIdletime(): UInt64 }
 
 @DBusInterfaceName("org.freedesktop.ScreenSaver")
-interface ScreenSaver : DBusInterface { fun GetActive(): Boolean; fun Lock() }
+interface ScreenSaver : DBusInterface { fun GetActive(): Boolean; fun Lock(); fun Inhibit(app: String, reason: String): UInt32; fun UnInhibit(cookie: UInt32) }
 
 @DBusInterfaceName("org.gnome.ScreenSaver")
 interface GnomeScreenSaver : DBusInterface { fun GetActive(): Boolean; fun Lock() }
@@ -281,6 +281,15 @@ class Desktop(private val calls: Calls) {
         } catch (_: java.io.IOException) {}
         if (b != null) try { b.getRemoteObject("org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver", ScreenSaver::class.java).Lock(); if (shut()) return true } catch (_: Exception) {}
         return false
+    }
+
+    private var awake: UInt32? = null
+    /** Ekran nie gaśnie, dopóki trwa film. */
+    @Synchronized fun awake(on: Boolean) {
+        if (on == (awake != null)) return
+        val s = try { bus?.getRemoteObject("org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver", ScreenSaver::class.java) } catch (_: Exception) { null } ?: return
+        val old = awake; awake = null
+        try { if (on) awake = s.Inhibit("SyncPhone", tr("Trwa film", "Playing a video")) else s.UnInhibit(old!!) } catch (_: Exception) {}
     }
 
     // ---- sterowanie i muzyka ----

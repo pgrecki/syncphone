@@ -541,7 +541,7 @@ class Node(
 
     private fun summarize(f: Folder) {
         val all = store(f).known()
-        val covers = all.asSequence().filter { isImage(it.p) }.sortedByDescending { it.m }.take(3).map { File(f.path, it.p).path }.toList()
+        val covers = all.asSequence().filter { isMedia(it.p) }.sortedByDescending { it.m }.take(3).map { File(f.path, it.p).path }.toList()
         val shown = config.conflicts.filter { n -> n.folderId != f.id || File(f.path, n.original).exists() || File(f.path, n.copy).exists() }
         if (shown.size != config.conflicts.size) edit { it.copy(conflicts = shown) }
         status(f.id) { it.copy(files = all.size, bytes = all.sumOf { e -> e.s }, covers = covers) }
@@ -1358,8 +1358,13 @@ class Node(
         private const val TRIP_LIFE = 10 * 60_000L
         private val HASH = Regex("[0-9a-f]{64}")
         private val IMAGES = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif", "avif")
+        // Bez „ts”, bo częściej jest to kod w TypeScripcie niż film.
+        private val VIDEOS = setOf("mp4", "m4v", "mov", "mkv", "webm", "3gp", "3g2", "avi", "mpg", "mpeg", "mts", "m2ts", "wmv", "flv", "ogv")
         fun isLink(s: String) = s.length <= 4000 && Regex("https?://[^\\s]+", RegexOption.IGNORE_CASE).matches(s.trim())
         fun isImage(name: String) = name.substringAfterLast('.', "").lowercase() in IMAGES
+        fun isVideo(name: String) = name.substringAfterLast('.', "").lowercase() in VIDEOS
+        /** To, co program pokazuje sam, bez innych programów. */
+        fun isMedia(name: String) = isImage(name) || isVideo(name)
 
         fun safeName(s: String): String = s.replace(Regex("[/\\\\\\u0000-\\u001f:*?\"<>|]"), "_").trim().trimStart('.').take(120).ifEmpty { "plik" }
         /** Liczba z rzeczownikiem: trzy formy polskie i dwie angielskie. */

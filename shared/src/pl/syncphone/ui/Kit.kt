@@ -1,5 +1,6 @@
 package pl.syncphone.ui
 
+import pl.syncphone.core.Node
 import pl.syncphone.core.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.*
@@ -94,7 +95,7 @@ enum class Ic(d: String) {
     Globe(circle(12.0, 12.0, 9.0) + "M3 12h18M12 3c3.5 3.5 3.5 14.500 0 18c-3.5-3.5-3.5-14.500 0-18"),
     Sync("M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"), Right("M4 12h15l-5-5M19 12l-5 5"), Left("M20 12H5l5-5M5 12l5 5"),
     Live(rect(3.0, 5.0, 18.0, 12.0, 2.0) + "M10 8.5v5l4-2.5zM8 20h8"), Volume("M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"),
-    Head("M4 17v-4a8 8 0 0 1 16 0v4" + rect(3.0, 14.0, 4.0, 6.0, 1.5) + rect(17.0, 14.0, 4.0, 6.0, 1.5)), Full("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"),
+    Silent("M4 9h4l5-4v14l-5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5"), Head("M4 17v-4a8 8 0 0 1 16 0v4" + rect(3.0, 14.0, 4.0, 6.0, 1.5) + rect(17.0, 14.0, 4.0, 6.0, 1.5)), Full("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"),
     Shot("M4 8h4l1.5-2.5h5L16 8h4v11H4z" + circle(12.0, 13.0, 3.2)), Mouse("M5 4l14 7-6 2-2 6z"), Home(circle(12.0, 12.0, 7.0)), Square(rect(5.0, 5.0, 14.0, 14.0, 2.0)),
     Lock(rect(5.0, 11.0, 14.0, 9.0, 2.0) + "M8 11V8a4 4 0 0 1 8 0v3"),
     Mic(rect(9.0, 3.0, 6.0, 11.0, 3.0) + "M5 11a7 7 0 0 0 14 0M12 18v3"), Video(rect(3.0, 7.0, 12.0, 10.0, 2.0) + "M15 11l6-3v8l-6-3z"),
@@ -304,7 +305,8 @@ fun Thumb(host: Host, path: String?, px: Int, modifier: Modifier = Modifier) {
     if (path != null) LaunchedEffect(path, px) { val b = withContext(Dispatchers.IO) { host.thumbnail(path, px) }; img = b; failed = b == null }
     Box(modifier.background(p.card), Alignment.Center) {
         val b = img
-        if (b != null) Image(b, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else if (failed) Icon(Ic.Image, 26.dp, p.mut)
+        if (b != null) Image(b, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else if (failed) Icon(if (path != null && Node.isVideo(path)) Ic.Video else Ic.Image, 26.dp, p.mut)
+        if (b != null && path != null && Node.isVideo(path)) Box(Modifier.size(34.dp).clip(CircleShape).background(Color.Black.copy(alpha = .5f)), Alignment.Center) { Icon(Ic.Play, 18.dp, Color.White) }
     }
 }
 

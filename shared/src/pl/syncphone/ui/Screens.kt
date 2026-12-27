@@ -127,7 +127,7 @@ fun StartScreen(ui: Ui, s: NodeState, wide: Boolean) {
                 for (f in row) Box(Modifier.weight(1f)) { FolderCard(ui, s, f, 130.dp, false) }
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
             }
-            val pics = calm(s, s.recent.filter { !it.sent && Node.isImage(it.path) }.take(5), 5)
+            val pics = calm(s, s.recent.filter { !it.sent && Node.isMedia(it.path) }.take(5), 5)
             if (pics.isNotEmpty()) {
                 H2(tr("Ostatnio odebrane", "Recently received"))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,7 +148,7 @@ fun StartScreen(ui: Ui, s: NodeState, wide: Boolean) {
             Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
                 for (r in got) key(r.path) {
                     val m = Modifier.size(92.dp).clip(R.m).clickable(onClickLabel = tr("Otwórz", "Open")) { ui.show(r.path, got.map { it.path }) }
-                    if (Node.isImage(r.path)) Thumb(ui.host, r.path, 260, m)
+                    if (Node.isMedia(r.path)) Thumb(ui.host, r.path, 260, m)
                     else Column(m.background(p.card).padding(10.dp), Arrangement.SpaceBetween) { Icon(Ic.Doc, 24.dp, p.computer); T(r.path.substringAfterLast('/'), 13.sp, true, lines = 2) }
                 }
             }
@@ -521,7 +521,7 @@ private fun since(t: Long, now: Long): String { val m = (now - t) / 60_000; retu
 private fun FileTile(ui: Ui, f: Folder, e: Entry, phone: Boolean, show: (String) -> Unit) {
     val full = File(f.path, e.p).path; val name = e.p.substringAfterLast('/')
     var menu by remember { mutableStateOf(false) }
-    val on = e.p in ui.picked; val image = Node.isImage(name)
+    val on = e.p in ui.picked; val image = Node.isMedia(name)
     fun toggle() { ui.picked = if (on) ui.picked - e.p else ui.picked + e.p }
     Box(Modifier.aspectRatio(1f).clip(if (phone) RectangleShape else R.s).background(p.card)
         .combinedClickable(onLongClickLabel = tr("Zaznacz", "Select"), onLongClick = { toggle() }, onClickLabel = if (ui.picked.isEmpty()) tr("Otwórz $name", "Open $name") else tr("Zaznacz $name", "Select $name")) { if (ui.picked.isEmpty()) show(full) else toggle() }) {
@@ -642,7 +642,7 @@ fun SendScreen(ui: Ui, s: NodeState, wide: Boolean) {
             for (row in items.take(9).chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (x in row) {
                     val m = Modifier.weight(1f).height(96.dp).clip(R.m)
-                    if (x is FileSource && Node.isImage(x.name)) Thumb(ui.host, x.file.path, 320, m)
+                    if (x is FileSource && Node.isMedia(x.name)) Thumb(ui.host, x.file.path, 320, m)
                     else Column(m.background(p.card).padding(12.dp), Arrangement.SpaceBetween) { Icon(if (Node.isImage(x.name)) Ic.Image else Ic.Doc, 25.dp, p.computer); T(x.name.substringAfterLast('/'), 13.sp, true, lines = 2) }
                 }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -679,7 +679,7 @@ fun TrashScreen(ui: Ui, s: NodeState, f: Folder, wide: Boolean) {
             for (row in (items ?: emptyList()).take(300).chunked(if (wide) 2 else 1)) Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                 for (t in row) Row(Modifier.weight(1f), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) {
                     val box = Modifier.size(58.dp).clip(R.m)
-                    if (Node.isImage(t.path)) Thumb(ui.host, t.file.path, 160, box) else Box(box.background(p.computerTint), Alignment.Center) { Icon(Ic.Doc, 26.dp, p.computerInk) }
+                    if (Node.isMedia(t.path)) Thumb(ui.host, t.file.path, 160, box) else Box(box.background(p.computerTint), Alignment.Center) { Icon(Ic.Doc, 26.dp, p.computerInk) }
                     Column(Modifier.weight(1f)) { T(t.path.substringAfterLast('/'), bold = true, lines = 1); Mut(plural(left(t), "dzień", "dni", "dni", "day", "days").let { n -> tr("Usunięto ${ago(t.deletedAt)}, zostało $n", "Deleted ${ago(t.deletedAt)}, $n left") }, 14.sp) }
                     Pill(tr("Przywróć", "Restore"), { ui.run { ui.node.restore(f.id, t); tick++ } }, tone = Tone.Tint)
                 }
@@ -705,7 +705,7 @@ fun VersionsScreen(ui: Ui, s: NodeState, f: Folder, wide: Boolean) {
                 val on = original == first
                 Column(Modifier.weight(1f).clip(R.l).selectable(on, role = Role.RadioButton) { original = first }, Arrangement.spacedBy(10.dp)) {
                     val box = Modifier.fillMaxWidth().height(if (wide) 280.dp else 190.dp).clip(R.l).then(if (on) Modifier.border(3.dp, p.computer, R.l) else Modifier)
-                    if (Node.isImage(n.original)) Thumb(ui.host, file.path, 500, box) else Papers(box)
+                    if (Node.isMedia(n.original)) Thumb(ui.host, file.path, 500, box) else Papers(box)
                     Column(Modifier.padding(start = 6.dp, bottom = 6.dp)) { T(if (first) tr("Nowsza wersja", "Newer version") else tr("Starsza wersja", "Older version"), bold = true); Mut(tr("Zmieniona ${ago(file.lastModified())}, ${bytes(file.length())}", "Changed ${ago(file.lastModified())}, ${bytes(file.length())}"), 14.sp) }
                 }
             }

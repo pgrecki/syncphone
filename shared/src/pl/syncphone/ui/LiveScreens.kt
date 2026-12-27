@@ -84,11 +84,11 @@ private fun Device(w: Dp, h: Dp, border: Dp, radius: Dp) {
 
 /** Suwak: cienka linia i okrągły uchwyt. */
 @Composable
-internal fun Level(v: Float, front: Color, back: Color, modifier: Modifier, set: (Float) -> Unit) {
-    val now by rememberUpdatedState(set)
-    Canvas(modifier.height(36.dp).semantics { contentDescription = tr("Głośność", "Volume"); progressBarRangeInfo = ProgressBarRangeInfo(v, 0f..1f); setProgress { now(it.coerceIn(0f, 1f)); true } }
+internal fun Level(v: Float, front: Color, back: Color, modifier: Modifier, label: String = tr("Głośność", "Volume"), done: () -> Unit = {}, set: (Float) -> Unit) {
+    val now by rememberUpdatedState(set); val end by rememberUpdatedState(done)
+    Canvas(modifier.height(36.dp).semantics { contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(v, 0f..1f); setProgress { now(it.coerceIn(0f, 1f)); end(); true } }
         .pointerInput(Unit) { val r = 9.dp.toPx(); fun at(x: Float) = ((x - r) / (size.width - 2 * r)).coerceIn(0f, 1f)
-            awaitEachGesture { val d = awaitFirstDown(); d.consume(); now(at(d.position.x)); horizontalDrag(d.id) { it.consume(); now(at(it.position.x)) } } }) {
+            awaitEachGesture { val d = awaitFirstDown(); d.consume(); now(at(d.position.x)); horizontalDrag(d.id) { it.consume(); now(at(it.position.x)) }; end() } }) {
         val r = 9.dp.toPx(); val h = 6.dp.toPx(); val x = r + (size.width - 2 * r) * v; val y = (size.height - h) / 2; val c = CornerRadius(h / 2)
         drawRoundRect(back, Offset(r - h / 2, y), Size(size.width - 2 * r + h, h), c); drawRoundRect(front, Offset(r - h / 2, y), Size(x - r + h, h), c); drawCircle(front, r, Offset(x, size.height / 2))
     }
