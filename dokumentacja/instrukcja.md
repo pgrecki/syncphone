@@ -8,14 +8,14 @@
 
 ## Instalacja
 
-**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_2.8.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-2.8.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
+**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_2.9.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-2.9.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
 
 **Telefon:** są dwa wydania. Można przechodzić między nimi bez utraty połączenia i folderów.
 
 | Wydanie | Jak zainstalować | Różnica |
 |---|---|---|
-| `SyncPhone-2.8.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
-| `SyncPhone-2.8.0-pelna.apk` | Kablem: `adb install -r SyncPhone-2.8.0-pelna.apk` | Wszystkie funkcje |
+| `SyncPhone-2.9.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
+| `SyncPhone-2.9.0-pelna.apk` | Kablem: `adb install -r SyncPhone-2.9.0-pelna.apk` | Wszystkie funkcje |
 
 Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplikacja ma dostęp do powiadomień albo ułatwień dostępu.
 
@@ -26,6 +26,7 @@ Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplika
 - **Foldery:** folder z automatyczną synchronizacją jest taki sam po obu stronach. Plik usunięty po jednej stronie trafia po drugiej do kosza na 30 dni. Gdy ten sam plik zmieni się w dwóch miejscach, zostają obie wersje.
 - **Postęp:** procent przy folderze dotyczy wszystkich kopiowanych plików, a nie jednego zdjęcia. Równy procent wymaga wersji 2.7 na obu urządzeniach.
 - **Oglądanie zdjęć:** kliknij zdjęcie, żeby otworzyć je w programie. Następne i poprzednie są pod strzałkami na ekranie, a na telefonie także po przesunięciu palcem. Na laptopie działają też klawisze ← i →, a Esc zamyka podgląd. Kółko myszy, dwuklik albo rozsunięcie palców powiększa. Przyciski u góry wysyłają zdjęcie albo otwierają je w innym programie. Zdjęcia HEIC z niektórych telefonów laptop może otworzyć tylko w innym programie.
+- **Oglądanie filmów:** kliknij film, a zacznie grać w programie. Strzałki na ekranie działają tak jak przy zdjęciach. Laptop: kliknięcie albo spacja zatrzymuje, dwuklik albo F włącza pełny ekran, Shift z ← lub → przewija o 10 sekund, ↑ i ↓ zmieniają głośność, a M wycisza. Telefon: stuknięcie pokazuje przyciski, a dwa szybkie stuknięcia po lewej lub prawej stronie przewijają o 10 sekund. Gdy filmu nie da się odtworzyć, pojawi się przycisk „Otwórz inaczej”.
 - **Wysyłanie:** na laptopie kliknij plik prawym przyciskiem i wybierz „Wyślij na telefon”. Na telefonie użyj „Udostępnij”.
 - **Osoby:** folder możesz udostępnić komuś w tej samej sieci, do oglądania albo dodawania.
 - **Na żywo:** ekran telefonu w oknie laptopa, dźwięk w jedną lub drugą stronę, telefon jako kamera i mikrofon, sterowanie laptopem z telefonu.

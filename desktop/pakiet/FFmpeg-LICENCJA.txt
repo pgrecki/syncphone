@@ -1,4 +1,4 @@
-SyncPhone używa bibliotek FFmpeg 8.1.2 (libavcodec, libavutil, libswscale) do dekodowania obrazu z telefonu
+SyncPhone używa bibliotek FFmpeg 8.1.2 (libavcodec, libavformat, libavutil, libswresample, libswscale) do obrazu z telefonu i filmów
 oraz nakładki JavaCPP Presets 1.5.14 (Bytedeco).
 
 FFmpeg jest rozpowszechniany na licencji GNU Lesser General Public License, wersja 2.1 lub nowsza.

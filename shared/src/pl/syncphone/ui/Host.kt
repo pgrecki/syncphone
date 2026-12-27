@@ -18,6 +18,28 @@ enum class Need { CALLS, FOCUS, BLUETOOTH, CONTACTS;
 /** Ile razy zmniejszyć zdjęcie [w] na [h]: krótszy bok do [short], ale dłuższy nie większy niż [long], żeby panorama zmieściła się w pamięci. */
 fun shrink(w: Int, h: Int, short: Int, long: Int = Int.MAX_VALUE) = minOf(1f, short.toFloat() / minOf(w, h), long.toFloat() / maxOf(w, h))
 
+/** Film odtwarzany w programie. Stan można czytać z ekranu, a polecenia wydawać z dowolnego wątku interfejsu. */
+interface Movie {
+    /** Czy film gra albo zagra, gdy tylko wczyta się obraz. */
+    val playing: Boolean
+    val ended: Boolean
+    val failed: Boolean
+    /** Szerokość do wysokości; 0, dopóki nie ma pierwszego obrazu. */
+    val shape: Float
+    /** Czas trwania i bieżące miejsce w milisekundach. */
+    val length: Long
+    fun at(): Long
+    fun play()
+    fun pause()
+    /** [rough] pokazuje najbliższą pełną klatkę, więc obraz nadąża za przeciąganym suwakiem. */
+    fun seek(ms: Long, rough: Boolean = false)
+    /** Głośność od 0 do 1; null, gdy zmieniają ją przyciski telefonu. */
+    var volume: Float?
+    @Composable fun Picture(modifier: Modifier)
+    fun close()
+    fun skip(ms: Long) = seek(at() + ms)
+}
+
 /** To, co interfejs dostaje od systemu. */
 interface Host {
     val phone: Boolean
@@ -32,6 +54,8 @@ interface Host {
     fun decode(bytes: ByteArray): ImageBitmap?
     /** Zdjęcie do oglądania na całym ekranie; nie zostaje w pamięci podręcznej. Wywoływane poza wątkiem interfejsu. */
     fun picture(path: String): ImageBitmap?
+    /** Otwiera film i od razu go odtwarza; kłopoty zgłasza przez [Movie.failed]. */
+    fun movie(path: String): Movie
     fun pickFiles(done: (List<Source>) -> Unit)
     fun pickFolder(done: (String) -> Unit)
     fun open(path: String)
@@ -50,7 +74,10 @@ interface Host {
     fun overPhoto(on: Boolean) {}
     /** Obraz z telefonu; null na telefonie. */
     val video: (@Composable (Modifier, Peer, LiveState) -> Unit)? get() = null
-    fun fullscreen(on: Boolean) {}
+    /** Cały ekran; telefon obraca przy tym obraz do poziomu, gdy film jest szeroki. */
+    fun fullscreen(on: Boolean, wide: Boolean = true) {}
+    /** Pasek stanu i nawigacji telefonu, chowany w trakcie filmu. */
+    fun systemBars(show: Boolean) {}
     fun onMouse(moved: () -> Unit): Modifier = Modifier
     /** Zapisuje bieżący obraz z telefonu. */
     fun shot() {}
@@ -74,7 +101,7 @@ interface Host {
     val whole: Boolean get() = true
     fun canNotes(): Boolean = false
     fun askNotes() {}
-    /** Nie wygaszaj ekranu, dopóki telefon służy za pilota. */
+    /** Nie wygaszaj ekranu, dopóki telefon służy za pilota albo trwa film. */
     fun awake(on: Boolean) {}
     fun missing(r: Rules): List<Need> = emptyList()
     fun ask(n: Need) {}

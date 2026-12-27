@@ -9,6 +9,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.ImageDecoder
@@ -49,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeView
 import com.journeyapps.barcodescanner.DefaultDecoderFactory
@@ -58,6 +61,7 @@ import kotlinx.coroutines.flow.map
 import pl.syncphone.core.Cam
 import pl.syncphone.core.Feed
 import pl.syncphone.core.LiveState
+import pl.syncphone.core.Node
 import pl.syncphone.core.Peer
 import pl.syncphone.core.Invite
 import pl.syncphone.core.Rules
@@ -80,10 +84,13 @@ class PhoneHost(private val app: Application) : Host {
         cache.get(key)?.let { return it }
         if (!f.isFile) return null
         gate.acquire()
-        return try { decodeImage(ImageDecoder.createSource(f), px).asImageBitmap().also { cache.put(key, it) } } catch (_: Throwable) { null } finally { gate.release() }
+        return try { (if (Node.isVideo(path)) still(path, px) ?: return null else decodeImage(ImageDecoder.createSource(f), px)).asImageBitmap().also { cache.put(key, it) } } catch (_: Throwable) { null } finally { gate.release() }
     }
     override fun decode(bytes: ByteArray) = try { decodeImage(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes)), 320).asImageBitmap() } catch (_: Exception) { null }
     override fun picture(path: String) = try { decodeImage(ImageDecoder.createSource(File(path)), 1600, 4096).asImageBitmap() } catch (_: Throwable) { null }
+    override fun movie(path: String): Movie = PhoneMovie(app, path)
+    override fun fullscreen(on: Boolean, wide: Boolean) { activity.get()?.requestedOrientation = if (!on) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else if (wide) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT }
+    override fun systemBars(show: Boolean) { activity.get()?.window?.let { w -> WindowCompat.getInsetsController(w, w.decorView).run { systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; if (show) show(WindowInsetsCompat.Type.systemBars()) else hide(WindowInsetsCompat.Type.systemBars()) } } }
     override fun pickFiles(done: (List<Source>) -> Unit) { activity.get()?.pickFiles(done) }
     override fun pickFolder(done: (String) -> Unit) { activity.get()?.pickFolder(done) }
 
@@ -219,7 +226,7 @@ class MainActivity : ComponentActivity() {
     private fun update() { val ui = Hub.ui ?: return; ui.run { ui.node.recheck(); kotlinx.coroutines.withTimeoutOrNull(15_000) { ui.node.flow.first { it.updates.isNotEmpty() } }?.let { ui.node.update(it.updates.keys.first()) } ?: run { ui.message = tr("Laptop jest teraz poza zasięgiem. Nowa wersja poczeka.", "The laptop is offline right now. The new version will wait.") } } }
     override fun onStart() { super.onStart(); if (allowed) begin(); Hub.onScreen(true) }
     override fun onStop() {
-        super.onStop(); Hub.onScreen(false)
+        super.onStop(); Hub.onScreen(false); Hub.ui?.movie?.pause()
         if (!isChangingConfigurations) Hub.rest()
     }
 

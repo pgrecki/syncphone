@@ -88,12 +88,14 @@ class Ui(val node: Node, val host: Host) {
     }
     fun live(peer: String, f: Feed, on: Boolean) { host.touched(peer, f, on); scope.launch(Dispatchers.IO) { node.live.want(peer, f, on) } }
 
-    /** Zdjęcia oglądane na całym oknie; null, gdy podgląd jest zamknięty. */
+    /** Zdjęcia i filmy oglądane na całym oknie; null, gdy podgląd jest zamknięty. */
     var album by mutableStateOf<Album?>(null)
-    /** Pokazuje zdjęcie w programie razem z sąsiednimi z [around]; inne pliki otwiera system. */
+    /** Film otwarty w podglądzie, żeby dało się go zatrzymać z zewnątrz. */
+    @Volatile var movie: Movie? = null
+    /** Pokazuje zdjęcie albo film w programie razem z sąsiednimi z [around]; inne pliki otwiera system. */
     fun show(path: String, around: List<String> = listOf(path)) {
-        if (!Node.isImage(path)) return open(path)
-        val l = around.filter { Node.isImage(it) }
+        if (!Node.isMedia(path)) return open(path)
+        val l = around.filter { Node.isMedia(it) }
         if (album == null) album = Album(l.ifEmpty { listOf(path) }, l.indexOf(path).coerceAtLeast(0))
     }
     private var opened: Pair<String, Long>? = null
@@ -101,12 +103,12 @@ class Ui(val node: Node, val host: Host) {
     fun open(path: String) {
         val now = System.nanoTime(); val last = opened
         if (last != null && last.first == path && now - last.second < 1_500_000_000) return
-        opened = path to now; host.open(path)
+        opened = path to now; movie?.pause(); host.open(path)
     }
 
     fun go(s: Screen) { album = null; picked = emptySet(); if (stack.last() != s) stack = stack + s }
     fun tab(s: Screen) { album = null; picked = emptySet(); stack = if (s == Screen.Start) listOf(s) else listOf(Screen.Start, s) }
-    fun back(): Boolean { if (album != null) { album = null; return true }; if (picked.isNotEmpty()) { picked = emptySet(); return true }; if (stack.size == 1) return false; stack = stack.dropLast(1); return true }
+    fun back(): Boolean { album?.let { if (it.full) it.full = false else album = null; return true }; if (picked.isNotEmpty()) { picked = emptySet(); return true }; if (stack.size == 1) return false; stack = stack.dropLast(1); return true }
 
     fun run(f: suspend () -> Unit) = scope.launch(Dispatchers.IO) {
         try { f() } catch (e: SyncException) { message = e.message } catch (e: CancellationException) { throw e }

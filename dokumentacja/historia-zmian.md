@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2.9.0 (27 grudnia 2026)
+- Filmy odtwarzają się w programie, na laptopie i na telefonie, w tym samym podglądzie co zdjęcia.
+- Suwak z przewijaniem, pauza, głośność i pełny ekran. Obraz ustawia się tak, jak trzymano telefon przy nagrywaniu.
+- Filmy mają miniatury w folderach, w koszu, przy wysyłaniu i w „Ostatnio odebranych”.
+- Ekran nie gaśnie w trakcie filmu, a reguła „Ktoś dzwoni” zatrzymuje też film na laptopie.
+
 ## 2.8.0 (26 grudnia 2026)
 - Program jest też po angielsku, na telefonie i na laptopie.
 - Język idzie za językiem urządzenia. Gdy jest inny niż polski, program włącza się po angielsku. Można go zmienić w „Ustawieniach”.
