@@ -62,6 +62,23 @@ class LiveTest {
         pc.node.setController(tel.node.id, true); pc.node.disconnect(tel.node.id); assertTrue(pc.node.config.controllers.isEmpty())
     }
 
+    @Test fun `ekran laptopa na telefonie i cofnięcie zgody`() {
+        val pc = Side("pc", Kind.COMPUTER); val tel = Side("tel", Kind.PHONE); pair(pc, tel); val p = pc.node.id; val t = tel.node.id
+        tel.node.live.want(p, Feed.DESKTOP, true); until("obraz") { of(tel, pc, Feed.DESKTOP).phase == Phase.ON && "DESKTOP true" in tel.log }
+        val l = pc.node.live.find(t)!!
+        // Klatka bez początku przepada, tak samo jak przy ekranie telefonu.
+        l.send(Feed.DESKTOP, 0, 1, ByteArray(10)); l.send(Feed.DESKTOP, Live.KEY, 2, ByteArray(200_000)); l.send(Feed.DESKTOP, 0, 3, ByteArray(10))
+        until("klatki") { tel.got.size == 2 }; assertEquals(listOf(2, 3), tel.got.toList())
+        tel.node.live.find(p)!!.send(LiveMsg("key", Feed.DESKTOP)); until("pełna klatka na prośbę") { pc.log.count { it == "klucz DESKTOP" } > 0 }
+        pc.node.setViewer(t); assertTrue(t in pc.node.config.viewers && t in pc.node.config.controllers)
+        pc.node.setController(t, false); until("cofnięta zgoda") { "stop DESKTOP" in pc.log && of(tel, pc, Feed.DESKTOP).phase == Phase.OFF }; assertTrue(pc.node.config.viewers.isEmpty())
+    }
+
+    @Test fun `laptop bez podglądu ekranu milczy, a telefon mówi o aktualizacji`() {
+        val pc = Side("pc", Kind.COMPUTER, old = true); val tel = Side("tel", Kind.PHONE); pair(pc, tel)
+        tel.node.live.want(pc.node.id, Feed.DESKTOP, true); until("stary laptop") { of(tel, pc, Feed.DESKTOP).why == Why.UNSUPPORTED }
+    }
+
     @Test fun `odmowa, blokada telefonu i ponowienie`() {
         val pc = Side("pc", Kind.COMPUTER); val tel = Side("tel", Kind.PHONE); pair(pc, tel); val t = tel.node.id
         tel.answer = { l, f -> l.report(f, Phase.OFF, Why.DENIED) }

@@ -27,21 +27,23 @@ class LiveDesk(private val log: (String) -> Unit) : LiveSide {
     private val recorders = ConcurrentHashMap<String, Recorder>()
 
     /** Podpina program: czy telefon ma już zgodę, jak o nią zapytać i czym sterować. */
-    interface Boss { fun allowed(pid: String): Boolean; fun ask(l: Live); fun asked(l: Live); fun control(l: Live): Control }
+    interface Boss { fun allowed(pid: String, f: Feed): Boolean; fun ask(l: Live, f: Feed); fun asked(l: Live); fun control(l: Live, f: Feed): Control }
     lateinit var boss: Boss
-    private val controls = ConcurrentHashMap<String, Control>()
+    private val controls = ConcurrentHashMap<Pair<String, Feed>, Control>()
     /** Użytkownik odpowiedział na pytanie o sterowanie. */
-    fun begin(l: Live) { if (l.state.of(Feed.CONTROL).phase == Phase.ASKING) controls.put(l.pid, boss.control(l))?.close() }
+    fun begin(l: Live, f: Feed) { if (l.state.of(f).phase == Phase.ASKING) controls.put(l.pid to f, boss.control(l, f))?.close() }
 
     override fun start(l: Live, f: Feed) {
-        if (f == Feed.CONTROL) { if (boss.allowed(l.pid)) begin(l) else boss.ask(l); return }
+        if (f == Feed.CONTROL || f == Feed.DESKTOP) { if (boss.allowed(l.pid, f)) begin(l, f) else boss.ask(l, f); return }
         if (f != Feed.COMPUTER_SOUND) { l.report(f, Phase.OFF, Why.UNSUPPORTED); return }
         val r = Recorder(l)
         recorders.put(l.pid, r)?.close()
         Thread(r, "syncphone-dźwięk").apply { isDaemon = true; start() }
     }
-    override fun message(l: Live, m: LiveMsg) { if (l.state.on(Feed.CONTROL)) controls[l.pid]?.add(m) }
-    override fun stop(l: Live, f: Feed) { if (f == Feed.CONTROL) { controls.remove(l.pid)?.close(); boss.asked(l) } else recorders.remove(l.pid)?.close() }
+    override fun message(l: Live, m: LiveMsg) { for (f in listOf(Feed.DESKTOP, Feed.CONTROL)) if (l.state.on(f)) { controls[l.pid to f]?.add(m); return } }
+    override fun needKey(l: Live, f: Feed) { controls[l.pid to f]?.needKey() }
+    override fun congested(l: Live, f: Feed) { controls[l.pid to f]?.congested() }
+    override fun stop(l: Live, f: Feed) { if (f == Feed.CONTROL || f == Feed.DESKTOP) { controls.remove(l.pid to f)?.close(); boss.asked(l) } else recorders.remove(l.pid)?.close() }
 
     override fun changed(l: Live, f: Feed, on: Boolean) {
         when (f) {

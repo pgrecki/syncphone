@@ -754,7 +754,7 @@ fun SettingsScreen(ui: Ui, s: NodeState, wide: Boolean) {
         val phones = c.peers.filter { it.mine && it.kind == Kind.PHONE }
         if (!phone && phones.isNotEmpty()) {
             H2(tr("Sterowanie tym laptopem", "Controlling this laptop"))
-            Group(*phones.map<Peer, @Composable () -> Unit> { x -> { Tick(x.name, if (x.id in c.controllers) tr("Może ruszać myszą, pisać i zmieniać muzykę", "Can move the mouse, type and change music") else tr("Najpierw zapyta o zgodę", "Will ask for permission first"), x.id in c.controllers, Ic.Pad, 16.dp) { ui.node.setController(x.id, it) } } }.toTypedArray())
+            Group(*phones.map<Peer, @Composable () -> Unit> { x -> { Tick(x.name, if (x.id in c.viewers) tr("Może widzieć ekran, klikać, pisać i zmieniać muzykę", "Can see the screen, click, type and change music") else if (x.id in c.controllers) tr("Może ruszać myszą, pisać i zmieniać muzykę", "Can move the mouse, type and change music") else tr("Najpierw zapyta o zgodę", "Will ask for permission first"), x.id in c.controllers, Ic.Pad, 16.dp) { ui.node.setController(x.id, it) } } }.toTypedArray())
         }
     }
     val language = @Composable {

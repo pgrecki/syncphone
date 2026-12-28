@@ -47,6 +47,7 @@ Postęp liczy strona, która prowadzi synchronizację, i razem z prośbą o plik
 | `Bus.kt` | D-Bus: ikona i menu przy zegarze, powiadomienia, portale |
 | `Telephone.kt` | Rozmowy przez Bluetooth i PipeWire |
 | `Control.kt`, `Video.kt`, `LiveDesk.kt`, `LivePicture.kt` | Sterowanie, obraz i dźwięk |
+| `ScreenOut.kt`, `PipeStream.kt` | Ekran laptopa dla telefonu: przechwytywanie i kodowanie |
 | `Film.kt` | Odtwarzacz filmów i ich miniatury, na bibliotekach FFmpeg |
 | `VirtualCamera.kt`, `CameraDesk.kt` | Telefon jako kamera |
 | `Cards.kt`, `Focus.kt`, `Radio.kt` | Karty na pulpicie, skupienie, blokada po odejściu |
@@ -56,6 +57,18 @@ Postęp liczy strona, która prowadzi synchronizację, i razem z prośbą o plik
 Menu ikony używa standardów StatusNotifierItem i dbusmenu, a rysuje je sam pulpit. Dlatego w Ubuntu ikonki pozycji są po prawej stronie. Panel potrafi przegapić sygnał o zmianie, więc przy otwieraniu menu program sprawdza, którą jego wersję panel ostatnio pobrał.
 
 Dane programu są w `~/.local/share/syncphone`. Zmienna `SYNCPHONE_DATA` wskazuje inne miejsce, a `SYNCPHONE_LOG=1` włącza dziennik w terminalu.
+
+### Ekran laptopa na telefonie
+
+Strumień `DESKTOP` w `Live.kt` niesie obraz do telefonu, a wiadomości z telefonu wracają tym samym połączeniem do `Control`. Pełna klatka H.264 zaczyna się od czterech bajtów z szerokością i wysokością, dzięki czemu telefon ustawia dekoder bez dodatkowych pytań.
+
+- **Wayland:** jedna sesja portalu RemoteDesktop daje i mysz, i ekran. Obraz przychodzi z PipeWire (`PipeStream`, przez JNA) tylko wtedy, gdy coś się zmieniło. Portal oddaje token, więc następnym razem nie pyta. Tokenu nie zapamiętujemy, gdy użytkownik pozwolił tylko patrzeć, bo wtedy nie dałoby się już włączyć sterowania.
+- **X11:** obraz pobiera `x11grab` z FFmpeg, kolejne zdjęcia są porównywane, a kursor dorysowujemy sami, bo użyta odmiana FFmpeg go nie obsługuje.
+- **Koder:** libopenh264, najwyżej 1920 punktów na dłuższym boku i 30 klatek na sekundę. Po ostatniej zmianie obraz jest kodowany jeszcze kilka razy, żeby tekst był ostry. Potem nieruchomy ekran nic nie wysyła.
+- **Zgody:** `viewers` w konfiguracji to telefony, które mogą widzieć ekran. Zgoda na sam touchpad (`controllers`) do tego nie wystarcza.
+- **Stary laptop:** wersja sprzed 3.0 nie zna tej prośby i milczy, więc po ośmiu sekundach telefon proponuje aktualizację.
+
+Dotyk zamienia na wiadomości funkcja `touches` w `DesktopScreen.kt`, a położenie i powiększenie obrazu liczy `Lens`. Miejsca są ułamkami ekranu od 0 do 1, więc rozdzielczość laptopa nie ma znaczenia.
 
 ### Filmy
 
@@ -69,6 +82,7 @@ Wspólne ekrany znają tylko interfejs `Movie` z `Host.kt`. Na laptopie `Film` m
 | `MainActivity.kt`, `ShareActivity.kt`, `AskActivity.kt` | Ekrany, „Udostępnij” i pytania |
 | `Automation.kt`, `Calls.kt` | Reguły, wyciszanie, połączenia i SMS-y |
 | `LivePhone.kt`, `VideoCoder.kt` | Ekran, kamera i dźwięk |
+| `DeskView.kt` | Ekran laptopa: sprzętowy dekoder i obraz |
 | `PhoneMovie.kt` | Odtwarzacz filmów (ExoPlayer) i ich miniatury |
 | `ControlService.kt`, `NoteService.kt` | Sterowanie telefonem i powiadomienia, tylko w wydaniu pełnym |
 | `Updater.kt` | Instalacja wersji otrzymanej z laptopa |

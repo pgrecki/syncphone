@@ -13,6 +13,7 @@
 - **Send anything in two clicks.** Right-click a file on the laptop, or tap Share on the phone.
 - **See and control your phone on the laptop.** Its screen opens in a window, with sound.
 - **Use your phone as a webcam and microphone** in the apps on your laptop.
+- **See and use your laptop from your phone.** Its screen appears on the phone: tap to click, pinch to zoom, type, and turn its sound on or off.
 - **Use your phone as a remote.** It becomes a touchpad, a keyboard, a music remote and a slide clicker.
 - **Take phone calls on the laptop**, through its own microphone and speakers.
 - **Read and answer phone notifications** without reaching for the phone.
@@ -50,14 +51,14 @@ Download the files from [Releases](https://github.com/pgrecki/syncphone/releases
 On Ubuntu or Debian, run this in the folder with the downloaded file:
 
 ```
-sudo apt install ./syncphone_2.9.0_amd64.deb
+sudo apt install ./syncphone_3.0.0_amd64.deb
 ```
 
 On other distributions, or without administrator rights:
 
 ```
-tar xzf syncphone-2.9.0-linux.tar.gz
-cd syncphone-2.9.0-linux
+tar xzf syncphone-3.0.0-linux.tar.gz
+cd syncphone-3.0.0-linux
 ./zainstaluj.sh
 ```
 
@@ -69,8 +70,8 @@ There are two editions. You can switch between them without losing your pairing 
 
 | File | How to install | What you get |
 |---|---|---|
-| `SyncPhone-2.9.0.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
-| `SyncPhone-2.9.0-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-2.9.0-pelna.apk` | Everything |
+| `SyncPhone-3.0.0.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
+| `SyncPhone-3.0.0-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-3.0.0-pelna.apk` | Everything |
 
 Why two? Google Play Protect blocks apps from outside the store that can read notifications or use accessibility features. The full edition needs both.
 

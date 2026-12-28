@@ -32,6 +32,8 @@ sealed interface Screen {
     data object Camera : Screen
     /** Telefon jako touchpad, pilot do muzyki i do prezentacji. */
     data object Control : Screen
+    /** Ekran laptopa na telefonie. */
+    data object Desktop : Screen
     /** Które powiadomienia telefonu widać na laptopie. */
     data object Notes : Screen
     /** Jednorazowe dodanie wirtualnej kamery na komputerze. */
@@ -87,6 +89,8 @@ class Ui(val node: Node, val host: Host) {
         node.live.find(on.key)?.send(LiveMsg("slide", k = k)); return true
     }
     fun live(peer: String, f: Feed, on: Boolean) { host.touched(peer, f, on); scope.launch(Dispatchers.IO) { node.live.want(peer, f, on) } }
+    /** Zaczyna od nowa, żeby druga strona jeszcze raz zapytała o zgodę. */
+    fun again(peer: String, f: Feed) { scope.launch(Dispatchers.IO) { node.live.want(peer, f, false); delay(300); node.live.want(peer, f, true) } }
 
     /** Zdjęcia i filmy oglądane na całym oknie; null, gdy podgląd jest zamknięty. */
     var album by mutableStateOf<Album?>(null)
@@ -207,6 +211,7 @@ fun App(ui: Ui) {
         if (screen == Screen.Film) FilmScreen(ui, s)
         else if (screen == Screen.Camera && ui.host.phone) PhoneCameraScreen(ui, s)
         else if (screen == Screen.Control) ControlScreen(ui, s)
+        else if (screen == Screen.Desktop) DesktopScreen(ui, s)
         else if (wide) Row { Rail(ui, if (first) Screen.Pair else screen); Box(Modifier.weight(1f).fillMaxHeight()) { body() } }
         else Column {
             Box(Modifier.weight(1f)) { body() }

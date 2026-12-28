@@ -128,7 +128,10 @@ class Node(
     fun setMirrorMuted(app: String, v: Boolean) = edit { it.copy(mirrorMuted = if (v) it.mirrorMuted + app else it.mirrorMuted - app) }
     fun setShowMirrored(v: Boolean) = edit { it.copy(showMirrored = v) }
     /** Zgoda na sterowanie tym komputerem z telefonu. */
-    fun setController(pid: String, on: Boolean) { edit { it.copy(controllers = if (on) it.controllers + pid else it.controllers - pid) }; if (!on) live.want(pid, Feed.CONTROL, false) }
+    fun setController(pid: String, on: Boolean) { edit { it.copy(controllers = if (on) it.controllers + pid else it.controllers - pid, viewers = if (on) it.viewers else it.viewers - pid) }; if (!on) { live.want(pid, Feed.CONTROL, false); live.want(pid, Feed.DESKTOP, false) } }
+    /** Zgoda na oglądanie tego ekranu; obejmuje sterowanie. */
+    fun setViewer(pid: String) = edit { it.copy(controllers = it.controllers + pid, viewers = it.viewers + pid) }
+    fun setViewToken(v: String?) = edit { it.copy(viewToken = v) }
     fun setControlToken(v: String?) = edit { it.copy(controlToken = v) }
     fun setNotes(v: Boolean) = edit { it.copy(notes = v) }
     fun setNoteApp(id: String, a: NoteApp) = edit { it.copy(noteApps = it.noteApps + (id to a)) }
@@ -1096,7 +1099,7 @@ class Node(
 
     private fun forgetPeer(pid: String) {
         for (f in config.folders) if (pid in f.shares) store(f).forgetPeer(pid)
-        edit { c -> c.copy(peers = c.peers.filter { it.id != pid }, offers = c.offers.filter { it.from != pid }, controllers = c.controllers - pid, outbox = c.outbox.filter { it.peer.id != pid },
+        edit { c -> c.copy(peers = c.peers.filter { it.id != pid }, offers = c.offers.filter { it.from != pid }, controllers = c.controllers - pid, viewers = c.viewers - pid, outbox = c.outbox.filter { it.peer.id != pid },
             folders = c.folders.map { it.copy(shares = it.shares - pid) }) }
         dirty.removeAll { it.second == pid }; lastHeard.remove(pid); mirrorBox.remove(pid); live.forget(pid); state.update { it.copy(live = it.live - pid, updates = it.updates - pid) }; gone(pid)
         holders.values.filter { it.first == pid }.forEach { it.second.close() }

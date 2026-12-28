@@ -74,6 +74,8 @@ interface Host {
     fun overPhoto(on: Boolean) {}
     /** Obraz z telefonu; null na telefonie. */
     val video: (@Composable (Modifier, Peer, LiveState) -> Unit)? get() = null
+    /** Obraz laptopa na telefonie; null na laptopie. */
+    val desk: DeskPicture? get() = null
     /** Cały ekran; telefon obraca przy tym obraz do poziomu, gdy film jest szeroki. */
     fun fullscreen(on: Boolean, wide: Boolean = true) {}
     /** Pasek stanu i nawigacji telefonu, chowany w trakcie filmu. */

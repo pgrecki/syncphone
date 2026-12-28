@@ -1,4 +1,4 @@
-SyncPhone używa bibliotek FFmpeg 8.1.2 (libavcodec, libavformat, libavutil, libswresample, libswscale) do obrazu z telefonu i filmów
+SyncPhone używa bibliotek FFmpeg 8.1.2 (libavcodec, libavdevice, libavformat, libavutil, libswresample, libswscale) do obrazu z telefonu, ekranu laptopa i filmów
 oraz nakładki JavaCPP Presets 1.5.14 (Bytedeco).
 
 FFmpeg jest rozpowszechniany na licencji GNU Lesser General Public License, wersja 2.1 lub nowsza.
@@ -8,4 +8,5 @@ w archiwum ffmpeg-*-linux-x86_64.jar, więc można je zastąpić własną wersj�
 Kod źródłowy FFmpeg:    https://ffmpeg.org/download.html
 Skrypty budowania:      https://github.com/bytedeco/javacpp-presets/tree/1.5.14/ffmpeg
 Treść licencji LGPL:    https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+OpenH264 (koder ekranu): Cisco, licencja BSD-2-Clause, https://www.openh264.org
 JavaCPP i nakładka:     Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

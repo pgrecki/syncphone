@@ -25,8 +25,12 @@ object FakeLive : LiveSide {
     }
     override fun stop(l: Live, f: Feed) { on[f] = false; println("STOP $f") }
     override fun changed(l: Live, f: Feed, on: Boolean) { println("$f $on"); bytes = 0; peak = 0 }
-    override fun frame(l: Live, f: Feed, flags: Int, time: Long, data: ByteArray) { bytes += data.size; for (i in 0 until data.size - 1 step 2) peak = maxOf(peak, kotlin.math.abs((data[i].toInt() and 255) or (data[i + 1].toInt() shl 8))) }
+    override fun frame(l: Live, f: Feed, flags: Int, time: Long, data: ByteArray) {
+        if (f == Feed.DESKTOP) { val key = flags and Live.KEY != 0; if (key) keys++; frames++; System.getenv("EKRAN")?.let { File(it).appendBytes(if (key) data.copyOfRange(4, data.size) else data) }; if (key) size = "${(data[0].toInt() and 255 shl 8) or (data[1].toInt() and 255)}x${(data[2].toInt() and 255 shl 8) or (data[3].toInt() and 255)}"; bytes += data.size; return }
+        bytes += data.size; for (i in 0 until data.size - 1 step 2) peak = maxOf(peak, kotlin.math.abs((data[i].toInt() and 255) or (data[i + 1].toInt() shl 8))) }
     override fun message(l: Live, m: LiveMsg) { println("WIADOMOŚĆ $m"); Live.cam(m)?.let { if (m.t == "setcam") { cam = it.copy(lenses = cam.lenses, hasLight = it.lens == 0); l.reportCam(cam) } }; if (m.t == "allow") l.reportControl(true, m.on) }
+    private var frames = 0; private var keys = 0; private var size = ""
+    fun seen() = "WIDAĆ $size, klatek $frames, pełnych $keys, $bytes bajtów"
     fun heard() = "SŁYCHAĆ $bytes bajtów, szczyt $peak"
     fun lock(l: Live) { on.keys.forEach { on[it] = false; l.report(it, Phase.OFF, Why.LOCKED) } }
 }
@@ -79,6 +83,7 @@ fun main(args: Array<String>) {
             "auto" -> node.config.folders.forEach { node.setAutomatic(it.id, x[1] == "on") }
             "lock" -> FakeLive.lock(node.live.find(node.config.peers[0].id)!!)
             "turn" -> FakeLive.turn = x[1].toInt()
+            "seen" -> println(FakeLive.seen())
             "heard" -> println(FakeLive.heard())
             "want" -> node.live.want(node.config.peers[0].id, Feed.valueOf(x[1]), x[2] == "on")
             "accept" -> node.config.offers.forEach { node.acceptOffer(it.folderId) }

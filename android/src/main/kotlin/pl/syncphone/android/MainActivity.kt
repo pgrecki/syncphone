@@ -112,6 +112,7 @@ class PhoneHost(private val app: Application) : Host {
     override fun setVolume(f: Feed, v: Float) = try { audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(v * audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0) } catch (_: SecurityException) {}
     override fun touched(peer: String, f: Feed, on: Boolean) = LivePhone.touched(peer, f, on)
     override val camera: (@Composable (Modifier, Peer, LiveState) -> Unit) = { m, _, s -> CameraView(m, s) }
+    override val desk get() = DeskView
     override fun setCam(peer: String, c: Cam) = LivePhone.main.post { Calls.set(peer, c) }.let {}
     override val whole = BuildConfig.FULL
     override val version get() = BuildConfig.VERSION_NAME

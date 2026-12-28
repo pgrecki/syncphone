@@ -93,7 +93,8 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     override fun addCamera() = VirtualCamera.install()
     override fun answerControl(peer: String, ok: Boolean) {
         val l = ui.node.live.find(peer) ?: return
-        if (ok) { ui.node.setController(peer, true); live.begin(l) } else l.report(Feed.CONTROL, Phase.OFF, Why.DENIED)
+        val f = if (l.state.of(Feed.DESKTOP).phase == Phase.ASKING) Feed.DESKTOP else Feed.CONTROL
+        if (ok) { if (f == Feed.DESKTOP) ui.node.setViewer(peer) else ui.node.setController(peer, true); live.begin(l, f) } else { live.stop(l, f); l.report(f, Phase.OFF, Why.DENIED) }
     }
     override fun control(peer: String, on: Boolean) { ui.node.live.find(peer)?.send(LiveMsg("allow", on = on)); if (on && ui.node.flow.value.live[peer]?.canControl == false) ui.message = tr("Dokończ na telefonie: włącz tam „SyncPhone: sterowanie”.", "Finish on the phone: turn on “SyncPhone: control” there.") }
     override val phone = false
@@ -123,7 +124,7 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     override fun movie(path: String): Movie = Film(path)
     /** Pulpit potrafi odpowiadać z opóźnieniem, a kolejność próśb musi zostać. */
     private val patient = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "syncphone-ekran").apply { isDaemon = true } }
-    override fun awake(on: Boolean) { patient.execute { desktop.awake(on) } }
+    override fun awake(on: Boolean) { patient.execute { desktop.awake("film", on) } }
 
     private fun choose(folder: Boolean, done: (List<File>) -> Unit) = Thread {
         val r = desktop.choose(folder)?.map(::File) ?: run {
@@ -191,14 +192,14 @@ fun main(args: Array<String>) {
     val env = LinuxEnv(live, notes, focus, guard, phoneCall, { desktop }) { later { ui.movie?.pause() } }
     node = Node(dir, env)
     live.boss = object : LiveDesk.Boss {
-        override fun allowed(pid: String) = pid in node.config.controllers
+        override fun allowed(pid: String, f: Feed) = pid in if (f == Feed.DESKTOP) node.config.viewers else node.config.controllers
         private val asking = java.util.concurrent.ConcurrentHashMap<String, Long>()
-        override fun ask(l: Live) {
-            desktop.noteShow(0, tr("${l.name} chce sterować tym laptopem", "${l.name} wants to control this laptop"), tr("Otwórz SyncPhone, żeby odpowiedzieć.", "Open SyncPhone to respond."), listOf("default" to tr("Zobacz", "View"), "zobacz" to tr("Zobacz", "View")))?.let { asking[l.pid] = it }
+        override fun ask(l: Live, f: Feed) {
+            desktop.noteShow(0, if (f == Feed.DESKTOP) tr("${l.name} chce widzieć ten ekran i sterować laptopem", "${l.name} wants to see this screen and control the laptop") else tr("${l.name} chce sterować tym laptopem", "${l.name} wants to control this laptop"), tr("Otwórz SyncPhone, żeby odpowiedzieć.", "Open SyncPhone to respond."), listOf("default" to tr("Zobacz", "View"), "zobacz" to tr("Zobacz", "View")))?.let { asking[l.pid] = it }
             later { ui.livePeer = l.pid; ui.tab(Screen.Live); visible = true; raise++ }
         }
         override fun asked(l: Live) { asking.remove(l.pid)?.let(desktop::noteClose) }
-        override fun control(l: Live): Control { asked(l); return Control(desktop, l, ::systemScale, { node.config.controlToken }, node::setControlToken, env::log) }
+        override fun control(l: Live, f: Feed): Control { asked(l); return if (f == Feed.DESKTOP) Control(desktop, l, f, ::systemScale, { node.config.viewToken }, node::setViewToken, env::log) else Control(desktop, l, f, ::systemScale, { node.config.controlToken }, node::setControlToken, env::log) }
     }
     var newsId = 0L
     val updater = Updater(env.downloads(), System.getProperty("jpackage.app-path")) { v -> desktop.noteShow(0, tr("Nowa wersja SyncPhone $v", "New SyncPhone version $v"), tr("Jest w Pobranych. Otwórz SyncPhone, żeby ją zainstalować.", "It's in Downloads. Open SyncPhone to install it."), listOf("default" to tr("Otwórz", "Open"), "zobacz" to tr("Otwórz", "Open")))?.let { newsId = it } }
@@ -324,7 +325,7 @@ private fun handOver(node: Node, link: String?, desktop: Desktop) {
     try { node.sendLink(to.id, link); desktop.notify(tr("Strona czeka na ${to.name}", "The page is waiting on ${to.name}"), shortLink(link)) } catch (e: SyncException) { desktop.notify(tr("Nie wysłano strony", "The page wasn't sent"), e.message ?: "") }
 }
 
-private val figtree = FontFamily(Font("font/figtree_400.ttf", FontWeight.Normal), Font("font/figtree_700.ttf", FontWeight.Bold))
+internal val figtree = FontFamily(Font("font/figtree_400.ttf", FontWeight.Normal), Font("font/figtree_700.ttf", FontWeight.Bold))
 
 private const val DPI = "gnome.Xft/DPI"
 private const val BASE = 1.12f

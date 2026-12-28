@@ -179,13 +179,14 @@ object LivePhone : LiveSide {
 
     // ---- odbiór ----
     override fun changed(l: Live, f: Feed, on: Boolean) {
-        if (f == Feed.CONTROL) { main.post { try { if (on) quick.acquire() else if (quick.isHeld) quick.release() } catch (_: Exception) {} }; return }
+        if (f == Feed.DESKTOP) DeskView.turn(l, on)
+        if (f == Feed.CONTROL || f == Feed.DESKTOP) { main.post { try { if (on) quick.acquire() else if (quick.isHeld) quick.release() } catch (_: Exception) {} }; return }
         if (f != Feed.COMPUTER_SOUND) return
         players.remove(l.pid)?.close()
         if (on) try { players[l.pid] = SoundPlayer(app) { Hub.node?.live?.want(l.pid, f, false) } } catch (e: Exception) { android.util.Log.w("SyncPhone", "głośnik: $e") }
         main.post { LiveService.refresh() }
     }
-    override fun frame(l: Live, f: Feed, flags: Int, time: Long, data: ByteArray) { players[l.pid]?.play(data) }
+    override fun frame(l: Live, f: Feed, flags: Int, time: Long, data: ByteArray) { if (f == Feed.DESKTOP) DeskView.frame(l, flags and Live.KEY != 0, time, data) else players[l.pid]?.play(data) }
 
     override fun message(l: Live, m: LiveMsg) {
         when (m.t) {

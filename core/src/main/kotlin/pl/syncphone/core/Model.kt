@@ -96,6 +96,9 @@ data class Config(
     val controllers: Set<String> = emptySet(),
     /** Komputer: dzięki temu pulpit nie pyta o sterowanie za każdym razem. */
     val controlToken: String? = null,
+    /** Komputer: telefony, które mogą też oglądać jego ekran, i osobna zgoda pulpitu na obraz. */
+    val viewers: Set<String> = emptySet(),
+    val viewToken: String? = null,
     /** Telefon: pokazuj powiadomienia na moim komputerze. */
     val notes: Boolean = false,
     /** Telefon: aplikacje do rozmów, każda z własnym przełącznikiem. */

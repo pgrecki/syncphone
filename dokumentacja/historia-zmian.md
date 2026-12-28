@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 3.0.0 (28 grudnia 2026)
+- Ekran laptopa na telefonie: „Na żywo”, a potem „Zobacz ekran laptopa”. Działa w domowej sieci.
+- Stuknięcie klika w tym samym miejscu na laptopie. Jest też prawy przycisk, przeciąganie, przewijanie i powiększanie dwoma palcami.
+- Klawiatura telefonu pisze na laptopie, razem z polskimi literami oraz skrótami z Ctrl, Alt i Super.
+- Głośniczek włącza dźwięk laptopa na telefonie i go wycisza.
+- Laptop pyta o zgodę za pierwszym razem i nie usypia, dopóki telefon ogląda jego ekran.
+- Obie strony muszą mieć wersję 3.0.
+
 ## 2.9.0 (27 grudnia 2026)
 - Filmy odtwarzają się w programie, na laptopie i na telefonie, w tym samym podglądzie co zdjęcia.
 - Suwak z przewijaniem, pauza, głośność i pełny ekran. Obraz ustawia się tak, jak trzymano telefon przy nagrywaniu.

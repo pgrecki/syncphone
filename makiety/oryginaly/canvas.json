@@ -11,6 +11,10 @@
  },
  "pages": [
   {
+   "id": "v30",
+   "name": "Wersja 3.0: ekran laptopa na telefonie"
+  },
+  {
    "id": "v26",
    "name": "Szybki panel przy zegarze"
   },
@@ -1077,6 +1081,62 @@
    "expand": "fill",
    "is_interactive": true,
    "page": "v26"
+  },
+  "V6-TelKomputer.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ekran laptopa",
+   "page": "v30"
+  },
+  "V6-TelKomputerPisanie.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Pisanie i skróty",
+   "page": "v30"
+  },
+  "V6-TelKomputerPoziom.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 844,
+   "h": 390,
+   "title": "Poziomo, z dźwiękiem",
+   "page": "v30"
+  },
+  "V6-TelNaZywo-Jasny.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Na żywo",
+   "page": "v30"
+  },
+  "V6-KompZgoda-Jasny.dc.html": {
+   "x": 2340,
+   "y": 0,
+   "w": 1200,
+   "h": 600,
+   "title": "Zgoda na laptopie",
+   "page": "v30"
+  },
+  "V6-TelNaZywo-Ciemny.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 390,
+   "h": 844,
+   "title": "Na żywo",
+   "page": "v30"
+  },
+  "V6-KompZgoda-Ciemny.dc.html": {
+   "x": 2340,
+   "y": 1000,
+   "w": 1200,
+   "h": 600,
+   "title": "Zgoda na laptopie",
+   "page": "v30"
   }
  },
  "order": [
