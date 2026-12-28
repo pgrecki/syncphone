@@ -2,6 +2,7 @@ package pl.syncphone.android
 
 import android.graphics.SurfaceTexture
 import android.media.MediaCodec
+import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.os.Handler
@@ -65,8 +66,11 @@ object DeskView : DeskPicture, TextureView.SurfaceTextureListener {
         try {
             c = if (name != null) MediaCodec.createByCodecName(name) else MediaCodec.createDecoderByType("video/avc")
             c.setCallback(Pump(), hand)
+            // Android 11 odrzuca całą konfigurację, gdy dekoder nie zna tego ustawienia.
+            val quick = c.codecInfo.getCapabilitiesForType("video/avc").isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)
             c.configure(plain.apply {
-                setInteger(MediaFormat.KEY_LOW_LATENCY, 1); setInteger(MediaFormat.KEY_PRIORITY, 0); setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, maxOf(nw * nh, 1 shl 20))
+                if (quick) setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+                setInteger(MediaFormat.KEY_PRIORITY, 0); setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, maxOf(nw * nh, 1 shl 20))
                 head(first)?.let { setByteBuffer("csd-0", ByteBuffer.wrap(it)) }
             }, s, null, 0)
             c.start()
