@@ -52,6 +52,7 @@ Postęp liczy strona, która prowadzi synchronizację, i razem z prośbą o plik
 | `VirtualCamera.kt`, `CameraDesk.kt` | Telefon jako kamera |
 | `Cards.kt`, `Focus.kt`, `Radio.kt` | Karty na pulpicie, skupienie, blokada po odejściu |
 | `Mirror.kt`, `PhoneNotes.kt` | Powiadomienia w obie strony |
+| `NoteButtons.kt`, `resources/rozszerzenie` | Rozszerzenie GNOME, które naciska przyciski cudzych powiadomień. Program dostaje sygnał od samego GNOME, bo podrobiony od innego programu jest odrzucany. Usługa `pl.syncphone.Przyciski` jest widoczna tylko w sesji użytkownika, a telefon może nacisnąć wyłącznie to, co wcześniej dostał |
 | `Updater.kt` | Rozpoznanie i instalacja nowej wersji |
 
 Menu ikony używa standardów StatusNotifierItem i dbusmenu, a rysuje je sam pulpit. Dlatego w Ubuntu ikonki pozycji są po prawej stronie. Panel potrafi przegapić sygnał o zmianie, więc przy otwieraniu menu program sprawdza, którą jego wersję panel ostatnio pobrał.
@@ -84,5 +85,6 @@ Wspólne ekrany znają tylko interfejs `Movie` z `Host.kt`. Na laptopie `Film` m
 | `LivePhone.kt`, `VideoCoder.kt` | Ekran, kamera i dźwięk |
 | `DeskView.kt` | Ekran laptopa: sprzętowy dekoder i obraz |
 | `PhoneMovie.kt` | Odtwarzacz filmów (ExoPlayer) i ich miniatury |
+| `LaptopNotes.kt` | Powiadomienia z laptopa i ich przyciski |
 | `ControlService.kt`, `NoteService.kt` | Sterowanie telefonem i powiadomienia, tylko w wydaniu pełnym |
 | `Updater.kt` | Instalacja wersji otrzymanej z laptopa |

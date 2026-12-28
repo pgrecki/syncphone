@@ -60,7 +60,8 @@ fun main(args: Array<String>) {
         private val people = listOf(Person("Ania Kowalska", "+48600700800"), Person("Andrzej Nowak", "501 502 503"), Person("Mama", "+48111222333"), Person("Przychodnia Zdrowie", "22 555 01 01"))
         override fun who(number: String) = people.find { it.number.filter(Char::isDigit).takeLast(9) == number.filter(Char::isDigit).takeLast(9) }?.name
         override fun people(text: String) = if (FakeLive.answer == "nie") null else people.filter { p -> p.name.split(' ').any { it.startsWith(text, true) } || text.filter(Char::isDigit).let { it.isNotEmpty() && it in p.number.filter(Char::isDigit) } }
-        override fun mirrored(from: String, app: String, title: String, text: String) = println("LUSTRO $app | $title | $text")
+        override fun mirrored(peer: Peer, n: DeskNote) = println("LUSTRO ${n.app} | ${n.title} | ${n.text} | ${n.key} ${n.acts} ${n.open}")
+        override fun mirroredGone(peer: Peer, key: String) = println("ZAMKNIĘTE $key")
     }, 0, false, 1000, 500)
     node.start(); println("GOTOWE ${node.id}")
     for (l in generateSequence(::readLine)) try {
@@ -79,6 +80,7 @@ fun main(args: Array<String>) {
             "call" -> node.automat.call(PhoneCall(CallState.valueOf(x[1]), x.getOrNull(2), x.size > 2, true))
             "focus" -> node.automat.focusSeen(x[1] == "on")
             "rules" -> println(node.config.rules)
+            "press" -> { node.pressNote(node.config.peers[0].id, x[1], x[2].substringBefore(' ').toInt(), x[2].substringAfter(' ', "")); println("NACIŚNIĘTE") }
             "gone" -> node.noteGone(x[1])
             "auto" -> node.config.folders.forEach { node.setAutomatic(it.id, x[1] == "on") }
             "lock" -> FakeLive.lock(node.live.find(node.config.peers[0].id)!!)

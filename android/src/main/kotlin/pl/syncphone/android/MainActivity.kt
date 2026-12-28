@@ -240,6 +240,11 @@ class MainActivity : ComponentActivity() {
     private fun take(i: Intent?) {
         val ui = Hub.ui ?: return
         if (i?.action == "pl.syncphone.WYSLIJ") { ui.sendTo = i.getStringExtra("dokad"); ui.tab(Screen.Send); setIntent(Intent(this, MainActivity::class.java)); return }
+        if (i?.action == LaptopNotes.OPEN) {
+            val p = LaptopNotes.read(i)?.takeIf { LaptopNotes.trusted(this, i) }; setIntent(Intent(this, MainActivity::class.java)); ui.tab(Screen.Live)
+            if (p != null) ui.run { val trouble = LaptopNotes.press(applicationContext, p); if (trouble != null) ui.message = trouble else runOnUiThread { ui.livePeer = p.peer; ui.go(Screen.Desktop) } }
+            return
+        }
         if (i?.action == Calls.OPEN) { ui.tab(Screen.Live); ui.go(Screen.Camera); setIntent(Intent(this, MainActivity::class.java)); return }
         if (i?.action == Updater.OPEN) { ui.tab(Screen.Start); update(); setIntent(Intent(this, MainActivity::class.java)); return }
         if (i?.action == Automation.OPEN) { ui.tab(Screen.Rules); setIntent(Intent(this, MainActivity::class.java)); return }

@@ -72,6 +72,7 @@
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
         <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <receiver android:name=".PressReceiver" android:exported="false" />
         <receiver android:name=".BellReceiver" android:exported="false" />
         <receiver android:name=".WakeReceiver" android:exported="false" />
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.pliki" android:exported="false" android:grantUriPermissions="true">

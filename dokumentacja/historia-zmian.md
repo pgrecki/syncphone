@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 3.1.0 (28 grudnia 2026)
+- Powiadomienia z laptopa mają na telefonie swoje przyciski, na przykład „Odpowiedz” albo „Usuń”. Naciśnięcie działa tak jak na laptopie.
+- „Otwórz i pokaż ekran” otwiera powiadomienie na laptopie i od razu pokazuje jego ekran na telefonie, więc można tam odpisać.
+- Powiadomienie zamknięte na laptopie znika też z telefonu, jeśli miało przyciski.
+- Przyciski wymagają GNOME 46 lub nowszego (Ubuntu 24.04) i włączenia w „Ustawieniach” na laptopie, a potem ponownego zalogowania.
+
 ## 3.0.0 (28 grudnia 2026)
 - Ekran laptopa na telefonie: „Na żywo”, a potem „Zobacz ekran laptopa”. Działa w domowej sieci.
 - Stuknięcie klika w tym samym miejscu na laptopie. Jest też prawy przycisk, przeciąganie, przewijanie i powiększanie dwoma palcami.

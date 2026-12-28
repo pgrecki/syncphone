@@ -1,0 +1,8 @@
+{
+  "uuid": "powiadomienia@syncphone",
+  "name": "SyncPhone",
+  "description": "Pozwala telefonowi nacisnąć przycisk powiadomienia na tym komputerze. / Lets the phone press a notification button on this computer.",
+  "url": "https://github.com/pgrecki/syncphone",
+  "session-modes": ["user", "unlock-dialog"],
+  "shell-version": ["46", "47", "48", "49", "50", "51", "52", "53", "54", "55"]
+}

@@ -22,7 +22,7 @@ class RulesTest {
         override fun callAct(what: String, text: String?): Boolean? = if (what == "stare") null else { log += "$what $text"; true }
         override fun newPhotos(since: Long) = File(home, "DCIM").listFiles()?.filter { it.lastModified() > since } ?: emptyList()
         override fun place(t: Tidy) = File(home, "Miejsca/$t"); override fun near(peer: Peer) = (if (signal == null) Near.SILENT else Near.NEAR) to signal
-        override fun mirrored(from: String, app: String, title: String, text: String) { log += "$title: $text" }
+        override fun mirrored(peer: Peer, n: DeskNote) { log += "${n.title}: ${n.text}" }
         override fun beaconSilent(peer: Peer) { log += "bez Bluetooth" }
         val node = Node(File(tmp, "$name/data"), this, 0, false, 200, 100).also { it.start() }
     }

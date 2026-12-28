@@ -8,14 +8,14 @@
 
 ## Instalacja
 
-**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_3.0.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-3.0.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
+**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_3.1.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-3.1.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
 
 **Telefon:** są dwa wydania. Można przechodzić między nimi bez utraty połączenia i folderów.
 
 | Wydanie | Jak zainstalować | Różnica |
 |---|---|---|
-| `SyncPhone-3.0.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
-| `SyncPhone-3.0.0-pelna.apk` | Kablem: `adb install -r SyncPhone-3.0.0-pelna.apk` | Wszystkie funkcje |
+| `SyncPhone-3.1.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
+| `SyncPhone-3.1.0-pelna.apk` | Kablem: `adb install -r SyncPhone-3.1.0-pelna.apk` | Wszystkie funkcje |
 
 Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplikacja ma dostęp do powiadomień albo ułatwień dostępu.
 
@@ -31,6 +31,7 @@ Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplika
 - **Osoby:** folder możesz udostępnić komuś w tej samej sieci, do oglądania albo dodawania.
 - **Na żywo:** ekran telefonu w oknie laptopa, dźwięk w jedną lub drugą stronę, telefon jako kamera i mikrofon, sterowanie laptopem z telefonu.
 - **Ekran laptopa na telefonie:** w telefonie wybierz „Na żywo” → „Zobacz ekran laptopa”. Za pierwszym razem na laptopie kliknij „Zezwól”, a w oknie systemu włącz „Zdalne sterowanie” i kliknij „Udostępnij”. Potem telefon łączy się już sam. Laptop musi być włączony i odblokowany.
+- **Przyciski powiadomień laptopa:** na laptopie otwórz „Ustawienia”, włącz „Pokazuj powiadomienia komputera na telefonie”, a potem „Przyciski powiadomień na telefonie”. Wyloguj się z Ubuntu i zaloguj ponownie. Potrzebny jest GNOME 46 lub nowszy (Ubuntu 24.04). Telefon pokazuje najwyżej trzy przyciski, a zablokowany najpierw prosi o odblokowanie. „Otwórz i pokaż ekran” pozwala odpisać przez ekran laptopa.
 - **Rozmowy:** laptop działa jak zestaw głośnomówiący. Wymaga PipeWire 1.4 (Ubuntu 25.10 lub nowsze) i telefonu sparowanego przez Bluetooth.
 - **Reguły:** na przykład muzyka cichnie, gdy ktoś dzwoni, albo laptop blokuje się, gdy odejdziesz z telefonem. Na początku wszystkie są wyłączone.
 

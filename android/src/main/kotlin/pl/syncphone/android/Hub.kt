@@ -124,14 +124,6 @@ object Hub {
         Unit
     } catch (_: Exception) {}
 
-    /** To samo powiadomienie z tego samego programu zastępuje poprzednie, zamiast się mnożyć. */
-    fun mirrored(from: String, program: String, title: String, text: String) {
-        val head = title.ifBlank { program }
-        app.getSystemService(NotificationManager::class.java).notify("komputer|$program|$title", 2, Notification.Builder(app, MIRROR).setSmallIcon(R.drawable.ic_stat).setContentTitle(head).setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text)).setSubText(if (title.isBlank()) from else "$program, $from").setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setContentIntent(PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
-    }
-
     fun link(from: String, url: String) = app.getSystemService(NotificationManager::class.java).notify(3, Notification.Builder(app, NEWS).setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("Strona z $from", "Page from $from")).setContentText(url).setAutoCancel(true)
         .setContentIntent(PendingIntent.getActivity(app, 3, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
 
@@ -174,7 +166,8 @@ private class PhoneEnv(val c: Context) : Env {
     override fun quietNow() = Automation.quietNow(c)
     override fun setQuiet(on: Boolean) = Automation.setQuiet(c, on)
     override fun openLink(from: String, url: String) = Hub.link(from, url)
-    override fun mirrored(from: String, app: String, title: String, text: String) = Hub.mirrored(from, app, title, text)
+    override fun mirrored(peer: Peer, n: DeskNote) = LaptopNotes.show(c, peer, n)
+    override fun mirroredGone(peer: Peer, key: String) = LaptopNotes.gone(c, peer.id, key)
     override fun answerNote(key: String, text: String) = NoteService.reply(key, text)
     override fun setFocus(on: Boolean) = Automation.focus(on)
     override fun who(number: String) = Automation.contact(number)
