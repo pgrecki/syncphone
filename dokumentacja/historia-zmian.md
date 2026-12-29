@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 3.1.1 (29 grudnia 2026)
+- Filmy na telefonie odtwarza sam Android, bez dodatkowej biblioteki. Przez nią jeden ze skanerów na VirusTotal błędnie podejrzewał aplikację. Rzadszych formatów telefon może już nie odtworzyć, wtedy pojawi się „Otwórz inaczej”.
+
 ## 3.1.0 (28 grudnia 2026)
 - Powiadomienia z laptopa mają na telefonie swoje przyciski, na przykład „Odpowiedz” albo „Usuń”. Naciśnięcie działa tak jak na laptopie.
 - „Otwórz i pokaż ekran” otwiera powiadomienie na laptopie i od razu pokazuje jego ekran na telefonie, więc można tam odpisać.

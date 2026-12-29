@@ -84,7 +84,7 @@ Wspólne ekrany znają tylko interfejs `Movie` z `Host.kt`. Na laptopie `Film` m
 | `Automation.kt`, `Calls.kt` | Reguły, wyciszanie, połączenia i SMS-y |
 | `LivePhone.kt`, `VideoCoder.kt` | Ekran, kamera i dźwięk |
 | `DeskView.kt` | Ekran laptopa: sprzętowy dekoder i obraz |
-| `PhoneMovie.kt` | Odtwarzacz filmów (ExoPlayer) i ich miniatury |
+| `PhoneMovie.kt` | Odtwarzacz filmów (wbudowany w Androida `MediaPlayer`) i ich miniatury |
 | `LaptopNotes.kt` | Powiadomienia z laptopa i ich przyciski |
 | `ControlService.kt`, `NoteService.kt` | Sterowanie telefonem i powiadomienia, tylko w wydaniu pełnym |
 | `Updater.kt` | Instalacja wersji otrzymanej z laptopa |

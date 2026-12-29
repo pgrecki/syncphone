@@ -49,7 +49,7 @@ class DesktopScreenTest {
     }
     private val pc = Side("ThinkPad", Kind.COMPUTER); private val tel = Side("Pixel 8", Kind.PHONE)
     private inner class Screenless(override val phone: Boolean) : Host {
-        override val version = "3.1.0"
+        override val version = "3.1.1"
         override fun thumbnail(path: String, px: Int): ImageBitmap? = null
         override fun decode(bytes: ByteArray): ImageBitmap? = null
         override fun picture(path: String): ImageBitmap? = null

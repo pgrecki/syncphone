@@ -8,14 +8,14 @@
 
 ## Instalacja
 
-**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_3.1.0_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-3.1.0-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
+**Laptop:** w folderze z pobranym plikiem uruchom `sudo apt install ./syncphone_3.1.1_amd64.deb`. Bez uprawnień administratora rozpakuj `syncphone-3.1.1-linux.tar.gz` i uruchom `./zainstaluj.sh`. Usuwa się go poleceniem `./zainstaluj.sh --usun`.
 
 **Telefon:** są dwa wydania. Można przechodzić między nimi bez utraty połączenia i folderów.
 
 | Wydanie | Jak zainstalować | Różnica |
 |---|---|---|
-| `SyncPhone-3.1.0.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
-| `SyncPhone-3.1.0-pelna.apk` | Kablem: `adb install -r SyncPhone-3.1.0-pelna.apk` | Wszystkie funkcje |
+| `SyncPhone-3.1.1.apk` | Otwórz plik na telefonie | Bez powiadomień z telefonu na laptopie i bez sterowania telefonem z laptopa |
+| `SyncPhone-3.1.1-pelna.apk` | Kablem: `adb install -r SyncPhone-3.1.1-pelna.apk` | Wszystkie funkcje |
 
 Skąd podział: Google Play Protect blokuje instalację spoza sklepu, gdy aplikacja ma dostęp do powiadomień albo ułatwień dostępu.
 

@@ -51,14 +51,14 @@ Download the files from [Releases](https://github.com/pgrecki/syncphone/releases
 On Ubuntu or Debian, run this in the folder with the downloaded file:
 
 ```
-sudo apt install ./syncphone_3.1.0_amd64.deb
+sudo apt install ./syncphone_3.1.1_amd64.deb
 ```
 
 On other distributions, or without administrator rights:
 
 ```
-tar xzf syncphone-3.1.0-linux.tar.gz
-cd syncphone-3.1.0-linux
+tar xzf syncphone-3.1.1-linux.tar.gz
+cd syncphone-3.1.1-linux
 ./zainstaluj.sh
 ```
 
@@ -70,8 +70,8 @@ There are two editions. You can switch between them without losing your pairing 
 
 | File | How to install | What you get |
 |---|---|---|
-| `SyncPhone-3.1.0.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
-| `SyncPhone-3.1.0-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-3.1.0-pelna.apk` | Everything |
+| `SyncPhone-3.1.1.apk` | Open it on the phone | Everything except phone notifications on the laptop and controlling the phone from the laptop |
+| `SyncPhone-3.1.1-pelna.apk` (full) | Over USB with [adb](https://developer.android.com/tools/adb): `adb install -r SyncPhone-3.1.1-pelna.apk` | Everything |
 
 Why two? Google Play Protect blocks apps from outside the store that can read notifications or use accessibility features. The full edition needs both.
 
