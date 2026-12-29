@@ -63,12 +63,13 @@ class PhoneMovie(private val c: Context, path: String) : Movie {
     private fun fail() { failed = true; playing = false; ready = false; if (!closed) player.reset() }
     private fun halt() { playing = false; if (ready && !closed) player.pause() }
 
-    override fun at() = target ?: if (ready && !closed) maxOf(0, player.currentPosition).toLong() else 0
+    override fun at() = target ?: if (ended) length else if (ready && !closed) maxOf(0, player.currentPosition).toLong() else 0
     override fun play() {
         if (closed || failed) return
         held = false
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { halt(); return }
-        ended = false; playing = true; if (ready) player.start()
+        if (ended) seek(0)
+        playing = true; if (ready) player.start()
     }
     override fun pause() { held = false; halt() }
     override fun seek(ms: Long, rough: Boolean) {
@@ -76,6 +77,8 @@ class PhoneMovie(private val c: Context, path: String) : Movie {
         val to = if (length > 0) ms.coerceIn(0, length) else maxOf(0, ms); target = to; ended = false
         if (ready) player.seekTo(to, if (rough) MediaPlayer.SEEK_CLOSEST_SYNC else MediaPlayer.SEEK_CLOSEST)
     }
+    /** Pokazuje od nowa bieżącą klatkę. Za ostatnią klatką nie ma już obrazu, więc koniec filmu to chwila przed nim. */
+    private fun redraw() { if (ended) player.seekTo(maxOf(0, length - 300), MediaPlayer.SEEK_CLOSEST) else seek(at()) }
     override fun close() { if (closed) return; closed = true; c.unregisterReceiver(unplugged); audio.abandonAudioFocusRequest(focus); player.release() }
 
     @Composable
@@ -86,7 +89,7 @@ class PhoneMovie(private val c: Context, path: String) : Movie {
                 if (closed) return
                 player.setDisplay(h)
                 // Zatrzymany film sam nie narysuje obrazu na nowej warstwie, np. po obróceniu telefonu.
-                if (ready && !playing) seek(at())
+                if (ready && !playing) redraw()
             }
             override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, t: Int) {}
             override fun surfaceDestroyed(h: SurfaceHolder) { if (!closed) player.setDisplay(null) }
