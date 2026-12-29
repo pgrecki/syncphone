@@ -100,11 +100,20 @@ object Hub {
     fun rest() { if (!screen && !LivePhone.busy && node?.let { !it.config.background && !it.isWorking() } == true) stop() }
 
     /** Na ekranie odświeżamy często, w tle oszczędzamy baterię i polegamy na sygnałach od systemu. */
-    fun onScreen(v: Boolean) { screen = v; pace(); if (v) node?.recheck(); LivePhone.main.removeCallbacks(tired); if (!v) LivePhone.main.postDelayed(tired, 5 * 60_000L) else resume() }
-    /** Pilot zostawiony w tle po chwili się rozłącza i wraca razem z ekranem. */
-    private var left: String? = null
-    private val tired = Runnable { val n = node ?: return@Runnable; n.flow.value.live.entries.find { it.value.of(Feed.CONTROL).phase != Phase.OFF }?.let { left = it.key; n.live.want(it.key, Feed.CONTROL, false) } }
-    private fun resume() { val l = left ?: return; left = null; ui?.let { if (it.stack.last() == pl.syncphone.ui.Screen.Control) it.live(l, Feed.CONTROL, true) } }
+    fun onScreen(v: Boolean) {
+        screen = v; pace(); if (v) node?.recheck()
+        for ((r, ms) in listOf(blind to 15_000L, tired to 5 * 60_000L)) { LivePhone.main.removeCallbacks(r); if (!v) LivePhone.main.postDelayed(r, ms) }
+        if (v) resume()
+    }
+    /** Pilot zostawiony w tle po chwili się rozłącza i wraca razem z ekranem. Obraz laptopa, na który nikt nie patrzy, znika szybciej. */
+    private var left: Pair<String, Feed>? = null
+    private val tired = Runnable { leave(Feed.CONTROL) }
+    private val blind: Runnable = object : Runnable { override fun run() {
+        // Dopóki laptop czeka na zgodę, użytkownik może być właśnie przy nim.
+        if (node?.flow?.value?.live?.values?.any { it.of(Feed.DESKTOP).phase == Phase.ASKING } == true) LivePhone.main.postDelayed(this, 15_000L) else leave(Feed.DESKTOP)
+    } }
+    private fun leave(f: Feed) { val n = node ?: return; n.flow.value.live.entries.find { it.value.of(f).phase != Phase.OFF }?.let { left = it.key to f; n.live.want(it.key, f, false) } }
+    private fun resume() { val (l, f) = left ?: return; left = null; ui?.let { if (it.stack.last() == if (f == Feed.DESKTOP) pl.syncphone.ui.Screen.Desktop else pl.syncphone.ui.Screen.Control) it.live(l, f, true) } }
     private fun pace() { node?.run { tickMs = if (screen) 10_000 else 60_000; pollMs = if (screen) 5_000 else 600_000 } }
 
     /** Nazwy komputerów wprost w systemowym „Udostępnij”. */
@@ -114,14 +123,6 @@ object Hub {
                 .setIntent(Intent(app, MainActivity::class.java).setAction("pl.syncphone.WYSLIJ").putExtra("dokad", id)).build() }.toMutableList()
         Unit
     } catch (_: Exception) {}
-
-    /** To samo powiadomienie z tego samego programu zastępuje poprzednie, zamiast się mnożyć. */
-    fun mirrored(from: String, program: String, title: String, text: String) {
-        val head = title.ifBlank { program }
-        app.getSystemService(NotificationManager::class.java).notify("komputer|$program|$title", 2, Notification.Builder(app, MIRROR).setSmallIcon(R.drawable.ic_stat).setContentTitle(head).setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text)).setSubText(if (title.isBlank()) from else "$program, $from").setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setContentIntent(PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
-    }
 
     fun link(from: String, url: String) = app.getSystemService(NotificationManager::class.java).notify(3, Notification.Builder(app, NEWS).setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("Strona z $from", "Page from $from")).setContentText(url).setAutoCancel(true)
         .setContentIntent(PendingIntent.getActivity(app, 3, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
@@ -165,7 +166,8 @@ private class PhoneEnv(val c: Context) : Env {
     override fun quietNow() = Automation.quietNow(c)
     override fun setQuiet(on: Boolean) = Automation.setQuiet(c, on)
     override fun openLink(from: String, url: String) = Hub.link(from, url)
-    override fun mirrored(from: String, app: String, title: String, text: String) = Hub.mirrored(from, app, title, text)
+    override fun mirrored(peer: Peer, n: DeskNote) = LaptopNotes.show(c, peer, n)
+    override fun mirroredGone(peer: Peer, key: String) = LaptopNotes.gone(c, peer.id, key)
     override fun answerNote(key: String, text: String) = NoteService.reply(key, text)
     override fun setFocus(on: Boolean) = Automation.focus(on)
     override fun who(number: String) = Automation.contact(number)

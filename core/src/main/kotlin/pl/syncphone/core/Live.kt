@@ -5,9 +5,13 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Strumienie „na żywo”; każdy ma stałe źródło, bo zawsze łączymy telefon z komputerem. */
 @Serializable
-enum class Feed(val fromPhone: Boolean) { SCREEN(true), PHONE_SOUND(true), COMPUTER_SOUND(false), CAMERA(true), MIC(true), CONTROL(false);
+enum class Feed(val fromPhone: Boolean) { SCREEN(true), PHONE_SOUND(true), COMPUTER_SOUND(false), CAMERA(true), MIC(true), CONTROL(false),
+    /** Ekran komputera na telefonie, razem ze sterowaniem. Pełna klatka zaczyna się od czterech bajtów z rozmiarem obrazu. */
+    DESKTOP(false);
     /** Do rozmów wideo: laptop widzi to jako kamerę i mikrofon. */
     val call get() = this == CAMERA || this == MIC
+    /** Obraz, a nie dźwięk: zaczyna się od pełnej klatki i wolno go przeskakiwać. */
+    val picture get() = this == SCREEN || this == CAMERA || this == DESKTOP
 }
 
 @Serializable
@@ -17,7 +21,7 @@ enum class Phase { OFF, ASKING, ON }
 @Serializable
 enum class Why { ENDED, LOCKED, DENIED, LOST, SILENT, UNSUPPORTED, FAILED }
 
-data class FeedState(val phase: Phase = Phase.OFF, val why: Why? = null, val since: Long = 0)
+data class FeedState(val phase: Phase = Phase.OFF, val why: Why? = null, val since: Long = 0, /** Źródło odebrało prośbę. */ val heard: Boolean = false)
 
 /** Ustawienia kamery telefonu; obowiązuje to, co powie telefon. */
 @Serializable
@@ -45,6 +49,9 @@ data class Desk(
     val locked: Boolean = false,
     /** Czy pulpit pozwala ruszać myszą i pisać. */
     val hands: Boolean = true,
+    /** Ile ekranów komputera można oglądać i który teraz widać. */
+    val screens: Int = 1,
+    val screen: Int = 0,
 )
 
 data class LiveState(
@@ -126,7 +133,7 @@ class Live internal constructor(private val hub: LiveHub, val pid: String) {
         synchronized(lock) {
             if (conn == null) { awaitKey += f.ordinal + 1; return }
             val o = Out(f.ordinal + 1, flags, time, data)
-            if (f == Feed.SCREEN || f == Feed.CAMERA) {
+            if (f.picture) {
                 if (flags and (KEY or CONFIG) != 0) awaitKey -= o.kind
                 else if (o.kind in awaitKey) return
                 else if (video.isNotEmpty() && o.at - video.first().at > 400_000_000L) {
@@ -196,7 +203,7 @@ class Live internal constructor(private val hub: LiveHub, val pid: String) {
             conn?.close(); conn = c; opener = mineOpen; lostAt = 0
             sound.clear(); video.clear()
             // Po ponownym połączeniu obraz zaczyna się od pełnej klatki.
-            awaitKey += Feed.SCREEN.ordinal + 1; awaitKey += Feed.CAMERA.ordinal + 1
+            for (f in Feed.entries) if (f.picture) awaitKey += f.ordinal + 1
             lock.notifyAll()
         }
         hub.edit(pid) { it.copy(lost = false) }
@@ -259,7 +266,7 @@ class Live internal constructor(private val hub: LiveHub, val pid: String) {
                 if (was.phase == Phase.OFF && now == Phase.OFF && was.why != null && m.why == Why.ENDED) return
                 // Źródło przedstawia się po połączeniu: jeszcze nie zna naszej prośby albo zaczęło od nowa i nic nie pamięta.
                 if (now == Phase.OFF && m.why == null && was.phase != Phase.ON) return
-                hub.set(pid, f, now, if (now == Phase.OFF && m.why == null) Why.LOST else m.why)
+                hub.set(pid, f, now, if (now == Phase.OFF && m.why == null) Why.LOST else m.why, true)
                 if ((was.phase == Phase.ON) != (now == Phase.ON)) hub.side?.changed(this, f, now == Phase.ON)
             }
             "key" -> if (f != null) hub.side?.needKey(this, f)
@@ -278,6 +285,8 @@ class Live internal constructor(private val hub: LiveHub, val pid: String) {
         for ((f, v) in s.feeds) if (v.phase == Phase.ASKING && now - v.since > if (hub.mine(f)) ASK else ASK + 5_000) {
             if (hub.mine(f)) { hub.side?.stop(this, f); report(f, Phase.OFF, Why.SILENT) } else { send(LiveMsg("want", f, on = false)); hub.set(pid, f, Phase.OFF, Why.SILENT) }
         }
+        // Starsza wersja nie zna tej prośby i milczy, zamiast odmówić.
+        s.of(Feed.DESKTOP).let { v -> if (v.phase == Phase.ASKING && !hub.mine(Feed.DESKTOP) && !v.heard && connected && now - v.since > DEAF) hub.set(pid, Feed.DESKTOP, Phase.OFF, Why.UNSUPPORTED) }
         val gone = synchronized(lock) { conn == null && !opening && lostAt > 0 && now - lostAt > GIVE_UP }
         if (gone) endAll(Why.LOST)
     }
@@ -301,6 +310,8 @@ class Live internal constructor(private val hub: LiveHub, val pid: String) {
         const val MIRROR = 16
         fun cam(m: LiveMsg): Cam? = try { m.s?.let { json.decodeFromString(Cam.serializer(), it) } } catch (_: IllegalArgumentException) { null }
         internal const val GIVE_UP = 20_000L
+        /** Po takim czasie bez żadnej odpowiedzi druga strona nie zna prośby. */
+        internal const val DEAF = 8_000L
         /** Ile czekamy na zgodę w telefonie. */
         internal const val ASK = 120_000L
     }
@@ -321,9 +332,9 @@ class LiveHub internal constructor(
     internal fun log(t: String) = env.log(t)
     internal fun mine(f: Feed) = f.fromPhone == (env.kind == Kind.PHONE)
 
-    internal fun set(pid: String, f: Feed, phase: Phase, why: Why?) = edit(pid) { s ->
+    internal fun set(pid: String, f: Feed, phase: Phase, why: Why?, heard: Boolean = false) = edit(pid) { s ->
         val old = s.of(f)
-        s.copy(feeds = s.feeds + (f to FeedState(phase, why, if (old.phase == phase) old.since else System.currentTimeMillis())))
+        s.copy(feeds = s.feeds + (f to FeedState(phase, why, if (old.phase == phase) old.since else System.currentTimeMillis(), heard)))
     }
 
     fun find(pid: String): Live? = all[pid]

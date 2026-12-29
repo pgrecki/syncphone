@@ -52,6 +52,8 @@ data class Msg(
     val names: List<String>? = null,
     val notes: List<ConflictNote>? = null,
     val title: String? = null,
+    /** Napisy na przyciskach powiadomienia z komputera. */
+    val acts: List<String>? = null,
     val battery: Int? = null,
     val manual: Boolean = false,
     val note: NoteKind? = null,

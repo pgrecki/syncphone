@@ -15,6 +15,9 @@ enum class Need { CALLS, FOCUS, BLUETOOTH, CONTACTS;
     val text get() = when (this) { CALLS -> tr("Android czeka na zgodę na połączenia i SMS-y", "Android needs permission for calls and text messages"); FOCUS -> tr("Android czeka na zgodę na „Nie przeszkadzać”", "Android needs permission for “Do Not Disturb”"); BLUETOOTH -> tr("Android czeka na zgodę na Bluetooth", "Android needs permission for Bluetooth"); CONTACTS -> tr("Rozmowy na laptopie: pozwól odczytać nazwy z kontaktów", "Calls on the laptop: allow reading names from your contacts") }
 }
 
+/** Przyciski powiadomień laptopa na telefonie: ten pulpit ich nie obsługuje, są wyłączone, czekają na ponowne zalogowanie albo działają. */
+enum class Buttons { NONE, OFF, LOGIN, ON }
+
 /** Ile razy zmniejszyć zdjęcie [w] na [h]: krótszy bok do [short], ale dłuższy nie większy niż [long], żeby panorama zmieściła się w pamięci. */
 fun shrink(w: Int, h: Int, short: Int, long: Int = Int.MAX_VALUE) = minOf(1f, short.toFloat() / minOf(w, h), long.toFloat() / maxOf(w, h))
 
@@ -70,10 +73,15 @@ interface Host {
     var autostart: Boolean?
     /** Czy ten system pozwala podejrzeć powiadomienia i pokazać je na telefonie. */
     val canMirror: Boolean get() = false
+    /** Pytają pulpit, więc wywołuj je poza wątkiem interfejsu. */
+    fun buttons(): Buttons = Buttons.NONE
+    fun setButtons(on: Boolean) {}
     /** Jasne ikony na pasku stanu, gdy leży na zdjęciu. */
     fun overPhoto(on: Boolean) {}
     /** Obraz z telefonu; null na telefonie. */
     val video: (@Composable (Modifier, Peer, LiveState) -> Unit)? get() = null
+    /** Obraz laptopa na telefonie; null na laptopie. */
+    val desk: DeskPicture? get() = null
     /** Cały ekran; telefon obraca przy tym obraz do poziomu, gdy film jest szeroki. */
     fun fullscreen(on: Boolean, wide: Boolean = true) {}
     /** Pasek stanu i nawigacji telefonu, chowany w trakcie filmu. */

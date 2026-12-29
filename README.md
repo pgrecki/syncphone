@@ -19,7 +19,7 @@ Urządzenia łączą się bezpośrednio. Nie ma serwera ani konta.
 | `desktop` | Program na Linuxa i skrypty pakietów w `desktop/pakiet` |
 | `android` | Aplikacja na telefon, w wydaniach zwykłym i pełnym |
 | `dokumentacja` | Opis dla użytkownika i programisty |
-| `makiety` | Projekty ekranów, od pierwszych szkiców do wersji 2.6 |
+| `makiety` | Projekty ekranów, od pierwszych szkiców do wersji 3.0 |
 
 ## Licencja
 

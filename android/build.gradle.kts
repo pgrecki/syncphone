@@ -7,7 +7,7 @@ val signing = Properties().apply { rootProject.file("keystore.properties").takeI
 android {
     namespace = "pl.syncphone.android"
     compileSdk = 36
-    defaultConfig { applicationId = "pl.syncphone.app"; minSdk = 30; targetSdk = 36; versionCode = 13; versionName = "2.9.0" }
+    defaultConfig { applicationId = "pl.syncphone.app"; minSdk = 30; targetSdk = 36; versionCode = 17; versionName = "3.1.1" }
     sourceSets["main"].kotlin.srcDir("../shared/src")
     buildFeatures { compose = true; buildConfig = true }
     // Play Protect nie pozwala zainstalować spoza sklepu aplikacji, która ma dostęp do powiadomień albo ułatwień dostępu.
@@ -31,8 +31,6 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.11.0")
-    // Filmy w programie; zna więcej formatów niż wbudowany MediaPlayer i sam pilnuje dźwięku innych aplikacji.
-    implementation("androidx.media3:media3-exoplayer:1.10.2")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.zxing:core:3.5.3")
 }

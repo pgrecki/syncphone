@@ -128,7 +128,10 @@ class Node(
     fun setMirrorMuted(app: String, v: Boolean) = edit { it.copy(mirrorMuted = if (v) it.mirrorMuted + app else it.mirrorMuted - app) }
     fun setShowMirrored(v: Boolean) = edit { it.copy(showMirrored = v) }
     /** Zgoda na sterowanie tym komputerem z telefonu. */
-    fun setController(pid: String, on: Boolean) { edit { it.copy(controllers = if (on) it.controllers + pid else it.controllers - pid) }; if (!on) live.want(pid, Feed.CONTROL, false) }
+    fun setController(pid: String, on: Boolean) { edit { it.copy(controllers = if (on) it.controllers + pid else it.controllers - pid, viewers = if (on) it.viewers else it.viewers - pid) }; if (!on) { live.want(pid, Feed.CONTROL, false); live.want(pid, Feed.DESKTOP, false) } }
+    /** Zgoda na oglądanie tego ekranu; obejmuje sterowanie. */
+    fun setViewer(pid: String) = edit { it.copy(controllers = it.controllers + pid, viewers = it.viewers + pid) }
+    fun setViewToken(v: String?) = edit { it.copy(viewToken = v) }
     fun setControlToken(v: String?) = edit { it.copy(controlToken = v) }
     fun setNotes(v: Boolean) = edit { it.copy(notes = v) }
     fun setNoteApp(id: String, a: NoteApp) = edit { it.copy(noteApps = it.noteApps + (id to a)) }
@@ -629,7 +632,11 @@ class Node(
                         "mute" -> { if (!p.mine || !env.setQuiet(m.mine)) throw Refused("denied"); c.send(Msg("ok", quiet = env.quietNow())) }
                         "ring" -> { if (!p.mine || !env.ring(p.name)) throw Refused("denied"); c.send(Msg("ok")) }
                         "note" -> { if (!p.mine) throw Refused("denied")
-                            if (config.showMirrored) env.mirrored(p.name, (m.name ?: "").take(80), (m.title ?: "").take(200), (m.text ?: "").take(2000)); c.send(Msg("ok")) }
+                            if (config.showMirrored) env.mirrored(p, DeskNote((m.name ?: "").take(80), (m.title ?: "").take(200), (m.text ?: "").take(2000), m.token?.take(300), m.acts.orEmpty().take(ACTS).map { it.take(LABEL) }, m.mine)); c.send(Msg("ok")) }
+                        "notegone" -> { if (!p.mine) throw Refused("denied"); env.mirroredGone(p, m.token ?: throw Refused("bad")); c.send(Msg("ok")) }
+                        // Nacisnąć można tylko to, co naprawdę trafiło na telefon.
+                        "noteact" -> { val k = m.token ?: throw Refused("bad"); if (!p.mine || p.kind != Kind.PHONE || !config.mirror) throw Refused("denied")
+                            if (synchronized(offered) { k !in offered } || !env.pressNote(k, m.count, m.text ?: "")) throw Refused("gone"); c.send(Msg("ok")) }
                         "pnote" -> { if (!p.mine) throw Refused("denied")
                             if (config.showMirrored) env.phoneNote(p, PhoneNote((m.token ?: throw Refused("bad")).take(300), (m.name ?: "").take(80), (m.title ?: "").take(200), (m.text ?: "").take(2000), m.mine, m.note)); c.send(Msg("ok")) }
                         "pgone" -> { if (!p.mine) throw Refused("denied"); env.phoneNoteGone(p, m.token ?: throw Refused("bad")); c.send(Msg("ok")) }
@@ -1096,7 +1103,7 @@ class Node(
 
     private fun forgetPeer(pid: String) {
         for (f in config.folders) if (pid in f.shares) store(f).forgetPeer(pid)
-        edit { c -> c.copy(peers = c.peers.filter { it.id != pid }, offers = c.offers.filter { it.from != pid }, controllers = c.controllers - pid, outbox = c.outbox.filter { it.peer.id != pid },
+        edit { c -> c.copy(peers = c.peers.filter { it.id != pid }, offers = c.offers.filter { it.from != pid }, controllers = c.controllers - pid, viewers = c.viewers - pid, outbox = c.outbox.filter { it.peer.id != pid },
             folders = c.folders.map { it.copy(shares = it.shares - pid) }) }
         dirty.removeAll { it.second == pid }; lastHeard.remove(pid); mirrorBox.remove(pid); live.forget(pid); state.update { it.copy(live = it.live - pid, updates = it.updates - pid) }; gone(pid)
         holders.values.filter { it.first == pid }.forEach { it.second.close() }
@@ -1189,23 +1196,40 @@ class Node(
     private val mirrorBox = ConcurrentHashMap<String, java.util.concurrent.ConcurrentLinkedDeque<Mirrored>>()
     private val mirroring = ConcurrentHashMap.newKeySet<String>()
     private val mirrorSeen = LinkedHashMap<String, Long>()
+    /** Klucze powiadomień z przyciskami, które trafiły na telefony. */
+    private val offered = LinkedHashSet<String>()
 
     /** Powiadomienie, które pokazał ten komputer. Trafia tylko na moje telefony. */
-    fun mirror(app: String, title: String, text: String) {
-        val c = config
+    fun mirror(n: DeskNote) {
+        val c = config; val title = n.title; val text = n.text
         if (!c.mirror || title.isBlank() && text.isBlank()) return
-        val from = app.trim().take(80).ifEmpty { tr("Komputer", "Computer") }
+        val from = n.app.trim().take(80).ifEmpty { tr("Komputer", "Computer") }
         val now = System.currentTimeMillis()
         // Pulpit potrafi przekazać to samo powiadomienie kilkoma drogami.
         synchronized(mirrorSeen) { mirrorSeen.values.removeAll { it < now - 3000 }; if (mirrorSeen.put("$title\n$text", now) != null) return }
         if (from !in c.mirrorApps) edit { it.copy(mirrorApps = (it.mirrorApps + from).takeLast(60).sortedBy { a -> a.lowercase() }) }
         if (from in c.mirrorMuted) return
+        val key = n.key?.takeIf { n.open || n.acts.isNotEmpty() }
+        if (key != null) synchronized(offered) { offered.remove(key); offered += key; if (offered.size > 200) offered.remove(offered.first()) }
         for (p in c.peers) if (p.mine && p.kind == Kind.PHONE) {
             val box = mirrorBox.computeIfAbsent(p.id) { java.util.concurrent.ConcurrentLinkedDeque() }
-            box.add(Mirrored(Msg("note", name = from, title = title.take(200), text = text.take(2000)), now))
+            box.add(Mirrored(Msg("note", name = from, title = title.take(200), text = text.take(2000), token = key, acts = n.acts.take(ACTS).map { it.take(LABEL) }.takeIf { key != null && it.isNotEmpty() }, mine = key != null && n.open), now))
             while (box.size > 30) box.poll()
             flushMirror(p.id)
         }
+    }
+
+    /** Ktoś zamknął powiadomienie na tym komputerze, więc znika też z telefonów. */
+    fun mirrorGone(key: String) {
+        if (!synchronized(offered) { offered.remove(key) }) return
+        for (p in config.peers) if (p.mine && p.kind == Kind.PHONE) { mirrorBox[p.id]?.removeIf { it.msg.token == key }; post(p.id, Msg("notegone", token = key), "gone $key") }
+    }
+
+    /** Telefon: naciska przycisk powiadomienia na komputerze. */
+    fun pressNote(pid: String, key: String, act: Int, label: String) {
+        try { reach(pid) { c -> c.timeout = 15_000; c.ask(Msg("noteact", token = key, count = act, text = label)) } }
+        catch (e: Refused) { throw if (e.code == "gone") Gone(tr("Tego powiadomienia nie ma już na laptopie", "This notification is no longer on the laptop")) else SyncException(tr("Laptop nie przyjął polecenia", "The laptop didn't accept the command")) }
+        catch (e: IOException) { throw SyncException(tr("Połączenie zostało przerwane. Spróbuj jeszcze raz.", "The connection was lost. Try again.")) }
     }
 
     /** Powiadomienie, które pokazał ten telefon. Trafia tylko na moje komputery. */
@@ -1353,6 +1377,11 @@ class Node(
     }
 
     companion object {
+        /** Numer „przycisku”, który oznacza stuknięcie w samo powiadomienie. */
+        const val OPEN = -1
+        /** Najwięcej przycisków, jakie przekazujemy; Android i tak pokazuje najwyżej trzy. */
+        private const val ACTS = 5
+        private const val LABEL = 200
         private const val PEER_LIMIT = 128 * 1024 * 1024
         private const val TRIP_PAUSE = 20_000L
         private const val TRIP_LIFE = 10 * 60_000L

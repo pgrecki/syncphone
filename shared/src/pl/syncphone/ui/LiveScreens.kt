@@ -192,12 +192,13 @@ fun LiveScreen(ui: Ui, s: NodeState, wide: Boolean) {
                 }
                 if (problem != null) Trouble(problem)
             }
-            ControlRow(ui, x)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { if (ui.host.desk != null) DesktopRow(ui, x); ControlRow(ui, x) }
             H2(tr("Do rozmów wideo", "For video calls"))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { CameraRow(ui, s, x); MicRow(ui, s, x) }
             H2(if (screen.phase == Phase.ON) tr("Dźwięk", "Sound") else tr("Sam dźwięk", "Sound only"))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { SoundRow(ui, s, x, Feed.PHONE_SOUND); SoundRow(ui, s, x, Feed.COMPUTER_SOUND) }
-        } else if (live.of(Feed.CONTROL).phase == Phase.ASKING) ControlQuestion(ui, s, x)
+        } else if (live.of(Feed.DESKTOP).phase == Phase.ASKING) ControlQuestion(ui, s, x, true)
+        else if (live.of(Feed.CONTROL).phase == Phase.ASKING) ControlQuestion(ui, s, x, false)
         else BoxWithConstraints {
             val two = maxWidth >= 740.dp
             val left = @Composable { m: Modifier ->
@@ -208,7 +209,7 @@ fun LiveScreen(ui: Ui, s: NodeState, wide: Boolean) {
                 } else Hero(ui, s, x, screen, m)
             }
             val right = @Composable { m: Modifier -> Column(m, Arrangement.spacedBy(12.dp)) {
-                if (live.on(Feed.CONTROL)) Controlled(ui, x)
+                if (live.on(Feed.DESKTOP)) Controlled(ui, x, true) else if (live.on(Feed.CONTROL)) Controlled(ui, x, false)
                 if (problem != null && screen.phase == Phase.OFF) Trouble(problem)
                 if (screen.phase == Phase.ON) {
                     H2(tr("Obraz", "Picture"))

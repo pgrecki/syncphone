@@ -37,8 +37,9 @@ import kotlin.system.exitProcess
 
 private val home = File(System.getProperty("user.home"))
 
-private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val focus: Focus, val guard: Guard, val calls: CallDesk, val desktop: () -> Desktop, val pauseFilm: () -> Unit) : Env {
+private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val focus: Focus, val guard: Guard, val calls: CallDesk, val buttons: NoteButtons, val desktop: () -> Desktop, val pauseFilm: () -> Unit) : Env {
     override fun phoneNote(peer: Peer, n: PhoneNote) = notes.show(peer, n)
+    override fun pressNote(key: String, act: Int, label: String) = buttons.press(key, act, label)
     override fun phoneNoteGone(peer: Peer, key: String) = notes.gone(peer, key)
     override val kind = Kind.COMPUTER
     override val defaultName = (try { File("/etc/hostname").readText().trim() } catch (_: Exception) { "" }).ifEmpty { tr("Komputer", "Computer") }.take(40)
@@ -74,7 +75,7 @@ private class LinuxEnv(override val live: LiveDesk, val notes: PhoneNotes, val f
     override fun log(text: String) { if (debug) System.err.println("${java.time.LocalTime.now()} $text") }
 }
 
-private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val live: LiveDesk, val pictures: File, val updater: Updater, val restart: () -> Unit) : Host {
+private class LinuxHost(override val talk: Telephone, val buttons: NoteButtons, val desktop: Desktop, val live: LiveDesk, val pictures: File, val updater: Updater, val restart: () -> Unit) : Host {
     override val version get() = updater.version
     override val fresh get() = updater.fresh?.version
     override fun renew() = updater.install().also { if (it == null) restart() }
@@ -93,11 +94,14 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     override fun addCamera() = VirtualCamera.install()
     override fun answerControl(peer: String, ok: Boolean) {
         val l = ui.node.live.find(peer) ?: return
-        if (ok) { ui.node.setController(peer, true); live.begin(l) } else l.report(Feed.CONTROL, Phase.OFF, Why.DENIED)
+        val f = if (l.state.of(Feed.DESKTOP).phase == Phase.ASKING) Feed.DESKTOP else Feed.CONTROL
+        if (ok) { if (f == Feed.DESKTOP) ui.node.setViewer(peer) else ui.node.setController(peer, true); live.begin(l, f) } else { live.stop(l, f); l.report(f, Phase.OFF, Why.DENIED) }
     }
     override fun control(peer: String, on: Boolean) { ui.node.live.find(peer)?.send(LiveMsg("allow", on = on)); if (on && ui.node.flow.value.live[peer]?.canControl == false) ui.message = tr("Dokończ na telefonie: włącz tam „SyncPhone: sterowanie”.", "Finish on the phone: turn on “SyncPhone: control” there.") }
     override val phone = false
     override var canMirror = false
+    override fun buttons() = buttons.state()
+    override fun setButtons(on: Boolean) = buttons.set(on)
     fun notifyUser(title: String, text: String) = desktop.notify(title, text)
     private val cache = object : LinkedHashMap<String, ImageBitmap>(64, .75f, true) { override fun removeEldestEntry(e: Map.Entry<String, ImageBitmap>) = size > 400 }
     private val gate = java.util.concurrent.Semaphore(3)
@@ -123,7 +127,7 @@ private class LinuxHost(override val talk: Telephone, val desktop: Desktop, val 
     override fun movie(path: String): Movie = Film(path)
     /** Pulpit potrafi odpowiadać z opóźnieniem, a kolejność próśb musi zostać. */
     private val patient = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "syncphone-ekran").apply { isDaemon = true } }
-    override fun awake(on: Boolean) { patient.execute { desktop.awake(on) } }
+    override fun awake(on: Boolean) { patient.execute { desktop.awake("film", on) } }
 
     private fun choose(folder: Boolean, done: (List<File>) -> Unit) = Thread {
         val r = desktop.choose(folder)?.map(::File) ?: run {
@@ -188,22 +192,23 @@ fun main(args: Array<String>) {
     val focus = Focus { desktop }; val guard = Guard({ node }, { desktop }, debug); val phoneCall = CallDesk({ node }, ::later)
     var warning by mutableStateOf<Guard.Warning?>(null); guard.show = { w -> later { warning = w } }
     var focused by mutableStateOf(false)
-    val env = LinuxEnv(live, notes, focus, guard, phoneCall, { desktop }) { later { ui.movie?.pause() } }
+    val buttons = NoteButtons { desktop }
+    val env = LinuxEnv(live, notes, focus, guard, phoneCall, buttons, { desktop }) { later { ui.movie?.pause() } }
     node = Node(dir, env)
     live.boss = object : LiveDesk.Boss {
-        override fun allowed(pid: String) = pid in node.config.controllers
+        override fun allowed(pid: String, f: Feed) = pid in if (f == Feed.DESKTOP) node.config.viewers else node.config.controllers
         private val asking = java.util.concurrent.ConcurrentHashMap<String, Long>()
-        override fun ask(l: Live) {
-            desktop.noteShow(0, tr("${l.name} chce sterować tym laptopem", "${l.name} wants to control this laptop"), tr("Otwórz SyncPhone, żeby odpowiedzieć.", "Open SyncPhone to respond."), listOf("default" to tr("Zobacz", "View"), "zobacz" to tr("Zobacz", "View")))?.let { asking[l.pid] = it }
+        override fun ask(l: Live, f: Feed) {
+            desktop.noteShow(0, if (f == Feed.DESKTOP) tr("${l.name} chce widzieć ten ekran i sterować laptopem", "${l.name} wants to see this screen and control the laptop") else tr("${l.name} chce sterować tym laptopem", "${l.name} wants to control this laptop"), tr("Otwórz SyncPhone, żeby odpowiedzieć.", "Open SyncPhone to respond."), listOf("default" to tr("Zobacz", "View"), "zobacz" to tr("Zobacz", "View")))?.let { asking[l.pid] = it }
             later { ui.livePeer = l.pid; ui.tab(Screen.Live); visible = true; raise++ }
         }
         override fun asked(l: Live) { asking.remove(l.pid)?.let(desktop::noteClose) }
-        override fun control(l: Live): Control { asked(l); return Control(desktop, l, ::systemScale, { node.config.controlToken }, node::setControlToken, env::log) }
+        override fun control(l: Live, f: Feed): Control { asked(l); return if (f == Feed.DESKTOP) Control(desktop, l, f, ::systemScale, { node.config.viewToken }, node::setViewToken, env::log) else Control(desktop, l, f, ::systemScale, { node.config.controlToken }, node::setControlToken, env::log) }
     }
     var newsId = 0L
     val updater = Updater(env.downloads(), System.getProperty("jpackage.app-path")) { v -> desktop.noteShow(0, tr("Nowa wersja SyncPhone $v", "New SyncPhone version $v"), tr("Jest w Pobranych. Otwórz SyncPhone, żeby ją zainstalować.", "It's in Downloads. Open SyncPhone to install it."), listOf("default" to tr("Otwórz", "Open"), "zobacz" to tr("Otwórz", "Open")))?.let { newsId = it } }
     val telephone = Telephone({ node }, { desktop }, debug)
-    val host = LinuxHost(telephone, desktop, live, env.pictures(), updater) { updater.relaunch(!visible); later { exitProcess(0) } }
+    val host = LinuxHost(telephone, buttons, desktop, live, env.pictures(), updater) { updater.relaunch(!visible); later { exitProcess(0) } }
     if (firstRun) { node.setNewFolderRoot(node.newFolderRoot().path); host.autostart = true }
     node.start()
     ui = Ui(node, host); host.ui = ui
@@ -212,8 +217,8 @@ fun main(args: Array<String>) {
     focus.watch { v -> node.automat.focusSeen(v); later { focused = v } }
     notes.watch { id -> later { ui.tab(if (id == newsId) Screen.Start else Screen.Live); visible = true; raise++ } }
     when (order) { "--wyslij" -> calls.send(wanted, ""); "--synchronizuj" -> calls.sync(wanted[0]) }
-    val mirror = Mirror(node) { !node.config.mirrorAway || desktop.away() }
-    host.canMirror = mirror.available
+    val mirror = Mirror(node, buttons) { !node.config.mirrorAway || desktop.away() }
+    host.canMirror = mirror.available; buttons.refresh()
     Thread { mirror.run() }.apply { isDaemon = true; start() }
     desktop.watchDark { d -> java.awt.EventQueue.invokeLater { dark = d } }
     Runtime.getRuntime().addShutdownHook(Thread { phoneCall.close(); telephone.close(); node.close(); live.close() })
@@ -324,7 +329,7 @@ private fun handOver(node: Node, link: String?, desktop: Desktop) {
     try { node.sendLink(to.id, link); desktop.notify(tr("Strona czeka na ${to.name}", "The page is waiting on ${to.name}"), shortLink(link)) } catch (e: SyncException) { desktop.notify(tr("Nie wysłano strony", "The page wasn't sent"), e.message ?: "") }
 }
 
-private val figtree = FontFamily(Font("font/figtree_400.ttf", FontWeight.Normal), Font("font/figtree_700.ttf", FontWeight.Bold))
+internal val figtree = FontFamily(Font("font/figtree_400.ttf", FontWeight.Normal), Font("font/figtree_700.ttf", FontWeight.Bold))
 
 private const val DPI = "gnome.Xft/DPI"
 private const val BASE = 1.12f

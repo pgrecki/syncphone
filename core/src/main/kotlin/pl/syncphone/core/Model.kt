@@ -96,6 +96,9 @@ data class Config(
     val controllers: Set<String> = emptySet(),
     /** Komputer: dzięki temu pulpit nie pyta o sterowanie za każdym razem. */
     val controlToken: String? = null,
+    /** Komputer: telefony, które mogą też oglądać jego ekran, i osobna zgoda pulpitu na obraz. */
+    val viewers: Set<String> = emptySet(),
+    val viewToken: String? = null,
     /** Telefon: pokazuj powiadomienia na moim komputerze. */
     val notes: Boolean = false,
     /** Telefon: aplikacje do rozmów, każda z własnym przełącznikiem. */
@@ -125,6 +128,9 @@ data class NoteApp(val name: String, val kind: NoteKind = NoteKind.MESSAGE, val 
 
 /** Powiadomienie z telefonu; [key] pozwala na nie odpowiedzieć albo je schować. */
 data class PhoneNote(val key: String, val app: String, val title: String, val text: String, val reply: Boolean, val kind: NoteKind? = null)
+
+/** Powiadomienie z komputera. Gdy ma [key], telefon może nacisnąć któryś z przycisków [acts] albo, przy [open], samo powiadomienie. */
+data class DeskNote(val app: String, val title: String, val text: String, val key: String? = null, val acts: List<String> = emptyList(), val open: Boolean = false)
 
 @Serializable
 data class Notice(val peer: Peer, val type: String, val folder: String? = null, val mode: Mode? = null, val keep: Boolean = true, val at: Long = 0, val manual: Boolean = false)
@@ -219,7 +225,11 @@ interface Env {
     /** Adres wysłany z mojego drugiego urządzenia. */
     fun openLink(from: String, url: String) {}
     /** Powiadomienie, które pojawiło się na moim komputerze. */
-    fun mirrored(from: String, app: String, title: String, text: String) {}
+    fun mirrored(peer: Peer, n: DeskNote) {}
+    /** Ktoś zamknął je na komputerze. */
+    fun mirroredGone(peer: Peer, key: String) {}
+    /** Komputer: telefon nacisnął przycisk o tym numerze i napisie, a [Node.OPEN] oznacza samo powiadomienie; false, gdy już go nie ma. */
+    fun pressNote(key: String, act: Int, label: String): Boolean = false
     /** Powiadomienie, które pojawiło się na moim telefonie. */
     fun phoneNote(peer: Peer, n: PhoneNote) {}
     /** Na telefonie już go nie ma. */
@@ -268,5 +278,7 @@ interface Env {
 }
 
 open class SyncException(message: String) : Exception(message)
+/** Powiadomienia, na które odpowiada telefon, już nie ma. */
+class Gone(message: String) : SyncException(message)
 /** Folder leży w innym wspólnym folderze albo go zawiera. */
 class Overlap(message: String) : SyncException(message)

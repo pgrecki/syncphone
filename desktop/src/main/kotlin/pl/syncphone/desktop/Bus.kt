@@ -82,9 +82,17 @@ interface PortalRemote : DBusInterface {
     fun SelectDevices(session: DBusPath, options: @JvmSuppressWildcards Map<String, Variant<*>>): DBusPath
     fun Start(session: DBusPath, parent: String, options: @JvmSuppressWildcards Map<String, Variant<*>>): DBusPath
     fun NotifyPointerMotion(session: DBusPath, options: @JvmSuppressWildcards Map<String, Variant<*>>, x: Double, y: Double)
+    fun NotifyPointerMotionAbsolute(session: DBusPath, options: @JvmSuppressWildcards Map<String, Variant<*>>, stream: UInt32, x: Double, y: Double)
     fun NotifyPointerButton(session: DBusPath, options: @JvmSuppressWildcards Map<String, Variant<*>>, button: Int, state: UInt32)
     fun NotifyPointerAxis(session: DBusPath, options: @JvmSuppressWildcards Map<String, Variant<*>>, x: Double, y: Double)
     fun NotifyKeyboardKeysym(session: DBusPath, options: @JvmSuppressWildcards Map<String, Variant<*>>, sym: Int, state: UInt32)
+}
+
+@DBusInterfaceName("org.freedesktop.portal.ScreenCast")
+interface PortalScreen : DBusInterface {
+    fun CreateSession(options: @JvmSuppressWildcards Map<String, Variant<*>>): DBusPath
+    fun SelectSources(session: DBusPath, options: @JvmSuppressWildcards Map<String, Variant<*>>): DBusPath
+    fun Start(session: DBusPath, parent: String, options: @JvmSuppressWildcards Map<String, Variant<*>>): DBusPath
 }
 
 @DBusInterfaceName("org.freedesktop.portal.Session")
@@ -284,20 +292,25 @@ class Desktop(private val calls: Calls) {
     }
 
     private var awake: UInt32? = null
-    /** Ekran nie gaśnie, dopóki trwa film. */
-    @Synchronized fun awake(on: Boolean) {
+    private val busy = HashSet<String>()
+    /** Ekran nie gaśnie, dopóki trwa film albo ktoś ogląda ten ekran z telefonu. */
+    @Synchronized fun awake(who: String, want: Boolean) {
+        if (want) busy += who else busy -= who
+        val on = busy.isNotEmpty()
         if (on == (awake != null)) return
         val s = try { bus?.getRemoteObject("org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver", ScreenSaver::class.java) } catch (_: Exception) { null } ?: return
         val old = awake; awake = null
-        try { if (on) awake = s.Inhibit("SyncPhone", tr("Trwa film", "Playing a video")) else s.UnInhibit(old!!) } catch (_: Exception) {}
+        try { if (on) awake = s.Inhibit("SyncPhone", tr("Trwa film albo podgląd z telefonu", "Playing a video or viewed from the phone")) else s.UnInhibit(old!!) } catch (_: Exception) {}
     }
 
     // ---- sterowanie i muzyka ----
-    internal fun remote(): PortalRemote? = try {
+    internal fun remote() = portal("RemoteDesktop", PortalRemote::class.java)
+    internal fun screen() = portal("ScreenCast", PortalScreen::class.java)
+    private fun <A : DBusInterface> portal(name: String, type: Class<A>): A? = try {
         val b = bus!!
         // Samo wywołanie nie wystarczy: portal bez tej funkcji odpowiada błędem dopiero później.
-        b.getRemoteObject(PORTAL, PORTAL_PATH, Properties::class.java).Get<Any>("org.freedesktop.portal.RemoteDesktop", "version")
-        b.getRemoteObject(PORTAL, PORTAL_PATH, PortalRemote::class.java)
+        b.getRemoteObject(PORTAL, PORTAL_PATH, Properties::class.java).Get<Any>("org.freedesktop.portal.$name", "version")
+        b.getRemoteObject(PORTAL, PORTAL_PATH, type)
     } catch (_: Exception) { null }
 
     /** Wywołuje portal i czeka na odpowiedź użytkownika: kod oraz wyniki. */

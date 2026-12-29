@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.syncphone.core.*
 import java.io.File
@@ -737,11 +738,17 @@ fun SettingsScreen(ui: Ui, s: NodeState, wide: Boolean) {
     val news = @Composable {
         H2(tr("Powiadomienia", "Notifications"))
         val mirror = !phone && ui.host.canMirror
+        var buttons by remember { mutableStateOf(Buttons.NONE) }
+        if (mirror) LaunchedEffect(Unit) { buttons = withContext(Dispatchers.IO) { ui.host.buttons() } }
         Group({ Tick(tr("O plikach i folderach", "About files and folders"), tr("Gdy coś przyjdzie albo ktoś coś udostępni", "When something arrives or someone shares something"), c.notifications, Ic.Folder, 16.dp) { ui.node.setNotifications(it) } },
             if (phone) ({ Tick(tr("Z komputera", "From the computer"), tr("Włącz je też w ustawieniach na komputerze", "Turn them on in the computer's settings too"), c.showMirrored, Ic.Laptop, 16.dp) { ui.node.setShowMirrored(it) } }) else ({ Tick(tr("Z telefonu", "From the phone"), tr("Włącz je też w telefonie, w pełnej wersji aplikacji", "Turn them on on the phone too, in the app's full edition"), c.showMirrored, Ic.Phone, 16.dp) { ui.node.setShowMirrored(it) } }),
             if (phone && ui.host.whole) ({ Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { ui.go(Screen.Notes) }.heightIn(min = 60.dp).padding(16.dp, 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icon(Ic.Msg, 23.dp, p.mut)
                 Column(Modifier.weight(1f)) { T(tr("Powiadomienia na laptopie", "Notifications on the laptop"), bold = true); Mut(if (c.notes && ui.host.canNotes()) tr("Włączone", "On") else tr("Wyłączone", "Off"), 14.sp) }; Icon(Ic.Go, 22.dp, p.mut) } }) else null,
             if (mirror) ({ Tick(tr("Pokazuj powiadomienia komputera na telefonie", "Show the computer's notifications on the phone"), tr("Trafiają tylko na Twoje własne telefony", "They only go to your own phones"), c.mirror, Ic.Phone, 16.dp) { ui.node.setMirror(it) } }) else null,
+            if (mirror && c.mirror && buttons != Buttons.NONE) ({ Tick(tr("Przyciski powiadomień na telefonie", "Notification buttons on the phone"), when (buttons) {
+                Buttons.LOGIN -> tr("Wyloguj się z Ubuntu i zaloguj ponownie, wtedy zaczną działać", "Log out of your computer and back in to start using them")
+                else -> tr("Naciśniesz je z telefonu. Dodaje do GNOME małe rozszerzenie.", "Press them from the phone. Adds a small extension to GNOME.")
+            }, buttons != Buttons.OFF, Ic.Mouse, 16.dp) { v -> ui.scope.launch(Dispatchers.IO) { ui.host.setButtons(v); buttons = ui.host.buttons() } } }) else null,
             if (mirror && c.mirror) ({ Tick(tr("Tylko gdy nie używam komputera", "Only when I'm not using the computer"), tr("Po minucie bez ruchu albo przy zablokowanym ekranie", "After a minute of inactivity or when the screen is locked"), c.mirrorAway, Ic.User, 16.dp) { ui.node.setMirrorAway(it) } }) else null)
         if (phone && !ui.host.whole) Mut(tr("Powiadomienia telefonu na laptopie i sterowanie telefonem z laptopa są w pełnej wersji aplikacji.", "Phone notifications on the laptop and controlling the phone from the laptop are in the app's full edition."), 14.sp)
         if (mirror && c.mirror) {
@@ -754,7 +761,7 @@ fun SettingsScreen(ui: Ui, s: NodeState, wide: Boolean) {
         val phones = c.peers.filter { it.mine && it.kind == Kind.PHONE }
         if (!phone && phones.isNotEmpty()) {
             H2(tr("Sterowanie tym laptopem", "Controlling this laptop"))
-            Group(*phones.map<Peer, @Composable () -> Unit> { x -> { Tick(x.name, if (x.id in c.controllers) tr("Może ruszać myszą, pisać i zmieniać muzykę", "Can move the mouse, type and change music") else tr("Najpierw zapyta o zgodę", "Will ask for permission first"), x.id in c.controllers, Ic.Pad, 16.dp) { ui.node.setController(x.id, it) } } }.toTypedArray())
+            Group(*phones.map<Peer, @Composable () -> Unit> { x -> { Tick(x.name, if (x.id in c.viewers) tr("Może widzieć ekran, klikać, pisać i zmieniać muzykę", "Can see the screen, click, type and change music") else if (x.id in c.controllers) tr("Może ruszać myszą, pisać i zmieniać muzykę", "Can move the mouse, type and change music") else tr("Najpierw zapyta o zgodę", "Will ask for permission first"), x.id in c.controllers, Ic.Pad, 16.dp) { ui.node.setController(x.id, it) } } }.toTypedArray())
         }
     }
     val language = @Composable {

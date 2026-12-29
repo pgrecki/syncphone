@@ -32,7 +32,9 @@ class Dev(val dir: File, val label: String, kind: Kind = Kind.COMPUTER, discover
         override fun phoneNote(peer: Peer, n: PhoneNote) { notes += "telefon: ${n.key}/${n.app}/${n.title}/${n.text}/${n.reply}/${n.kind}" }
         override fun phoneNoteGone(peer: Peer, key: String) { notes += "zniknęło: $key" }
         override fun answerNote(key: String, text: String): Boolean { if (key == "stare") return false; notes += "odpowiedź: $key/$text"; return true }
-        override fun mirrored(from: String, app: String, title: String, text: String) { notes += "lustro: $app/$title/$text" }
+        override fun mirrored(peer: Peer, n: DeskNote) { notes += "lustro: ${n.app}/${n.title}/${n.text}" + if (n.key == null) "" else "/${n.key}/${n.acts}/${n.open}" }
+        override fun mirroredGone(peer: Peer, key: String) { notes += "zamknięte: $key" }
+        override fun pressNote(key: String, act: Int, label: String): Boolean { if (key == "stare") return false; notes += "naciśnięte: $key/$act/$label"; return true }
         override fun notify(title: String, text: String) { notes += "$title: $text" }
     }
     private val discover = discover
@@ -68,17 +70,17 @@ class NodeTest {
     @Test fun `powiadomienia z komputera, link, dzwonek i bateria`() {
         val pc = dev("pc"); val tel = dev("tel", Kind.PHONE); pair(pc, tel); val t = tel.node.id
         until("bateria") { pc.node.flow.value.battery[t] == 73 }; assertTrue(tel.node.flow.value.battery.isEmpty())
-        pc.node.mirror("Poczta", "Ala", "cicho"); pc.node.setMirror(true)
-        pc.node.mirror("Poczta", "Ala", "hej"); pc.node.mirror("Poczta", "Ala", "hej")
+        pc.node.mirror(DeskNote("Poczta", "Ala", "cicho")); pc.node.setMirror(true)
+        pc.node.mirror(DeskNote("Poczta", "Ala", "hej")); pc.node.mirror(DeskNote("Poczta", "Ala", "hej"))
         until("powiadomienie") { "lustro: Poczta/Ala/hej" in tel.notes }
-        pc.node.setMirrorMuted("Poczta", true); pc.node.mirror("Poczta", "Ala", "wyciszone"); pc.node.mirror("Kalendarz", "Spotkanie", "")
+        pc.node.setMirrorMuted("Poczta", true); pc.node.mirror(DeskNote("Poczta", "Ala", "wyciszone")); pc.node.mirror(DeskNote("Kalendarz", "Spotkanie", ""))
         until("drugie") { "lustro: Kalendarz/Spotkanie/" in tel.notes }
         assertEquals(2, tel.notes.count { it.startsWith("lustro") }); assertEquals(listOf("Kalendarz", "Poczta"), pc.node.config.mirrorApps)
         // Telefon poza siecią: powiadomienie poczeka i dojdzie po powrocie.
         tel.node.close(); until("poza siecią") { t !in pc.node.flow.value.online }
-        pc.node.mirror("Kalendarz", "Później", ""); tel.restart()
+        pc.node.mirror(DeskNote("Kalendarz", "Później", "")); tel.restart()
         until("zaległe") { "lustro: Kalendarz/Później/" in tel.notes }
-        tel.node.setShowMirrored(false); pc.node.mirror("Kalendarz", "Ukryte", ""); pc.node.ring(t)
+        tel.node.setShowMirrored(false); pc.node.mirror(DeskNote("Kalendarz", "Ukryte", "")); pc.node.ring(t)
         until("dzwonek") { "dzwoni: pc" in tel.notes }; assertTrue(tel.notes.none { "Ukryte" in it })
         assertFailsWith<SyncException> { tel.node.ring(pc.node.id) }
         pc.node.stopRing(t); assertTrue("cisza" in tel.notes)
@@ -90,6 +92,21 @@ class NodeTest {
         assertFailsWith<SyncException> { tel.node.mute(pc.node.id, true) }
         tel.node.sendLink(pc.node.id, "https://example.org/a?b=1"); until("link") { "link: https://example.org/a?b=1" in pc.notes }
         for (bad in listOf("file:///etc/passwd", "javascript:alert(1)", "https://a b")) assertFailsWith<SyncException> { tel.node.sendLink(pc.node.id, bad) }
+    }
+
+    @Test fun `przyciski powiadomienia z komputera`() {
+        val pc = dev("pc"); val tel = dev("tel", Kind.PHONE); pair(pc, tel); val l = pc.node.id; pc.node.setMirror(true)
+        val n = DeskNote("Poczta", "Ala", "hej", "n1", listOf("Odpowiedz", "Usuń"), true)
+        pc.node.mirror(n); pc.node.mirror(n.copy(title = "Ola", key = "stare")); pc.node.mirror(n.copy(title = "Ela", key = "n2", acts = emptyList(), open = false))
+        until("przyciski") { "lustro: Poczta/Ala/hej/n1/[Odpowiedz, Usuń]/true" in tel.notes && "lustro: Poczta/Ela/hej" in tel.notes }
+        tel.node.pressNote(l, "n1", 1, "Usuń"); assertTrue("naciśnięte: n1/1/Usuń" in pc.notes)
+        // Telefon może nacisnąć tylko to, co dostał i co laptop jeszcze pokazuje.
+        for (bad in listOf("stare", "n2", "obce")) assertFailsWith<Gone> { tel.node.pressNote(l, bad, 0, "Odpowiedz") }
+        assertFailsWith<SyncException> { pc.node.pressNote(tel.node.id, "n1", 0, "Odpowiedz") }
+        pc.node.mirrorGone("n1"); pc.node.mirrorGone("n2"); until("zamknięte") { "zamknięte: n1" in tel.notes }
+        assertFailsWith<Gone> { tel.node.pressNote(l, "n1", 0, "Odpowiedz") }; assertTrue("zamknięte: n2" !in tel.notes)
+        pc.node.setMirror(false); assertFailsWith<SyncException> { tel.node.pressNote(l, "stare", 0, "Odpowiedz") }
+        assertEquals(1, pc.notes.count { it.startsWith("naciśnięte") })
     }
 
     /** Zapisuje każdy postęp folderu, jaki zobaczyłby ekran. */
@@ -159,7 +176,7 @@ class NodeTest {
         val a = dev("a"); val b = dev("b", Kind.PHONE); val d = File(a.home, "F").apply { mkdirs() }; val id = a.node.addFolder("F", d, emptyMap())
         b.node.joinByCode(local(a.node.invite(id))); until("osoba") { a.peer(b)?.mine == false }
         assertFailsWith<SyncException> { a.node.ring(b.node.id) }; assertFailsWith<SyncException> { b.node.sendLink(a.node.id, "https://example.org") }
-        a.node.setMirror(true); a.node.mirror("X", "tajne", ""); Thread.sleep(500); assertTrue(b.notes.none { "tajne" in it })
+        a.node.setMirror(true); a.node.mirror(DeskNote("X", "tajne", "")); Thread.sleep(500); assertTrue(b.notes.none { "tajne" in it })
     }
 
     @Test fun `druga strona, która jeszcze nas nie zapisała, nie zrywa połączenia`() {
